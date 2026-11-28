@@ -77,6 +77,81 @@
   .faq-item h3 { margin:0 0 4px; font-size:0.9rem; color:var(--gold); }
   .faq-item p { margin:0; font-size:0.82rem; color:#cbd5e1; }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* === IDENTIDADE VISUAL DE GRIFE GUILD IMOB (100% COMPATÍVEL COM INDEX.HTML) === */
+  :root {
+    --navy-950:#060D1A; --navy-900:#0B1528; --navy-800:#11203B;
+    --gold-500:#D4AF37; --gold-300:#F3E5AB; --gold-600:#B58E24;
+    --bg:#060D1A; --card:rgba(11,21,40,0.78); --border:rgba(212,175,55,0.26);
+    --gold:#D4AF37; --emerald:#22C55E; --blue:#60A5FA; --text:#F8FAFC; --muted:#94A3B8;
+  }
+  body {
+    font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif !important;
+    background:radial-gradient(circle at 20% 0%,#11203B 0%,#060D1A 65%) !important;
+    color:#F8FAFC !important;
+  }
+  h1, h2, .brand, .step-title, .tier-card strong, .kpi strong {
+    font-family:'Cormorant Garamond',Georgia,serif !important;
+    letter-spacing:0.015em;
+  }
+  .hero h1 { font-size:clamp(1.75rem,5vw,2.65rem) !important; font-weight:700 !important; }
+  .hero h1 span { color:#F3E5AB !important; }
+  header {
+    background:rgba(6,13,26,0.88) !important;
+    border-bottom:1px solid rgba(212,175,55,0.28) !important;
+  }
+  .brand { color:#F3E5AB !important; font-size:1.25rem !important; }
+  .glass {
+    background:rgba(11,21,40,0.78) !important;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(212,175,55,0.26) !important;
+    box-shadow:0 20px 44px rgba(0,0,0,0.45), inset 0 1px 0 rgba(243,229,171,0.12) !important;
+  }
+  .step-title { color:#F3E5AB !important; font-size:1.2rem !important; }
+  .nav-btn {
+    border:1px solid rgba(212,175,55,0.3) !important;
+    background:rgba(11,21,40,0.75) !important;
+    color:#F3E5AB !important;
+  }
+  .nav-btn-gold, .btn-gold {
+    background:linear-gradient(135deg,#F3E5AB 0%,#D4AF37 55%,#B58E24 100%) !important;
+    color:#060D1A !important;
+    border:none !important;
+    box-shadow:0 8px 22px rgba(212,175,55,0.25);
+  }
+  .btn-emerald, .cta-main {
+    background:linear-gradient(135deg,#34D399 0%,#10B981 55%,#059669 100%) !important;
+    color:#04120C !important;
+  }
+  input, select, textarea {
+    font-family:'Plus Jakarta Sans',sans-serif !important;
+    background:rgba(6,13,26,0.86) !important;
+    border:1px solid rgba(212,175,55,0.25) !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color:#D4AF37 !important;
+    box-shadow:0 0 0 3px rgba(212,175,55,0.15) !important;
+  }
+  .tier-card, .kpi, .perk, .step-item {
+    background:rgba(6,13,26,0.72) !important;
+    border:1px solid rgba(212,175,55,0.22) !important;
+  }
+  .tier-card.featured, .kpi.hi {
+    border:1.5px solid #D4AF37 !important;
+    background:linear-gradient(180deg,rgba(212,175,55,0.14),rgba(6,13,26,0.92)) !important;
+  }
+  .tier-card.featured strong, .kpi.hi strong { color:#F3E5AB !important; }
+  .lead-box, .cta-box {
+    background:linear-gradient(135deg,rgba(212,175,55,0.12),rgba(11,21,40,0.92)) !important;
+    border:1.5px solid rgba(212,175,55,0.48) !important;
+  }
+  .map-box { border:1px solid rgba(212,175,55,0.42) !important; }
+  th { color:#F3E5AB !important; }
+  .bank-best { background:rgba(34,197,94,0.12) !important; }
+  .badge-best { display:inline-block; background:#22C55E; color:#04120C; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:999px; margin-left:4px; vertical-align:middle; }
+</style>
 </head>
 <body>
 <header id="anHeader">
