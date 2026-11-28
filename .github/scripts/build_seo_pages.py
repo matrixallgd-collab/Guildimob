@@ -43,15 +43,28 @@ def safe_slug(s):
 
 def make_seo_title(item):
     if item.get("seoTitle"):
-        return str(item["seoTitle"]).strip()[:60]
+        return str(item["seoTitle"]).strip()[:62]
     tipo = clean_mojibake(item.get("tipo") or "Imóvel")
-    bairro = clean_mojibake(item.get("bairro") or "Bauru").split("—")[0].strip()
+    raw_b = clean_mojibake(item.get("bairro") or "Bauru")
+    b_parts = [p.strip() for p in raw_b.split("—") if p.strip()]
+    # Evita "no Em Condomínio" escolhendo o nome real do bairro/condomínio
+    bairro = next((p for p in b_parts if p.lower() not in ("em condomínio", "em condominio", "condomínio", "condominio")), b_parts[0] if b_parts else "Bauru")
+    is_land = any(w in tipo.lower() for w in ("terreno", "lote", "área", "area", "gleba"))
+    area = int(float(item.get("areaConstruida") or item.get("areaTerreno") or 0))
     suites = int(item.get("suites") or 0)
     quartos = int(item.get("quartos") or 0)
-    qts = f"{suites} Suítes" if suites else (f"{quartos} Quartos" if quartos else "")
-    parts = [p for p in [tipo, qts, f"no {bairro}" if bairro else ""] if p]
+    if is_land:
+        det = f"{area}m²" if area > 0 else ""
+    elif suites > 0:
+        det = "1 Suíte" if suites == 1 else f"{suites} Suítes"
+    elif quartos > 0:
+        det = "1 Quarto" if quartos == 1 else f"{quartos} Quartos"
+    else:
+        det = f"{area}m²" if area > 0 else ""
+    prep = "na" if bairro.lower().startswith(("vila ", "quinta ", "chácara", "chacara", "fazenda ")) else "em"
+    parts = [p for p in [tipo, det, f"{prep} {bairro}" if bairro else ""] if p]
     t = " ".join(parts)
-    suffix = " - Guild Imob Bauru"
+    suffix = " | Guild Imob"
     if len(t) + len(suffix) <= 62:
         t = t + suffix
     return t[:62].strip()
@@ -144,6 +157,7 @@ def render_static_html(item, slug):
     .price{{color:#34d399;font-size:1.25rem;font-weight:800;margin:8px 0}}
     a.btn{{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:999px;background:#d4af37;color:#060d1a;font-weight:800;text-decoration:none}}
   </style>
+<script async data-cfasync="false" src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script><script data-cfasync="false">window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-BTB03PK7LE");</script>
 </head>
 <body>
   <main class="card">
@@ -153,6 +167,12 @@ def render_static_html(item, slug):
     <p>{html.escape(body_desc[:600])}</p>
     <a class="btn" href="{html.escape(target_url)}">Abrir Imóvel Completo na GUILD IMOB →</a>
   </main>
+  <nav style="margin-top:18px;font-size:13px;color:#64748b;">
+    <a href="https://guildimob.com/">Catálogo GUILD IMOB</a> •
+    <a href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">Quanto Vale Meu Imóvel em Bauru? (Avaliador Grátis)</a> •
+    <a href="https://guildimob.com/anunciar-imovel-gratis-bauru.html">Anunciar Imóvel Grátis em Bauru</a> •
+    <a href="https://guildimob.com/permuta-imoveis-bauru.html">Permuta de Imóveis em Bauru e Piratininga</a>
+  </nav>
 </body>
 </html>
 """
