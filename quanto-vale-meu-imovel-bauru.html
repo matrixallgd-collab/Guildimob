@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Quanto Vale Meu Imóvel em Bauru e Piratininga? | Avaliador Online Grátis — GUILD IMOB</title>
+<meta name="description" content="Descubra gratuitamente quanto vale sua casa, apartamento ou terreno em Bauru e Piratininga com base no preço real por m² monitorado em 81 imobiliárias da região. Mapa interativo + avaliação oficial GUILD IMOB (CRECI J-50143).">
+<link rel="canonical" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">
+<link rel="icon" href="/favicon.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quanto Vale Meu Imóvel em Bauru e Piratininga? | Avaliador Online Grátis">
+<meta property="og:description" content="Simule grátis o valor do seu imóvel em 10 segundos com o mapa interativo de preço por m² de Bauru, Piratininga e condomínios da SP-300.">
+<meta property="og:url" content="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">
+<meta property="og:image" content="https://guildimob.com/favicon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Avaliador Online de Imóveis em Bauru e Piratininga — GUILD IMOB",
+      "url": "https://guildimob.com/quanto-vale-meu-imovel-bauru.html",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+    },
+    {
+      "@type": "RealEstateAgent",
+      "name": "GUILD IMOB — Curadoria Imobiliária",
+      "url": "https://guildimob.com/",
+      "telephone": "+55-14-98800-2390",
+      "areaServed": ["Bauru", "Piratininga", "Agudos"]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Como é calculado o valor estimado do meu imóvel em Bauru e Piratininga?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nosso simulador utiliza a mediana real do valor por metro quadrado monitorada continuamente em imobiliárias ativas de Bauru, Piratininga e condomínios da divisa SP-300, com filtro estatístico anti-distorções (IQR) separado por tipo de imóvel e acabamento."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "A avaliação online substitui uma vistoria presencial?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A estimativa online oferece uma referência rápida em 3 faixas de mercado (liquidez, média e padrão superior). Para precificação definitiva de venda ou permuta, nossa equipe realiza avaliação presencial gratuita considerando reforma, posição solar, lazer e documentação."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Posso anunciar meu imóvel direto após simular o valor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Logo após ver a estimativa do seu imóvel, você pode solicitar o anúncio com produção visual profissional, mapa 3D e divulgação qualificada no Google e na nossa rede de compradores e permutas."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --bg:#060c18; --card:rgba(15,23,42,0.92); --border:rgba(148,163,184,0.22);
+    --gold:#f4d26a; --emerald:#34d399; --blue:#60a5fa; --text:#f8fafc; --muted:#94a3b8;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#0f1d38,#050a14 68%); color:var(--text); line-height:1.5; }
+  header { position:sticky; top:0; z-index:5000; backdrop-filter:blur(16px); background:rgba(6,12,24,0.9); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--gold); font-weight:900; font-size:1.05rem; }
+  .brand img { width:32px; height:32px; border-radius:8px; }
+  .nav-links { display:flex; gap:8px; flex-wrap:wrap; }
+  .nav-btn { text-decoration:none; color:#e2e8f0; border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:0.78rem; font-weight:700; background:rgba(30,41,59,0.7); }
+  .nav-btn-gold { background:linear-gradient(135deg,#f4d26a,#d97706); color:#1a1002; border:none; }
+  main { max-width:980px; margin:0 auto; padding:18px 14px 48px; }
+  .hero { text-align:center; margin-bottom:18px; }
+  .hero h1 { margin:0 0 8px; font-size:clamp(1.45rem,4.5vw,2.15rem); color:#fff; line-height:1.2; }
+  .hero h1 span { color:var(--gold); }
+  .hero p { margin:0 auto; max-width:680px; color:var(--muted); font-size:0.9rem; }
+  .glass { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:18px; margin-bottom:16px; box-shadow:0 16px 36px rgba(0,0,0,0.35); }
+  .step-title { font-size:0.92rem; font-weight:800; color:var(--gold); margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  @media (max-width:700px) { .grid-2, .grid-3 { grid-template-columns:1fr; } }
+  label { display:block; font-size:0.75rem; font-weight:700; color:#cbd5e1; margin-bottom:4px; }
+  input, select { width:100%; background:rgba(2,6,23,0.85); border:1px solid rgba(148,163,184,0.3); color:#fff; border-radius:12px; padding:11px 12px; font-size:0.92rem; outline:none; }
+  input:focus, select:focus { border-color:var(--emerald); }
+  .btn { border:none; border-radius:12px; padding:12px 16px; font-weight:800; font-size:0.9rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:transform .12s; }
+  .btn:active { transform:scale(0.98); }
+  .btn-emerald { background:linear-gradient(135deg,#10b981,#059669); color:#04120c; }
+  .btn-gold { background:linear-gradient(135deg,#f4d26a,#d97706); color:#1a1002; }
+  .btn-ghost { background:rgba(30,41,59,0.85); color:#e2e8f0; border:1px solid var(--border); padding:9px 12px; font-size:0.8rem; }
+  .result-box { display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
+  .tier-card { background:rgba(2,6,23,0.78); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center; }
+  .tier-card.featured { border:2px solid var(--emerald); background:linear-gradient(180deg,rgba(16,185,129,0.16),rgba(2,6,23,0.9)); }
+  .tier-card small { display:block; font-size:0.72rem; color:var(--muted); text-transform:uppercase; font-weight:700; }
+  .tier-card strong { display:block; font-size:1.35rem; margin:4px 0; color:#fff; }
+  .tier-card.featured strong { color:var(--emerald); font-size:1.5rem; }
+  .tier-card span { font-size:0.75rem; color:#cbd5e1; }
+  .lead-box { margin-top:16px; padding:16px; border-radius:16px; background:linear-gradient(135deg,rgba(244,210,106,0.12),rgba(16,185,129,0.14)); border:1.5px solid rgba(244,210,106,0.5); }
+  .lead-box h2 { margin:0 0 6px; font-size:1.08rem; color:var(--gold); }
+  .lead-box p { margin:0 0 12px; font-size:0.84rem; color:#e2e8f0; }
+  .map-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .map-box { position:relative; z-index:1; isolation:isolate; width:100%; height:360px; border-radius:16px; overflow:hidden; border:1px solid rgba(52,211,153,0.45); background:#091120; }
+  .faq-item { border-bottom:1px solid var(--border); padding:10px 0; }
+  .faq-item:last-child { border-bottom:none; }
+  .faq-item h3 { margin:0 0 4px; font-size:0.9rem; color:var(--gold); }
+  .faq-item p { margin:0; font-size:0.83rem; color:#cbd5e1; }
+  .links-bar { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#0f172a; border:1px solid var(--emerald); color:#fff; padding:10px 16px; border-radius:12px; font-size:0.82rem; font-weight:700; z-index:100000; display:none; box-shadow:0 8px 24px rgba(0,0,0,0.5); }
+</style>
+</head>
+<body>
+<header id="topHeader">
+  <a class="brand" href="https://guildimob.com/">
+    <img src="/favicon.png" alt="GUILD IMOB" onerror="this.style.display='none'">
+    <span>GUILD IMOB <small style="display:block;font-size:0.65rem;color:#94a3b8;font-weight:600;">CRECI J-50143 • Bauru &amp; Piratininga</small></span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-btn" href="https://guildimob.com/">🏠 Ver Imóveis</a>
+    <a class="nav-btn" href="https://guildimob.com/permuta-imoveis-bauru.html">🔄 Permutas</a>
+    <a class="nav-btn nav-btn-gold" href="https://wa.me/5514988002390?text=Ol%C3%A1%2C%20quero%20avaliar%20e%20anunciar%20meu%20im%C3%B3vel%20na%20GUILD%20IMOB" target="_blank" rel="noopener">📲 Falar Agora</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Quanto Vale Meu Imóvel em <span>Bauru e Piratininga</span>?</h1>
+    <p>Simule gratuitamente em 10 segundos com base no preço real por m² monitorado na nossa rede regional de imobiliárias — e descubra a melhor estratégia para vender mais rápido.</p>
+  </section>
+
+  <!-- SIMULADOR SIMPLES EM 3 PASSOS -->
+  <section class="glass" id="simCard">
+    <div class="step-title">💰 Calcule o Valor Estimado do Seu Imóvel (Grátis)</div>
+    <div class="grid-3">
+      <div>
+        <label for="simBairro">1. Bairro ou Condomínio *</label>
+        <input id="simBairro" list="dlBairrosMkt" placeholder="Digite seu bairro ou condomínio...">
+        <datalist id="dlBairrosMkt"></datalist>
+      </div>
+      <div>
+        <label for="simTipo">2. Tipo e Padrão do Imóvel *</label>
+        <select id="simTipo">
+          <option value="casaProntaM2">🏠 Casa Pronta para Morar</option>
+          <option value="casaCompletaM2">✨ Casa Completa / Mobiliada / Alto Padrão</option>
+          <option value="aptoM2">🏢 Apartamento</option>
+          <option value="terrenoInteiroM2">📐 Terreno / Lote Inteiro (250 m² ou mais)</option>
+          <option value="terrenoMeioM2">📏 Meio Lote (até 160 m²)</option>
+        </select>
+      </div>
+      <div>
+        <label for="simArea">3. Área do Imóvel (m²) *</label>
+        <input id="simArea" type="number" inputmode="numeric" min="20" max="50000" value="180" placeholder="Ex: 180">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-gold" id="btnCalcular" style="flex:1;min-width:210px;">💰 Ver Valor Estimado Agora</button>
+      <button type="button" class="btn btn-ghost" id="btnGpsSim">📍 Usar Meu GPS</button>
+    </div>
+
+    <!-- RESULTADO + CAPTAÇÃO -->
+    <div class="result-box" id="resultBox">
+      <div id="resultHeadline" style="font-size:0.86rem;color:#93c5fd;font-weight:700;margin-bottom:10px;"></div>
+      <div class="grid-3">
+        <div class="tier-card">
+          <small>⚡ Venda Rápida (Liquidez)</small>
+          <strong id="valLiquidez">—</strong>
+          <span>Ideal para fechar mais rápido</span>
+        </div>
+        <div class="tier-card featured">
+          <small>⭐ Valor Médio de Mercado</small>
+          <strong id="valMediana">—</strong>
+          <span id="valM2Info">Mediana real da região</span>
+        </div>
+        <div class="tier-card">
+          <small>✨ Padrão Superior / Reformado</small>
+          <strong id="valSuperior">—</strong>
+          <span>Com planejados, lazer ou reforma</span>
+        </div>
+      </div>
+
+      <!-- CAPTAÇÃO DE PROPRIETÁRIO -->
+      <div class="lead-box" id="leadBox">
+        <h2>🚀 Deseja anunciar ou vender seu imóvel com a GUILD IMOB?</h2>
+        <p>Receba uma <strong>avaliação presencial gratuita</strong>, produção de <strong>vídeo 9:16 + fotos profissionais</strong> e divulgação direta no Google e na nossa rede de compradores e permutas.</p>
+        <div class="grid-3">
+          <div>
+            <label for="leadNome">Seu Nome *</label>
+            <input id="leadNome" placeholder="Ex: Carlos Mendes">
+          </div>
+          <div>
+            <label for="leadWhats">Seu WhatsApp *</label>
+            <input id="leadWhats" inputmode="tel" placeholder="(14) 99999-9999">
+          </div>
+          <div>
+            <label for="leadObjetivo">O que você deseja?</label>
+            <select id="leadObjetivo">
+              <option value="Anunciar para venda">Quero anunciar para venda</option>
+              <option value="Avaliação presencial gratuita">Quero avaliação presencial gratuita</option>
+              <option value="Venda ou Permuta (troca)">Aceito venda ou permuta (troca)</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-emerald" id="btnEnviarCaptacao" style="width:100%;margin-top:12px;padding:13px;font-size:0.95rem;">📲 Anunciar Meu Imóvel / Falar com Especialista no WhatsApp</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAPA INTERATIVO DE PREÇO POR M² -->
+  <section class="glass" id="mapCard">
+    <div class="step-title">🗺️ Mapa de Preço por m² — Bauru, Piratininga &amp; Condomínios</div>
+    <div class="map-toolbar">
+      <input type="search" id="mapSearchInp" list="dlBairrosMkt" placeholder="🔍 Ir para bairro ou condomínio no mapa..." style="flex:1;min-width:180px;">
+      <button type="button" class="btn btn-ghost" id="btnGpsMap">📍 GPS</button>
+      <button type="button" class="btn btn-ghost" id="btnSatMap">🛰️ Satélite</button>
+    </div>
+    <div id="mktMap" class="map-box"></div>
+    <div id="mktStatus" style="font-size:0.75rem;color:#93c5fd;margin-top:8px;">Carregando mapa de preços da região...</div>
+  </section>
+
+  <!-- CONTEÚDO RICO SEO + FAQ -->
+  <section class="glass" id="faqCard">
+    <div class="step-title">📌 Dúvidas Frequentes sobre Avaliação de Imóveis em Bauru e Piratininga</div>
+    <div class="faq-item">
+      <h3>Como funciona o cálculo do preço por m² na GUILD IMOB?</h3>
+      <p>Monitoramos continuamente anúncios ativos nas principais imobiliárias de Bauru, Piratininga e condomínios da divisa SP-300 (como Harmonis, Guestier, Tamboré, Alphaville, Vale do Igapó, Recanto dos Nobres e Terracota Ecoliving), aplicando mediana estatística para evitar distorções de anúncios fora da realidade.</p>
+    </div>
+    <div class="faq-item">
+      <h3>O valor do meu imóvel pode ser maior que a média do bairro?</h3>
+      <p>Sim! Móveis planejados, área gourmet, piscina, energia solar, posição solar (sol da manhã) e documentação regularizada para financiamento valorizam o imóvel acima da média do bairro. Por isso fazemos a conferência presencial gratuita antes de anunciar.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Vocês trabalham com permuta (troca de imóvel)?</h3>
+      <p>Sim! Temos um motor exclusivo de Match de Permuta em Bauru e Piratininga para cruzar proprietários que desejam trocar casa, apartamento ou terreno com segurança jurídica.</p>
+    </div>
+    <div class="links-bar">
+      <a class="nav-btn" href="https://guildimob.com/">🏠 Catálogo Completo GUILD IMOB</a>
+      <a class="nav-btn" href="https://guildimob.com/permuta-imoveis-bauru.html">🔄 Match de Permuta Bauru</a>
+      <a class="nav-btn" href="https://harmonis.guildimob.com/" target="_blank" rel="noopener">🌳 Harmonis 3D</a>
+      <a class="nav-btn" href="https://guestier.guildimob.com/" target="_blank" rel="noopener">🏖️ Guestier III 3D</a>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+(function() {
+  const API_URL = 'https://script.google.com/macros/s/AKfycbx8WPOIIrLHjj_e9s_ZgXpriYzY4pTQi1N0a-LTbSSlacUMxE9l0dHioUTAga7-_LTp4A/exec';
+  const LS_CACHE = 'guild_avaliador_mkt_v1';
+  const CACHE_TTL = 6 * 60 * 60 * 1000;
+  const BAURU_COORDS = {"centro": [-22.3218, -49.0712], "altos da cidade": [-22.3315, -49.0695], "higienopolis": [-22.3335, -49.0645], "vila universitaria": [-22.3401, -49.051], "jardim estoril": [-22.3458, -49.0604], "jardim europa": [-22.349, -49.053], "vila aviacao": [-22.3578, -49.0442], "jardim america": [-22.339, -49.063], "jardim brasil": [-22.3315, -49.0545], "jardim infante dom henrique": [-22.3435, -49.0558], "jardim colonial": [-22.356, -49.0645], "parque das nacoes": [-22.3388, -49.0422], "mary dota": [-22.2975, -49.0265], "nucleo habitacional mary dota": [-22.2975, -49.0265], "geisel": [-22.336, -49.0215], "nucleo residencial presidente geisel": [-22.336, -49.0215], "vila souto": [-22.3314, -49.0926], "vila falcao": [-22.3282, -49.086], "jardim terra branca": [-22.3506, -49.0906], "jardim ferraz": [-22.3531, -49.1007], "vila pacifico": [-22.3185, -49.085], "bela vista": [-22.326, -49.0835], "quinta ranieri": [-22.3572, -49.0445], "nova quinta": [-22.361, -49.041], "samambaia": [-22.362, -49.0435], "parque residencial samambaia": [-22.362, -49.0435], "tambore": [-22.3695, -49.0415], "tambore bauru": [-22.3695, -49.0415], "alphaville": [-22.371, -49.0485], "vale do igapo": [-22.3665, -49.0185], "terre di toscana": [-22.3425, -49.0365], "harmonis": [-22.4005, -49.1092], "guestier": [-22.3935, -49.118], "altos da boa vista": [-22.382, -49.112], "villa de leon": [-22.3985, -49.1245], "vale florido": [-22.391, -49.119], "recanto dos nobres": [-22.4165, -49.0295], "terracota ecoliving": [-22.4135, -49.0325]};
+  const LS_OSM = 'guild_osm_geo_v934';
+
+  let mktData = null;
+  let osmCache = {};
+  try { osmCache = JSON.parse(localStorage.getItem(LS_OSM) || '{}'); } catch (_) {}
+  const osmQueued = new Set();
+  const osmQueue = [];
+  let osmRunning = false;
+
+  let map = null, tileLayer = null, isSat = false, pinLayer = null, gpsMarker = null;
+  let lastEstimate = null;
+
+  const toast = (msg) => {
+    const t = document.getElementById('toastEl');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(window._gToast);
+    window._gToast = setTimeout(() => { t.style.display = 'none'; }, 3500);
+  };
+  const fmtBRL = (v) => { const n = Math.round(Number(v) || 0); return n > 0 ? ('R$ ' + n.toLocaleString('pt-BR')) : '—'; };
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const titleCase = (s) => String(s || '').replace(/\s*-\s*$/, '').replace(/\b\w/g, c => c.toUpperCase());
+
+  const getCoord = (nome) => {
+    const k = norm(nome);
+    if (BAURU_COORDS[k]) return BAURU_COORDS[k];
+    if (Array.isArray(osmCache[k])) return osmCache[k];
+    return null;
+  };
+
+  const enqueueOsm = (nome, cidade) => {
+    const k = norm(nome);
+    if (!k || BAURU_COORDS[k] || osmCache[k] !== undefined || osmQueued.has(k)) return;
+    osmQueued.add(k);
+    osmQueue.push({ nome, cidade: (cidade || 'Bauru').split('-')[0].trim() || 'Bauru', k });
+    if (!osmRunning) runOsmQueue();
+  };
+
+  const runOsmQueue = async () => {
+    if (osmRunning) return;
+    osmRunning = true;
+    while (osmQueue.length) {
+      const job = osmQueue.shift();
+      try {
+        const q = encodeURIComponent(job.nome + ', ' + job.cidade + ', São Paulo, Brazil');
+        const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=' + q, { headers: { 'Accept': 'application/json' } });
+        if (r.ok) {
+          const arr = await r.json();
+          if (Array.isArray(arr) && arr[0]) {
+            const la = Number(arr[0].lat), ln = Number(arr[0].lon);
+            if (la < -22.10 && la > -22.65 && ln < -48.75 && ln > -49.35) {
+              osmCache[job.k] = [la, ln];
+              try { localStorage.setItem(LS_OSM, JSON.stringify(osmCache)); } catch (_) {}
+              clearTimeout(window._osmRedraw);
+              window._osmRedraw = setTimeout(drawMapPins, 450);
+            } else {
+              osmCache[job.k] = false;
+              try { localStorage.setItem(LS_OSM, JSON.stringify(osmCache)); } catch (_) {}
+            }
+          } else {
+            osmCache[job.k] = false;
+            try { localStorage.setItem(LS_OSM, JSON.stringify(osmCache)); } catch (_) {}
+          }
+        }
+      } catch (_) {}
+      await new Promise(res => setTimeout(res, 1150));
+    }
+    osmRunning = false;
+  };
+
+  const initMap = () => {
+    if (map || typeof L === 'undefined') return;
+    map = L.map('mktMap', { zoomControl: true }).setView([-22.338, -49.065], 12);
+    tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    pinLayer = L.layerGroup().addTo(map);
+    map.on('zoomend moveend', drawMapPins);
+  };
+
+  const getPriceForType = (b, tipo) => {
+    if (!b) return 0;
+    let p = Number(b[tipo] || 0);
+    if (!p && tipo === 'terrenoInteiroM2') p = Number(b.terrenoM2 || 0);
+    if (!p && tipo === 'casaProntaM2') p = Number(b.casaM2 || 0);
+    if (!p && tipo === 'casaCompletaM2') p = Number(b.casaProntaM2 || b.casaM2 || 0);
+    return p;
+  };
+
+  const drawMapPins = () => {
+    if (!map || !pinLayer || !mktData) return;
+    pinLayer.clearLayers();
+    const tipo = document.getElementById('simTipo').value;
+    const q = norm(document.getElementById('mapSearchInp').value);
+    const zoom = map.getZoom();
+    const showName = (zoom >= 14 || q.length >= 2);
+    const minDx = zoom <= 11 ? 140 : (zoom === 12 ? 96 : (zoom === 13 ? 76 : (zoom === 14 ? 95 : 58)));
+    const minDy = zoom <= 11 ? 44 : (zoom === 12 ? 34 : (zoom === 13 ? 28 : 24));
+    const bounds = map.getBounds().pad(0.15);
+    const placed = [];
+    let firstLL = null;
+
+    const list = Object.values(mktData.bairros || {})
+      .filter(b => b && (Number(b.amostras) || 0) > 0 && (!q || norm(b.nome).includes(q)))
+      .sort((a, b) => (Number(b.amostras) || 0) - (Number(a.amostras) || 0));
+
+    list.forEach(b => {
+      const pm2 = getPriceForType(b, tipo);
+      if (!pm2) return;
+      const ll = getCoord(b.nome);
+      if (!ll) { enqueueOsm(b.nome, b.cidade); return; }
+      if (!firstLL) firstLL = ll;
+      if (!q && !bounds.contains(ll)) return;
+      const pt = map.latLngToContainerPoint(ll);
+      if (!q && placed.some(p => Math.abs(p.x - pt.x) < minDx && Math.abs(p.y - pt.y) < minDy)) return;
+      placed.push(pt);
+
+      const bg = pm2 >= 6000 ? '#064e3b' : (pm2 >= 3500 ? '#1e3a8a' : '#0f172a');
+      const bd = pm2 >= 6000 ? '#34d399' : (pm2 >= 3500 ? '#60a5fa' : '#f4d26a');
+      const shortP = pm2 >= 1000 ? ('R$ ' + (pm2 / 1000).toFixed(1).replace('.', ',') + 'k') : ('R$ ' + Math.round(pm2));
+      const cname = titleCase(b.nome);
+      const sname = cname.length > 14 ? (cname.slice(0, 13) + '…') : cname;
+      const lbl = showName ? (sname + ' • ' + shortP) : (shortP + '/m²');
+      const w = showName ? 132 : 68;
+      const icon = L.divIcon({
+        className: 'g-mkt-pin',
+        html: '<div style="background:' + bg + ';color:#f8fafc;border:1.5px solid ' + bd + ';border-radius:999px;padding:2px 7px;font-size:10px;font-weight:800;white-space:nowrap;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.45);">' + lbl + '</div>',
+        iconSize: [w, 21], iconAnchor: [Math.round(w / 2), 10]
+      });
+      const pop = '<div style="font-family:sans-serif;font-size:12px;color:#0f172a;min-width:170px;"><strong>' + cname + '</strong><br>' +
+        '<span style="color:#64748b;font-size:11px;">' + (b.cidade || 'Bauru') + ' • ' + b.amostras + ' amostras</span><hr style="margin:5px 0;border:0;border-top:1px solid #cbd5e1;">' +
+        '🏠 Casa Pronta: <b>' + fmtBRL(b.casaProntaM2 || b.casaM2) + '/m²</b><br>' +
+        '✨ Casa Completa: <b>' + fmtBRL(b.casaCompletaM2) + '/m²</b><br>' +
+        '🏢 Apto: <b>' + fmtBRL(b.aptoM2) + '/m²</b><br>' +
+        '📐 Terreno: <b>' + fmtBRL(b.terrenoInteiroM2 || b.terrenoM2) + '/m²</b></div>';
+      L.marker(ll, { icon }).addTo(pinLayer).bindPopup(pop).on('click', () => {
+        document.getElementById('simBairro').value = cname;
+      });
+    });
+    if (q.length >= 3 && firstLL && list.length <= 5) {
+      map.flyTo(firstLL, 14, { duration: 0.6 });
+    }
+  };
+
+  const populateDatalist = () => {
+    if (!mktData || !mktData.bairros) return;
+    const dl = document.getElementById('dlBairrosMkt');
+    const names = Object.values(mktData.bairros)
+      .filter(b => b && (Number(b.amostras) || 0) > 0)
+      .map(b => titleCase(b.nome))
+      .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    dl.innerHTML = names.map(n => '<option value="' + n.replace(/"/g, '&quot;') + '">').join('');
+    document.getElementById('mktStatus').textContent = '📡 Base sincronizada: ' + (mktData.amostrasAnalisadas || 0) + ' imóveis únicos em ' + names.length + ' bairros e condomínios de Bauru, Piratininga e região.';
+  };
+
+  const loadMarket = async () => {
+    initMap();
+    try {
+      const cached = JSON.parse(localStorage.getItem(LS_CACHE) || 'null');
+      if (cached && cached.data && (Date.now() - Number(cached.ts || 0)) < CACHE_TTL) {
+        mktData = cached.data;
+        populateDatalist();
+        drawMapPins();
+        return;
+      }
+    } catch (_) {}
+    try {
+      const r = await fetch(API_URL + '?action=getImoveis');
+      const j = await r.json();
+      if (j && j.mercadoRegional) {
+        mktData = j.mercadoRegional;
+        try { localStorage.setItem(LS_CACHE, JSON.stringify({ ts: Date.now(), data: mktData })); } catch (_) {}
+        populateDatalist();
+        drawMapPins();
+      }
+    } catch (_) {
+      document.getElementById('mktStatus').textContent = '⚠️ Base temporariamente indisponível — tente recarregar em instantes.';
+    }
+  };
+
+  const runCalc = () => {
+    if (!mktData || !mktData.bairros) { toast('⏳ Aguarde a base carregar (2 segundos)...'); return; }
+    const rawB = (document.getElementById('simBairro').value || '').trim();
+    const tipo = document.getElementById('simTipo').value;
+    const area = Number(document.getElementById('simArea').value || 0);
+    if (!rawB || !area || area < 15) { toast('⚠️ Informe o bairro/condomínio e a metragem (m²).'); return; }
+
+    const nb = norm(rawB);
+    const allB = Object.values(mktData.bairros).filter(b => b && (Number(b.amostras) || 0) > 0);
+    const hit = allB.find(b => norm(b.nome) === nb) || allB.find(b => norm(b.nome).includes(nb) || nb.includes(norm(b.nome)));
+    if (!hit) { toast('⚠️ Bairro não encontrado na base ainda — escolha um bairro próximo na lista.'); return; }
+
+    const pm2 = getPriceForType(hit, tipo);
+    if (!pm2) { toast('⚠️ Ainda não temos amostras suficientes para este tipo neste bairro. Tente outro tipo ou fale conosco!'); return; }
+
+    const med = Math.round(pm2 * area);
+    const liq = Math.round(med * 0.92);
+    const sup = Math.round(med * 1.10);
+    const tipoLabel = document.getElementById('simTipo').options[document.getElementById('simTipo').selectedIndex].text;
+    const cname = titleCase(hit.nome);
+
+    document.getElementById('resultHeadline').textContent = '📍 Estimativa para ' + tipoLabel + ' com ' + area + ' m² em ' + cname + ' (' + hit.amostras + ' amostras reais na região):';
+    document.getElementById('valLiquidez').textContent = fmtBRL(liq);
+    document.getElementById('valMediana').textContent = fmtBRL(med);
+    document.getElementById('valM2Info').textContent = 'Mediana: ' + fmtBRL(pm2) + '/m²';
+    document.getElementById('valSuperior').textContent = fmtBRL(sup);
+    document.getElementById('resultBox').style.display = 'block';
+
+    lastEstimate = { bairro: cname, cidade: hit.cidade || 'Bauru', tipo: tipoLabel, area, pm2, liq, med, sup };
+
+    const ll = getCoord(hit.nome);
+    if (map && ll) map.flyTo(ll, 14, { duration: 0.7 });
+    document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  const locateGps = () => {
+    if (!navigator.geolocation) { toast('⚠️ GPS indisponível neste navegador.'); return; }
+    toast('📍 Detectando sua localização...');
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const lat = pos.coords.latitude, lng = pos.coords.longitude;
+      if (map) {
+        map.flyTo([lat, lng], 15, { duration: 0.8 });
+        const ic = L.divIcon({ className: 'g-gps', html: '<div style="width:16px;height:16px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,0.35);"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+        if (gpsMarker) map.removeLayer(gpsMarker);
+        gpsMarker = L.marker([lat, lng], { icon: ic }).addTo(map).bindPopup('📍 Você está aqui').openPopup();
+      }
+      if (mktData && mktData.bairros) {
+        let best = null, bestD = Infinity;
+        Object.values(mktData.bairros).forEach(b => {
+          if (!b || !(Number(b.amostras) > 0)) return;
+          const ll = getCoord(b.nome);
+          if (!ll) return;
+          const d = Math.hypot(ll[0] - lat, ll[1] - lng);
+          if (d < bestD) { bestD = d; best = b; }
+        });
+        if (best) {
+          document.getElementById('simBairro').value = titleCase(best.nome);
+          toast('📍 Bairro detectado: ' + titleCase(best.nome));
+          return;
+        }
+      }
+      toast('📍 Localização encontrada!');
+    }, () => toast('⚠️ Permita o acesso ao GPS no navegador.'), { enableHighAccuracy: true, timeout: 10000 });
+  };
+
+  document.getElementById('btnCalcular').onclick = runCalc;
+  document.getElementById('btnGpsSim').onclick = locateGps;
+  document.getElementById('btnGpsMap').onclick = locateGps;
+  document.getElementById('simTipo').onchange = () => { drawMapPins(); if (lastEstimate) runCalc(); };
+  document.getElementById('mapSearchInp').oninput = drawMapPins;
+  document.getElementById('btnSatMap').onclick = () => {
+    if (!map) return;
+    isSat = !isSat;
+    if (tileLayer) map.removeLayer(tileLayer);
+    tileLayer = L.tileLayer(isSat
+      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+      : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+  };
+
+  document.getElementById('btnEnviarCaptacao').onclick = async () => {
+    const nome = (document.getElementById('leadNome').value || '').trim();
+    const whats = (document.getElementById('leadWhats').value || '').trim();
+    const obj = document.getElementById('leadObjetivo').value;
+    if (!nome || whats.replace(/\D/g, '').length < 8) {
+      toast('⚠️ Informe seu nome e WhatsApp para receber a avaliação e anunciar.');
+      return;
+    }
+    const est = lastEstimate || { bairro: document.getElementById('simBairro').value || 'Bauru', tipo: 'Imóvel', area: document.getElementById('simArea').value || '', med: 0, liq: 0, sup: 0 };
+    // Registra lead silenciosamente no CRM da GUILD IMOB
+    try {
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'salvarLead',
+          nome,
+          telefone: whats,
+          origem: 'Avaliador Online SEO (quanto-vale-meu-imovel)',
+          interesse: obj + ' — ' + est.tipo + ' ' + est.area + 'm² em ' + est.bairro + ' (Estimativa: ' + fmtBRL(est.liq) + ' a ' + fmtBRL(est.sup) + ')'
+        })
+      }).catch(() => {});
+    } catch (_) {}
+
+    const msg = 'Olá Guilherme! Fiz a simulação no Avaliador Online da GUILD IMOB:%0A' +
+      '👤 *Nome:* ' + encodeURIComponent(nome) + '%0A' +
+      '🎯 *Objetivo:* ' + encodeURIComponent(obj) + '%0A' +
+      '📍 *Bairro/Condomínio:* ' + encodeURIComponent(est.bairro) + '%0A' +
+      '🏠 *Imóvel:* ' + encodeURIComponent(est.tipo + ' • ' + est.area + ' m²') + '%0A' +
+      '💰 *Faixa estimada no site:* ' + encodeURIComponent(fmtBRL(est.liq) + ' a ' + fmtBRL(est.sup));
+    window.open('https://wa.me/5514988002390?text=' + msg, '_blank');
+    toast('✅ Solicitação registrada! Abrindo WhatsApp da GUILD IMOB...');
+  };
+
+  loadMarket();
+})();
+</script>
+</body>
+</html>
