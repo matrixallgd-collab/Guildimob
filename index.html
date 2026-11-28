@@ -17329,7 +17329,7 @@
     'shangri': [-22.3490, -49.0390],
     'lago sul': [-22.3690, -49.0490],
     'vila cardia': [-22.3295, -49.0555],
-    'vila falcao': [-22.3130, -49.0890],
+    'vila falcao': [-22.3282, -49.0860],
     'america': [-22.3375, -49.0620],
     'europa': [-22.3480, -49.0470],
     'infante': [-22.3402, -49.0530],
@@ -19278,7 +19278,7 @@
           { key: 'jardim brasil', lat: -22.3315, lng: -49.0545 },
           { key: 'mary dota', lat: -22.3012, lng: -49.0298 },
           { key: 'centro', lat: -22.3218, lng: -49.0706 },
-          { key: 'quinta ranieri', lat: -22.3550, lng: -49.0850 },
+          { key: 'quinta ranieri', lat: -22.3572, lng: -49.0445 },
           { key: 'vila cardoso', lat: -22.3130, lng: -49.0580 },
           { key: 'jardim pagani', lat: -22.3095, lng: -49.0450 },
           { key: 'parque vista alegre', lat: -22.2950, lng: -49.0640 },
@@ -19364,20 +19364,22 @@
         { key: 'jardim brasil', lat: -22.3315, lng: -49.0545 },
         { key: 'mary dota', lat: -22.3012, lng: -49.0298 },
         { key: 'centro', lat: -22.3218, lng: -49.0706 },
-        { key: 'quinta ranieri', lat: -22.3550, lng: -49.0850 },
-        { key: 'vila falcao', lat: -22.3175, lng: -49.0845 },
+        { key: 'quinta ranieri', lat: -22.3572, lng: -49.0445 },
+        { key: 'vila falcao', lat: -22.3282, lng: -49.0860 },
         { key: 'bela vista', lat: -22.3260, lng: -49.0835 },
         { key: 'jardim redentor', lat: -22.3250, lng: -49.0355 },
         { key: 'presidente geisel', lat: -22.3340, lng: -49.0325 },
         { key: 'octavio rasi', lat: -22.3385, lng: -49.0215 },
         { key: 'beija-flor', lat: -22.3155, lng: -49.0195 },
         { key: 'jardim solange', lat: -22.3365, lng: -49.0920 },
-        { key: 'jardim terra branca', lat: -22.3305, lng: -49.0965 },
+        { key: 'jardim terra branca', lat: -22.3506, lng: -49.0906 },
+        { key: 'vila souto', lat: -22.3314, lng: -49.0926 },
+        { key: 'jardim ferraz', lat: -22.3531, lng: -49.1007 },
         { key: 'jardim pagani', lat: -22.3095, lng: -49.0450 },
         { key: 'parque vista alegre', lat: -22.2950, lng: -49.0640 },
         { key: 'tambore bauru', lat: -22.3690, lng: -49.0410 },
         { key: 'villaggio i', lat: -22.3635, lng: -49.0515 },
-        { key: 'harmonis parque residencial', lat: -22.3710, lng: -49.0615 },
+        { key: 'harmonis parque residencial', lat: -22.4005, lng: -49.1092 },
         { key: 'altos da boa vista piratininga', lat: -22.3820, lng: -49.1120 },
         { key: 'piratininga cidade', lat: -22.4135, lng: -49.1355 },
         { key: 'chacaras piratininga sp225', lat: -22.4050, lng: -49.1150 },
@@ -19398,28 +19400,91 @@
           window._v98ExtMap = extMap;
           window._v98ExtLayer = extLayer;
 
+          const LS_GUILD_OSM = 'guild_osm_geo_v934';
+          let guildOsmCache = {};
+          try { guildOsmCache = JSON.parse(localStorage.getItem(LS_GUILD_OSM) || '{}'); } catch (_) {}
+          const exactCoordMap = {};
+          MAP_COORDS.forEach((pt) => { exactCoordMap[norm(pt.key)] = [pt.lat, pt.lng]; });
+          const _gOsmQueued = new Set();
+          const _gOsmQueue = [];
+          let _gOsmRunning = false;
+
+          const runGuildOsmQueue = async () => {
+            if (_gOsmRunning) return;
+            _gOsmRunning = true;
+            while (_gOsmQueue.length > 0) {
+              const job = _gOsmQueue.shift();
+              try {
+                const q = encodeURIComponent(job.nome + ', ' + job.cidade + ', São Paulo, Brazil');
+                const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=' + q, { headers: { 'Accept': 'application/json' } });
+                if (r.ok) {
+                  const arr = await r.json();
+                  if (Array.isArray(arr) && arr[0] && arr[0].lat && arr[0].lon) {
+                    const la = Number(arr[0].lat), ln = Number(arr[0].lon);
+                    if (la < -22.10 && la > -22.65 && ln < -48.75 && ln > -49.35) {
+                      guildOsmCache[job.key] = [la, ln];
+                      try { localStorage.setItem(LS_GUILD_OSM, JSON.stringify(guildOsmCache)); } catch (_) {}
+                      clearTimeout(window._v934RedrawT);
+                      window._v934RedrawT = setTimeout(() => drawExtPins(), 450);
+                    } else {
+                      guildOsmCache[job.key] = false;
+                      try { localStorage.setItem(LS_GUILD_OSM, JSON.stringify(guildOsmCache)); } catch (_) {}
+                    }
+                  } else {
+                    guildOsmCache[job.key] = false;
+                    try { localStorage.setItem(LS_GUILD_OSM, JSON.stringify(guildOsmCache)); } catch (_) {}
+                  }
+                }
+              } catch (_) {}
+              await new Promise(res => setTimeout(res, 1150));
+            }
+            _gOsmRunning = false;
+          };
+
           const drawExtPins = () => {
             extLayer.clearLayers();
             const tipoField = (document.getElementById('v98MapTipoSelect') || {}).value || 'casaM2';
             const bMap = m.bairros || {};
-            MAP_COORDS.forEach((pt) => {
-              // Tenta achar no bMap por chave exata ou parcial
-              let bObj = bMap[pt.key];
-              if (!bObj) {
-                for (const k of Object.keys(bMap)) {
-                  if (norm(k).includes(norm(pt.key)) || norm(pt.key).includes(norm(k))) { bObj = bMap[k]; break; }
-                }
-              }
-              if (!bObj) return;
+            const zoom = extMap.getZoom();
+            const showFullName = zoom >= 14;
+            const minDx = zoom <= 11 ? 140 : (zoom === 12 ? 96 : (zoom === 13 ? 76 : (zoom === 14 ? 95 : 58)));
+            const minDy = zoom <= 11 ? 44 : (zoom === 12 ? 34 : (zoom === 13 ? 28 : 24));
+            const bounds = extMap.getBounds().pad(0.15);
+            const placedPts = [];
+
+            const sortedEntries = Object.values(bMap)
+              .filter(b => b && b.nome && Number(b[tipoField] || b.casaM2 || 0) > 0)
+              .sort((a, b) => (Number(b.amostras) || 0) - (Number(a.amostras) || 0));
+
+            sortedEntries.forEach((bObj) => {
+              const nk = norm(bObj.nome);
               const valM2 = Number(bObj[tipoField] || bObj.casaM2 || 0);
               if (valM2 <= 0) return;
+              let ll = exactCoordMap[nk] || (Array.isArray(guildOsmCache[nk]) ? guildOsmCache[nk] : null);
+              if (!ll) {
+                if (guildOsmCache[nk] !== false && !_gOsmQueued.has(nk)) {
+                  _gOsmQueued.add(nk);
+                  _gOsmQueue.push({ nome: bObj.nome, cidade: (bObj.cidade || 'Bauru').split('-')[0].trim() || 'Bauru', key: nk });
+                  if (!_gOsmRunning) runGuildOsmQueue();
+                }
+                return;
+              }
+              if (!bounds.contains(ll)) return;
+              const scrPt = extMap.latLngToContainerPoint(ll);
+              if (placedPts.some(p => Math.abs(p.x - scrPt.x) < minDx && Math.abs(p.y - scrPt.y) < minDy)) return;
+              placedPts.push(scrPt);
+
               const isHigh = valM2 >= (tipoField === 'terrenoM2' ? 1800 : (tipoField === 'chacaraM2' ? 750 : 5600));
               const borderCol = isHigh ? '#f4d26a' : '#34d399';
+              const shortP = valM2 >= 1000 ? ('R$ ' + (valM2 / 1000).toFixed(1).replace('.', ',') + 'k') : fmtBRL(valM2);
+              const cleanN = bObj.nome.length > 14 ? (bObj.nome.slice(0, 13) + '…') : bObj.nome;
+              const lbl = showFullName ? (cleanN + ' • ' + shortP) : (shortP + '/m²');
+              const pw = showFullName ? 132 : 70;
               const icon = L.divIcon({
                 className: 'v98-ext-pin',
-                html: '<div style="background:rgba(9,17,31,0.94);color:#f8fafc;border:1.5px solid ' + borderCol + ';border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);">' + fmtBRL(valM2) + '/m²</div>',
-                iconSize: [90, 24],
-                iconAnchor: [45, 12]
+                html: '<div style="background:rgba(9,17,31,0.94);color:#f8fafc;border:1.5px solid ' + borderCol + ';border-radius:999px;padding:2px 7px;font-size:10px;font-weight:800;white-space:nowrap;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,0.45);">' + lbl + '</div>',
+                iconSize: [pw, 22],
+                iconAnchor: [Math.round(pw / 2), 11]
               });
               const popupHtml =
                 '<div style="font-family:Arial,sans-serif;font-size:12px;color:#0f172a;min-width:170px;">' +
@@ -19431,11 +19496,12 @@
                 '📐 Terreno: <strong>' + fmtBRL(bObj.terrenoM2) + '/m²</strong><br>' +
                 '🌿 Chácara: <strong>' + fmtBRL(bObj.chacaraM2 || 620) + '/m²</strong>' +
                 '</div>';
-              L.marker([pt.lat, pt.lng], { icon }).bindPopup(popupHtml).addTo(extLayer);
+              L.marker(ll, { icon }).bindPopup(popupHtml).addTo(extLayer);
             });
           };
 
           drawExtPins();
+          extMap.on('zoomend moveend', drawExtPins);
           const tipoSel = document.getElementById('v98MapTipoSelect');
           if (tipoSel) tipoSel.onchange = drawExtPins;
           setTimeout(() => { try { extMap.invalidateSize(true); } catch (_) {} }, 180);
@@ -20510,11 +20576,11 @@
     'vila aviacao': [-22.3578, -49.0442], 'jardim america': [-22.3390, -49.0630],
     'jardim europa': [-22.3490, -49.0530], 'jardim colonial': [-22.3560, -49.0645],
     'jardim brasil': [-22.3315, -49.0545], 'mary dota': [-22.3012, -49.0298],
-    'centro': [-22.3218, -49.0706], 'quinta ranieri': [-22.3550, -49.0850],
-    'vila falcao': [-22.3175, -49.0845], 'bela vista': [-22.3260, -49.0835],
+    'centro': [-22.3218, -49.0706], 'quinta ranieri': [-22.3572, -49.0445],
+    'vila falcao': [-22.3282, -49.0860], 'bela vista': [-22.3260, -49.0835],
     'jardim redentor': [-22.3250, -49.0355], 'presidente geisel': [-22.3340, -49.0325],
     'octavio rasi': [-22.3385, -49.0215], 'beija-flor': [-22.3155, -49.0195],
-    'jardim solange': [-22.3365, -49.0920], 'jardim terra branca': [-22.3305, -49.0965],
+    'jardim solange': [-22.3365, -49.0920], 'jardim terra branca': [-22.3506, -49.0906],
     'jardim pagani': [-22.3095, -49.0450], 'parque vista alegre': [-22.2950, -49.0640],
     'tambore': [-22.3690, -49.0410], 'alphaville': [-22.3740, -49.0480], 'lago sul': [-22.3655, -49.0465],
     'spazio verde': [-22.3620, -49.0420], 'samambaia': [-22.3590, -49.0390],
