@@ -20946,24 +20946,89 @@
         window._v922Map = mp;
         const list = (st.cond === 'cond' ? fConds : fBairros.concat(fConds));
         const pinLayer = L.layerGroup().addTo(mp);
+        const LS_V940_OSM = 'guild_osm_geo_v934';
+        let v940Osm = {};
+        try { v940Osm = JSON.parse(localStorage.getItem(LS_V940_OSM) || '{}'); } catch (_) {}
+        const _v940Queued = new Set();
+        const _v940Queue = [];
+        let _v940Running = false;
+        const v940Norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        const V940_EXACT = {
+          'vila souto': [-22.3314, -49.0926], 'jardim terra branca': [-22.3506, -49.0906],
+          'jardim ferraz': [-22.3531, -49.1007], 'vila falcao': [-22.3282, -49.0860],
+          'quinta ranieri': [-22.3572, -49.0445], 'harmonis parque residencial': [-22.4005, -49.1092],
+          'harmonis': [-22.4005, -49.1092], 'guestier': [-22.3935, -49.1180],
+          'recanto dos nobres': [-22.4165, -49.0295], 'terracota ecoliving': [-22.4135, -49.0325],
+          'terre di toscana': [-22.3425, -49.0365], 'vale do igapo': [-22.3665, -49.0185]
+        };
+        const runV940OsmQueue = async () => {
+          if (_v940Running) return;
+          _v940Running = true;
+          while (_v940Queue.length > 0) {
+            const job = _v940Queue.shift();
+            try {
+              const q = encodeURIComponent(job.nome + ', ' + job.cidade + ', São Paulo, Brazil');
+              const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=' + q, { headers: { 'Accept': 'application/json' } });
+              if (r.ok) {
+                const arr = await r.json();
+                if (Array.isArray(arr) && arr[0] && arr[0].lat && arr[0].lon) {
+                  const la = Number(arr[0].lat), ln = Number(arr[0].lon);
+                  if (la < -22.10 && la > -22.65 && ln < -48.75 && ln > -49.35) {
+                    v940Osm[job.k] = [la, ln];
+                    try { localStorage.setItem(LS_V940_OSM, JSON.stringify(v940Osm)); } catch (_) {}
+                    clearTimeout(window._v940RedrawT);
+                    window._v940RedrawT = setTimeout(() => { try { drawZoomPins(); } catch (_) {} }, 450);
+                  } else {
+                    v940Osm[job.k] = false;
+                    try { localStorage.setItem(LS_V940_OSM, JSON.stringify(v940Osm)); } catch (_) {}
+                  }
+                } else {
+                  v940Osm[job.k] = false;
+                  try { localStorage.setItem(LS_V940_OSM, JSON.stringify(v940Osm)); } catch (_) {}
+                }
+              }
+            } catch (_) {}
+            await new Promise(res => setTimeout(res, 1150));
+          }
+          _v940Running = false;
+        };
+
         const drawZoomPins = () => {
           pinLayer.clearLayers();
-          const showNames = mp.getZoom() >= 14;
-          const used = {};
+          const zoom = mp.getZoom();
+          const showNames = zoom >= 14;
+          const minDx = zoom <= 11 ? 135 : (zoom === 12 ? 92 : (zoom === 13 ? 74 : (zoom === 14 ? 95 : 58)));
+          const minDy = zoom <= 11 ? 42 : (zoom === 12 ? 32 : (zoom === 13 ? 26 : 24));
+          const bounds = mp.getBounds().pad(0.15);
+          const placedPts = [];
+
           list.forEach((it) => {
             const v = getVal(it, st);
             if (v <= 0) return;
-            const pt = resolveCoords(it);
-            if (!pt) return;
-            const pk = pt[0].toFixed(3) + ',' + pt[1].toFixed(3);
-            if (used[pk]) return;
-            used[pk] = true;
+            const nk = v940Norm(it.nome);
+            let pt = V940_EXACT[nk] || (Array.isArray(v940Osm[nk]) ? v940Osm[nk] : null) || resolveCoords(it);
+            if (!pt) {
+              if (v940Osm[nk] !== false && !_v940Queued.has(nk)) {
+                _v940Queued.add(nk);
+                _v940Queue.push({ nome: it.nome, cidade: (it.cidade || 'Bauru').split('-')[0].trim() || 'Bauru', k: nk });
+                if (!_v940Running) runV940OsmQueue();
+              }
+              return;
+            }
+            if (!bounds.contains(pt)) return;
+            const scrPt = mp.latLngToContainerPoint(pt);
+            if (placedPts.some(p => Math.abs(p.x - scrPt.x) < minDx && Math.abs(p.y - scrPt.y) < minDy)) return;
+            placedPts.push(scrPt);
+
             const isC = Boolean(it.categoria);
-            const shortName = String(it.nome || '').replace(/^(Residencial|Condomínio|Edifício)\s+/i, '').slice(0, 18);
-            const labelHtml = (isC && showNames)
-              ? ('<div style="background:rgba(9,17,31,0.97);color:#f4d26a;border:1.5px solid #f4d26a;border-radius:12px;padding:3px 8px;font-size:10.5px;font-weight:800;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.55);text-align:center;">🏢 ' + shortName + '<br><span style="color:#fff;">' + fmtM2(v) + '/m²</span></div>')
-              : ('<div style="background:rgba(9,17,31,0.95);color:#fff;border:1.5px solid ' + (isC ? '#f4d26a' : '#34d399') + ';border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);">' + (isC ? '🏢 ' : '') + fmtM2(v) + '/m²</div>');
-            const icon = L.divIcon({ className: 'v922-pin', html: labelHtml, iconSize: [isC && showNames ? 130 : 96, isC && showNames ? 36 : 24], iconAnchor: [isC && showNames ? 65 : 48, 12] });
+            const cleanN = String(it.nome || '').replace(/^(Residencial|Condomínio|Edifício)\s+/i, '').replace(/\b\w/g, c => c.toUpperCase());
+            const shortName = cleanN.length > 15 ? (cleanN.slice(0, 14) + '…') : cleanN;
+            const shortP = v >= 1000 ? ('R$ ' + (v / 1000).toFixed(1).replace('.', ',') + 'k') : fmtM2(v);
+            const labelHtml = showNames
+              ? ('<div style="background:rgba(9,17,31,0.96);color:' + (isC ? '#f4d26a' : '#f8fafc') + ';border:1.5px solid ' + (isC ? '#f4d26a' : '#34d399') + ';border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.5);text-align:center;">' + (isC ? '🏢 ' : '') + shortName + ' • ' + shortP + '</div>')
+              : ('<div style="background:rgba(9,17,31,0.95);color:#fff;border:1.5px solid ' + (isC ? '#f4d26a' : '#34d399') + ';border-radius:999px;padding:2px 7px;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);text-align:center;">' + (isC ? '🏢 ' : '') + shortP + '/m²</div>');
+            const pw = showNames ? 136 : 72;
+            const icon = L.divIcon({ className: 'v922-pin', html: labelHtml, iconSize: [pw, 22], iconAnchor: [Math.round(pw / 2), 11] });
             const pop = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#0f172a;min-width:190px;"><strong>' + it.nome + '</strong><br><span style="color:#64748b;font-size:11px;">' + (it.cidade || 'Bauru') + ' • ' + (it.origem === 'curadoria_manual' ? 'Curadoria GUILD IMOB' : (it.amostras + ' amostras')) + '</span><hr style="margin:5px 0;border:none;border-top:1px solid #e2e8f0;">' +
               (it.terrenoMeioM2 ? ('📏 Meio Lote (&lt;160m²): <strong>' + fmtM2(it.terrenoMeioM2) + '/m²</strong><br>') : '') +
               (it.terrenoInteiroM2 ? ('🟩 Lote Inteiro: <strong>' + fmtM2(it.terrenoInteiroM2) + '/m²</strong><br>') : '') +
@@ -20978,7 +21043,7 @@
           });
         };
         drawZoomPins();
-        mp.on('zoomend', drawZoomPins);
+        mp.on('zoomend moveend', drawZoomPins);
         setTimeout(() => { try { mp.invalidateSize(true); } catch (_) {} }, 220);
       } catch (_) {}
     }
