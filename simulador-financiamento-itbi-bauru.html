@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Simulador de Financiamento Imobiliário + ITBI e Escritura em Bauru | GUILD IMOB</title>
+<meta name="description" content="Simule parcelas SAC e Price, entrada mínima, renda familiar necessária e custos estimados de ITBI, escritura e registro de imóvel em Bauru e Piratininga.">
+<link rel="canonical" href="https://guildimob.com/simulador-financiamento-itbi-bauru.html">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
+<style>
+  :root {
+    --bg:#060c18; --card:rgba(15,23,42,0.92); --border:rgba(148,163,184,0.22);
+    --gold:#f4d26a; --emerald:#34d399; --blue:#60a5fa; --text:#f8fafc; --muted:#94a3b8;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#0f1d38,#050a14 68%); color:var(--text); line-height:1.5; }
+  header { position:sticky; top:0; z-index:5000; backdrop-filter:blur(16px); background:rgba(6,12,24,0.92); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--gold); font-weight:900; font-size:1.05rem; }
+  .brand img { width:32px; height:32px; border-radius:8px; }
+  .nav-links { display:flex; gap:8px; flex-wrap:wrap; }
+  .nav-btn { text-decoration:none; color:#e2e8f0; border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:0.78rem; font-weight:700; background:rgba(30,41,59,0.7); }
+  .nav-btn-gold { background:linear-gradient(135deg,#f4d26a,#d97706); color:#1a1002; border:none; }
+  main { max-width:960px; margin:0 auto; padding:20px 14px 48px; }
+  .hero { text-align:center; margin-bottom:20px; }
+  .hero h1 { margin:0 0 8px; font-size:clamp(1.45rem,4.5vw,2.15rem); color:#fff; line-height:1.2; }
+  .hero h1 span { color:var(--gold); }
+  .hero p { margin:0 auto; max-width:680px; color:#cbd5e1; font-size:0.9rem; }
+  .glass { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:18px; margin-bottom:16px; box-shadow:0 16px 36px rgba(0,0,0,0.35); }
+  .step-title { font-size:0.95rem; font-weight:800; color:var(--gold); margin:0 0 12px; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  @media (max-width:700px) { .grid-2, .grid-3 { grid-template-columns:1fr; } }
+  label { display:block; font-size:0.75rem; font-weight:700; color:#cbd5e1; margin-bottom:4px; }
+  input, select { width:100%; background:rgba(2,6,23,0.85); border:1px solid rgba(148,163,184,0.3); color:#fff; border-radius:12px; padding:11px 12px; font-size:0.9rem; outline:none; }
+  input:focus, select:focus { border-color:var(--emerald); }
+  .btn { border:none; border-radius:12px; padding:12px 16px; font-weight:800; font-size:0.92rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; }
+  .btn-emerald { background:linear-gradient(135deg,#10b981,#059669); color:#04120c; }
+  .btn-gold { background:linear-gradient(135deg,#f4d26a,#d97706); color:#1a1002; }
+  .kpi { background:rgba(2,6,23,0.78); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center; }
+  .kpi.hi { border:2px solid var(--emerald); background:linear-gradient(180deg,rgba(16,185,129,0.16),rgba(2,6,23,0.9)); }
+  .kpi small { display:block; font-size:0.72rem; color:var(--muted); text-transform:uppercase; font-weight:700; }
+  .kpi strong { display:block; font-size:1.35rem; margin:4px 0; color:#fff; }
+  .kpi.hi strong { color:var(--emerald); }
+  .cta-box { margin-top:16px; padding:16px; border-radius:16px; background:linear-gradient(135deg,rgba(244,210,106,0.12),rgba(16,185,129,0.14)); border:1.5px solid rgba(244,210,106,0.5); text-align:center; }
+  .cta-box h2 { margin:0 0 6px; font-size:1.05rem; color:var(--gold); }
+  .cta-box p { margin:0 0 12px; font-size:0.84rem; color:#e2e8f0; }
+  table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+  th, td { border-bottom:1px solid var(--border); padding:9px 8px; text-align:left; }
+  th { color:var(--gold); font-size:0.74rem; text-transform:uppercase; }
+  .links-bar { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+</style>
+</head><body>
+<header id="finHeader">
+  <a class="brand" href="https://guildimob.com/">
+    <img src="/favicon.png" alt="GUILD IMOB" onerror="this.style.display='none'">
+    <span>GUILD IMOB <small style="display:block;font-size:0.65rem;color:#94a3b8;font-weight:600;">CRECI J-50143 • Bauru &amp; Piratininga</small></span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-btn" href="https://guildimob.com/">🏠 Imóveis</a>
+    <a class="nav-btn" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Avaliador</a>
+    <a class="nav-btn nav-btn-gold" href="https://guildimob.com/#anunciar">🏛️ Anunciar Grátis</a>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <h1>Simulador de <span>Financiamento + ITBI e Escritura</span> em Bauru</h1>
+    <p>Calcule parcelas (SAC e Price), entrada, renda familiar recomendada e a reserva de documentação (ITBI + cartório) antes de comprar seu imóvel.</p>
+  </section>
+
+  <section class="glass" id="finCard">
+    <div class="step-title">🏦 Dados da Simulação</div>
+    <div class="grid-3">
+      <div><label for="fValor">Valor do Imóvel (R$)</label><input id="fValor" type="number" value="450000"></div>
+      <div><label for="fEntrada">Entrada + FGTS (R$)</label><input id="fEntrada" type="number" value="90000"></div>
+      <div><label for="fAnos">Prazo (Anos)</label><input id="fAnos" type="number" min="5" max="35" value="30"></div>
+    </div>
+    <div class="grid-2" style="margin-top:10px;">
+      <div><label for="fTaxa">Taxa de Juros Anual (% a.a.)</label><input id="fTaxa" type="number" step="0.1" value="10.5"></div>
+      <div><label for="fDocPct">Estimativa ITBI + Escritura + Registro (%)</label>
+        <select id="fDocPct">
+          <option value="0.04">4,0% (Padrão financiamento bancário)</option>
+          <option value="0.045" selected>4,5% (Média segura Bauru / Piratininga)</option>
+          <option value="0.05">5,0% (Escritura pública à vista)</option>
+        </select>
+      </div>
+    </div>
+    <button type="button" class="btn btn-gold" id="btnCalcFin" style="width:100%;margin-top:14px;">🏦 Calcular Parcelas e Documentação</button>
+
+    <div id="finResult" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+      <div class="grid-3">
+        <div class="kpi hi"><small>1ª Parcela (SAC)</small><strong id="fResSac">—</strong><span id="fResSacUlt" style="font-size:0.74rem;color:#cbd5e1;">Decresce todo mês</span></div>
+        <div class="kpi"><small>Parcela Fixa (Price)</small><strong id="fResPrice">—</strong><span style="font-size:0.74rem;color:#94a3b8;">Parcela constante</span></div>
+        <div class="kpi"><small>ITBI + Escritura / Cartório</small><strong id="fResDocs">—</strong><span id="fResRenda" style="font-size:0.74rem;color:#f4d26a;">Renda rec.</span></div>
+      </div>
+      <div class="cta-box">
+        <h2>Quer usar seu imóvel atual como entrada ou ver opções que cabem nessa parcela?</h2>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="https://guildimob.com/" class="btn btn-gold">🏠 Ver Imóveis Disponíveis no Catálogo</a>
+          <a href="https://guildimob.com/#anunciar" class="btn btn-emerald">🏛️ Cadastrar Meu Imóvel para Venda/Permuta</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="glass" id="finLinksCard">
+    <div class="step-title">🔗 Outras Calculadoras Gratuitas GUILD IMOB</div>
+    <div class="links-bar">
+  <a class="nav-btn" href="https://guildimob.com/">🏠 Catálogo GUILD IMOB</a>
+  <a class="nav-btn" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Quanto Vale Meu Imóvel</a>
+  <a class="nav-btn" href="https://guildimob.com/anunciar-imovel-gratis-bauru.html">🏛️ Anunciar Imóvel Grátis</a>
+  <a class="nav-btn" href="https://guildimob.com/simulador-permuta-bauru.html">🔄 Simulador de Permuta</a>
+  <a class="nav-btn" href="https://guildimob.com/construir-ou-comprar-bauru.html">🏗️ Construir ou Comprar</a>
+  <a class="nav-btn" href="https://guildimob.com/preco-metro-quadrado-bauru.html">📊 Ranking do m²</a>
+  <a class="nav-btn" href="https://guildimob.com/simulador-financiamento-itbi-bauru.html">🏦 Financiamento + ITBI</a>
+</div>
+  </section>
+</main>
+<script>
+(function() {
+  const brl = v => 'R$ ' + Math.round(Number(v)||0).toLocaleString('pt-BR');
+  const calc = () => {
+    const val = Number(document.getElementById('fValor').value||0);
+    const ent = Number(document.getElementById('fEntrada').value||0);
+    const anos = Math.max(1, Number(document.getElementById('fAnos').value||30));
+    const taxa = Math.max(0.1, Number(document.getElementById('fTaxa').value||10.5));
+    const docPct = Number(document.getElementById('fDocPct').value||0.045);
+    const fin = Math.max(0, val - ent);
+    const n = anos * 12;
+    const i = (taxa / 100) / 12;
+    const amort = fin / n;
+    const sac1 = amort + fin * i;
+    const sacUlt = amort + amort * i;
+    const price = fin > 0 ? (fin * (i * Math.pow(1+i, n)) / (Math.pow(1+i, n) - 1)) : 0;
+    const docs = val * docPct;
+    const rendaRec = sac1 / 0.30;
+    document.getElementById('fResSac').textContent = brl(sac1) + '/mês';
+    document.getElementById('fResSacUlt').textContent = 'Última parcela: ~' + brl(sacUlt);
+    document.getElementById('fResPrice').textContent = brl(price) + '/mês';
+    document.getElementById('fResDocs').textContent = brl(docs);
+    document.getElementById('fResRenda').textContent = 'Renda familiar rec.: ~' + brl(rendaRec);
+    document.getElementById('finResult').style.display = 'block';
+  };
+  document.getElementById('btnCalcFin').onclick = calc;
+  calc();
+})();
+</script></body></html>

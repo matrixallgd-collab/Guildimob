@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Simulador de Permuta e Troca de Imóvel em Bauru e Piratininga | GUILD IMOB</title>
+<meta name="description" content="Descubra quanto falta de volta para trocar sua casa, apartamento ou terreno em Bauru e Piratininga usando a base real de preços por m² da GUILD IMOB.">
+<link rel="canonical" href="https://guildimob.com/simulador-permuta-bauru.html">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
+<style>
+  :root {
+    --bg:#060c18; --card:rgba(15,23,42,0.92); --border:rgba(148,163,184,0.22);
+    --gold:#f4d26a; --emerald:#34d399; --blue:#60a5fa; --text:#f8fafc; --muted:#94a3b8;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#0f1d38,#050a14 68%); color:var(--text); line-height:1.5; }
+  header { position:sticky; top:0; z-index:5000; backdrop-filter:blur(16px); background:rgba(6,12,24,0.92); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--gold); font-weight:900; font-size:1.05rem; }
+  .brand img { width:32px; height:32px; border-radius:8px; }
+  .nav-links { display:flex; gap:8px; flex-wrap:wrap; }
+  .nav-btn { text-decoration:none; color:#e2e8f0; border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:0.78rem; font-weight:700; background:rgba(30,41,59,0.7); }
+  .nav-btn-gold { background:linear-gradient(135deg,#f4d26a,#d97706); color:#1a1002; border:none; }
+  main { max-width:960px; margin:0 auto; padding:20px 14px 48px; }
+  .hero { text-align:center; margin-bottom:20px; }
+  .hero h1 { margin:0 0 8px; font-size:clamp(1.45rem,4.5vw,2.15rem); color:#fff; line-height:1.2; }
+  .hero h1 span { color:var(--gold); }
+  .hero p { margin:0 auto; max-width:680px; color:#cbd5e1; font-size:0.9rem; }
+  .glass { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:18px; margin-bottom:16px; box-shadow:0 16px 36px rgba(0,0,0,0.35); }
+  .step-title { font-size:0.95rem; font-weight:800; color:var(--gold); margin:0 0 12px; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  @media (max-width:700px) { .grid-2, .grid-3 { grid-template-columns:1fr; } }
+  label { display:block; font-size:0.75rem; font-weight:700; color:#cbd5e1; margin-bottom:4px; }
+  input, select { width:100%; background:rgba(2,6,23,0.85); border:1px solid rgba(148,163,184,0.3); color:#fff; border-radius:12px; padding:11px 12px; font-size:0.9rem; outline:none; }
+  input:focus, select:focus { border-color:var(--emerald); }
+  .btn { border:none; border-radius:12px; padding:12px 16px; font-weight:800; font-size:0.92rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; }
+  .btn-emerald { background:linear-gradient(135deg,#10b981,#059669); color:#04120c; }
+  .btn-gold { background:linear-gradient(135deg,#f4d26a,#d97706); color:#1a1002; }
+  .kpi { background:rgba(2,6,23,0.78); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center; }
+  .kpi.hi { border:2px solid var(--emerald); background:linear-gradient(180deg,rgba(16,185,129,0.16),rgba(2,6,23,0.9)); }
+  .kpi small { display:block; font-size:0.72rem; color:var(--muted); text-transform:uppercase; font-weight:700; }
+  .kpi strong { display:block; font-size:1.35rem; margin:4px 0; color:#fff; }
+  .kpi.hi strong { color:var(--emerald); }
+  .cta-box { margin-top:16px; padding:16px; border-radius:16px; background:linear-gradient(135deg,rgba(244,210,106,0.12),rgba(16,185,129,0.14)); border:1.5px solid rgba(244,210,106,0.5); text-align:center; }
+  .cta-box h2 { margin:0 0 6px; font-size:1.05rem; color:var(--gold); }
+  .cta-box p { margin:0 0 12px; font-size:0.84rem; color:#e2e8f0; }
+  table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+  th, td { border-bottom:1px solid var(--border); padding:9px 8px; text-align:left; }
+  th { color:var(--gold); font-size:0.74rem; text-transform:uppercase; }
+  .links-bar { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+</style>
+</head><body>
+<header id="permHeader">
+  <a class="brand" href="https://guildimob.com/">
+    <img src="/favicon.png" alt="GUILD IMOB" onerror="this.style.display='none'">
+    <span>GUILD IMOB <small style="display:block;font-size:0.65rem;color:#94a3b8;font-weight:600;">CRECI J-50143 • Bauru &amp; Piratininga</small></span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-btn" href="https://guildimob.com/">🏠 Imóveis</a>
+    <a class="nav-btn" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Avaliador</a>
+    <a class="nav-btn nav-btn-gold" href="https://guildimob.com/#anunciar">🏛️ Anunciar Grátis</a>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <h1>Simulador de <span>Troca &amp; Permuta</span> em Bauru e Piratininga</h1>
+    <p>Estime o valor do imóvel que você já tem pela rede regional de 81 imobiliárias e calcule na hora a diferença para dar um upgrade para casa em condomínio, apartamento ou terreno.</p>
+  </section>
+
+  <section class="glass" id="permFormCard">
+    <div class="step-title">🔄 1. Imóvel que você TEM hoje (para oferecer na troca)</div>
+    <div class="grid-3">
+      <div><label for="pBairroAtual">Bairro ou Condomínio Atual</label><input id="pBairroAtual" list="dlBairrosP" placeholder="Ex: Jardim Estoril"></div>
+      <div><label for="pTipoAtual">Tipo Atual</label>
+        <select id="pTipoAtual">
+          <option value="casaProntaM2">🏠 Casa Pronta</option>
+          <option value="casaCompletaM2">✨ Casa Completa / Condomínio</option>
+          <option value="aptoM2">🏢 Apartamento</option>
+          <option value="terrenoInteiroM2">📐 Terreno / Lote</option>
+        </select>
+      </div>
+      <div><label for="pAreaAtual">Área Atual (m²)</label><input id="pAreaAtual" type="number" value="140"></div>
+    </div>
+    <div class="step-title" style="margin-top:16px;">🎯 2. Imóvel que você DESEJA comprar</div>
+    <div class="grid-2">
+      <div><label for="pValorAlvo">Valor aproximado do imóvel desejado (R$)</label><input id="pValorAlvo" type="number" value="850000"></div>
+      <div><label for="pObjetivo">Preferência</label>
+        <select id="pObjetivo">
+          <option>Casa em Condomínio (Tamboré, Villaggio, Guestier, etc.)</option>
+          <option>Lote em Condomínio (Harmonis, Guestier III, Recanto dos Nobres)</option>
+          <option>Apartamento maior / Zona Sul</option>
+          <option>Casa térrea ou sobrado em bairro</option>
+        </select>
+      </div>
+    </div>
+    <datalist id="dlBairrosP"></datalist>
+    <button type="button" class="btn btn-gold" id="btnCalcPermuta" style="width:100%;margin-top:14px;">🔄 Calcular Minha Troca Agora</button>
+
+    <div id="permResult" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+      <div class="grid-3">
+        <div class="kpi"><small>Seu Imóvel Estimado</small><strong id="pResAtual">—</strong><span id="pResM2" style="font-size:0.75rem;color:#94a3b8;">Base regional</span></div>
+        <div class="kpi hi"><small id="pResDiffLbl">Diferença / Volta</small><strong id="pResDiff">—</strong><span style="font-size:0.75rem;color:#cbd5e1;">Pode financiar ou parcelar</span></div>
+        <div class="kpi"><small>Parcela Estimada da Volta</small><strong id="pResParc">—</strong><span style="font-size:0.75rem;color:#94a3b8;">Ref. 30 anos (~10,5% a.a.)</span></div>
+      </div>
+      <div class="cta-box">
+        <h2>Ative o Match Real de Permuta para o seu imóvel!</h2>
+        <p>Cadastre seu imóvel gratuitamente no cofre seguro da GUILD IMOB — nosso sistema cruza automaticamente sua oferta com proprietários que aceitam permuta em Bauru e Piratininga.</p>
+        <a href="https://guildimob.com/#anunciar" class="btn btn-emerald" style="width:100%;max-width:440px;">🏛️ Cadastrar Meu Imóvel para Permuta (Grátis) →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="glass" id="permLinksCard">
+    <div class="step-title">🔗 Ferramentas Gratuitas GUILD IMOB</div>
+    <div class="links-bar">
+  <a class="nav-btn" href="https://guildimob.com/">🏠 Catálogo GUILD IMOB</a>
+  <a class="nav-btn" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Quanto Vale Meu Imóvel</a>
+  <a class="nav-btn" href="https://guildimob.com/anunciar-imovel-gratis-bauru.html">🏛️ Anunciar Imóvel Grátis</a>
+  <a class="nav-btn" href="https://guildimob.com/simulador-permuta-bauru.html">🔄 Simulador de Permuta</a>
+  <a class="nav-btn" href="https://guildimob.com/construir-ou-comprar-bauru.html">🏗️ Construir ou Comprar</a>
+  <a class="nav-btn" href="https://guildimob.com/preco-metro-quadrado-bauru.html">📊 Ranking do m²</a>
+  <a class="nav-btn" href="https://guildimob.com/simulador-financiamento-itbi-bauru.html">🏦 Financiamento + ITBI</a>
+</div>
+  </section>
+</main>
+<script>
+(function() {
+  const API = 'https://script.google.com/macros/s/AKfycbx8WPOIIrLHjj_e9s_ZgXpriYzY4pTQi1N0a-LTbSSlacUMxE9l0dHioUTAga7-_LTp4A/exec';
+  const LS = 'guild_avaliador_mkt_v1';
+  let mkt = null;
+  const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const brl = v => 'R$ ' + Math.round(Number(v)||0).toLocaleString('pt-BR');
+  const tc = s => String(s||'').replace(/\s*-\s*$/,'').replace(/\b\w/g,c=>c.toUpperCase());
+  const fill = () => {
+    if (!mkt || !mkt.bairros) return;
+    const ns = Object.values(mkt.bairros).filter(b=>b&&b.amostras>0).map(b=>tc(b.nome)).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    document.getElementById('dlBairrosP').innerHTML = ns.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">').join('');
+  };
+  (async () => {
+    try { const c = JSON.parse(localStorage.getItem(LS)||'null'); if (c && c.data && Date.now()-c.ts < 6*3600000) { mkt = c.data; fill(); return; } } catch(_){}
+    try { const r = await fetch(API+'?action=getImoveis'); const j = await r.json(); if (j&&j.mercadoRegional) { mkt=j.mercadoRegional; try{localStorage.setItem(LS,JSON.stringify({ts:Date.now(),data:mkt}));}catch(_){} fill(); } } catch(_){}
+  })();
+  document.getElementById('btnCalcPermuta').onclick = () => {
+    const nb = norm(document.getElementById('pBairroAtual').value);
+    const tipo = document.getElementById('pTipoAtual').value;
+    const area = Number(document.getElementById('pAreaAtual').value||0);
+    const alvo = Number(document.getElementById('pValorAlvo').value||0);
+    if (!mkt || !nb || area < 15 || alvo < 50000) { alert('Preencha o bairro atual, área (m²) e valor desejado.'); return; }
+    const all = Object.values(mkt.bairros||{}).filter(b=>b&&b.amostras>0);
+    const hit = all.find(b=>norm(b.nome)===nb) || all.find(b=>norm(b.nome).includes(nb)||nb.includes(norm(b.nome)));
+    if (!hit) { alert('Escolha um bairro da lista para estimar.'); return; }
+    const pm2 = Number(hit[tipo] || hit.casaProntaM2 || hit.casaM2 || hit.terrenoM2 || 0);
+    if (!pm2) { alert('Sem amostra suficiente para esse tipo neste bairro.'); return; }
+    const est = Math.round(pm2 * area);
+    const diff = alvo - est;
+    document.getElementById('pResAtual').textContent = brl(est);
+    document.getElementById('pResM2').textContent = tc(hit.nome) + ' • ' + brl(pm2) + '/m²';
+    document.getElementById('pResDiffLbl').textContent = diff >= 0 ? 'Volta Estimada' : 'Troco a Receber';
+    document.getElementById('pResDiff').textContent = brl(Math.abs(diff));
+    const i = 0.105/12, n = 360;
+    const parc = diff > 0 ? Math.round(diff * (i * Math.pow(1+i, n)) / (Math.pow(1+i, n) - 1)) : 0;
+    document.getElementById('pResParc').textContent = diff > 0 ? (brl(parc) + '/mês') : 'Sem financiamento';
+    document.getElementById('permResult').style.display = 'block';
+  };
+})();
+</script></body></html>
