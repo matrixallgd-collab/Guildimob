@@ -21649,5 +21649,50 @@
 })();
 </script>
 
+
+<style>
+  @keyframes anunciePulseV936 {
+    0% { box-shadow: 0 0 0 0 rgba(244,210,106,0.85); transform: scale(1); }
+    50% { box-shadow: 0 0 0 10px rgba(52,211,153,0); transform: scale(1.06); }
+    100% { box-shadow: 0 0 0 0 rgba(244,210,106,0); transform: scale(1); }
+  }
+  .anuncie-pulse-v936 {
+    background: linear-gradient(135deg, rgba(244,210,106,0.28), rgba(16,185,129,0.28)) !important;
+    border: 1.5px solid #f4d26a !important;
+    color: #f4d26a !important;
+    border-radius: 999px !important;
+    animation: anunciePulseV936 1.5s infinite !important;
+  }
+</style>
+<script>
+(function() {
+  const shouldOpenAnuncie = () => {
+    const h = (window.location.hash || '').toLowerCase();
+    const s = (window.location.search || '').toLowerCase();
+    const r = (document.referrer || '').toLowerCase();
+    return h.includes('anunciar') || h.includes('anuncie') || s.includes('anunciar=1') || r.includes('anunciar-imovel') || r.includes('quanto-vale-meu-imovel');
+  };
+  const triggerAnuncieFlow = () => {
+    if (!shouldOpenAnuncie()) return;
+    const dockBtn = document.getElementById('dockAnuncie');
+    if (dockBtn) dockBtn.classList.add('anuncie-pulse-v936');
+    const h = (window.location.hash || '').toLowerCase();
+    const s = (window.location.search || '').toLowerCase();
+    if (h.includes('anunciar') || h.includes('anuncie') || s.includes('anunciar=1')) {
+      setTimeout(() => {
+        if (typeof openModal === 'function') {
+          try { openModal('captacaoModal'); } catch (_) {}
+        }
+        const m = document.getElementById('captacaoModal');
+        if (m && getComputedStyle(m).display === 'none' && dockBtn) {
+          dockBtn.click();
+        }
+      }, 450);
+    }
+  };
+  window.addEventListener('load', triggerAnuncieFlow);
+  window.addEventListener('hashchange', triggerAnuncieFlow);
+})();
+</script>
 </body>
 </html>

@@ -127,7 +127,7 @@
   <div class="nav-links">
     <a class="nav-btn" href="https://guildimob.com/">🏠 Ver Imóveis</a>
     <a class="nav-btn" href="https://guildimob.com/permuta-imoveis-bauru.html">🔄 Permutas</a>
-    <a class="nav-btn nav-btn-gold" href="https://wa.me/5514988002390?text=Ol%C3%A1%2C%20quero%20avaliar%20e%20anunciar%20meu%20im%C3%B3vel%20na%20GUILD%20IMOB" target="_blank" rel="noopener">📲 Falar Agora</a>
+    <a class="nav-btn nav-btn-gold" href="https://guildimob.com/#anunciar">🏛️ Anunciar Imóvel</a>
   </div>
 </header>
 
@@ -187,29 +187,11 @@
         </div>
       </div>
 
-      <!-- CAPTAÇÃO DE PROPRIETÁRIO -->
-      <div class="lead-box" id="leadBox">
+      <!-- CAPTAÇÃO DE PROPRIETÁRIO (DIRETO PARA O CADASTRO OFICIAL) -->
+      <div class="lead-box" id="leadBox" style="text-align:center;">
         <h2>🚀 Deseja anunciar ou vender seu imóvel com a GUILD IMOB?</h2>
-        <p>Receba uma <strong>avaliação presencial gratuita</strong>, produção de <strong>vídeo 9:16 + fotos profissionais</strong> e divulgação direta no Google e na nossa rede de compradores e permutas.</p>
-        <div class="grid-3">
-          <div>
-            <label for="leadNome">Seu Nome *</label>
-            <input id="leadNome" placeholder="Ex: Carlos Mendes">
-          </div>
-          <div>
-            <label for="leadWhats">Seu WhatsApp *</label>
-            <input id="leadWhats" inputmode="tel" placeholder="(14) 99999-9999">
-          </div>
-          <div>
-            <label for="leadObjetivo">O que você deseja?</label>
-            <select id="leadObjetivo">
-              <option value="Anunciar para venda">Quero anunciar para venda</option>
-              <option value="Avaliação presencial gratuita">Quero avaliação presencial gratuita</option>
-              <option value="Venda ou Permuta (troca)">Aceito venda ou permuta (troca)</option>
-            </select>
-          </div>
-        </div>
-        <button type="button" class="btn btn-emerald" id="btnEnviarCaptacao" style="width:100%;margin-top:12px;padding:13px;font-size:0.95rem;">📲 Anunciar Meu Imóvel / Falar com Especialista no WhatsApp</button>
+        <p>Cadastre seu imóvel gratuitamente no nosso <strong>cofre privado seguro</strong> e receba avaliação presencial, vídeo profissional 9:16, página no Google e Match Real de Permuta.</p>
+        <a href="https://guildimob.com/#anunciar" class="btn btn-emerald" style="width:100%;max-width:440px;padding:14px 18px;font-size:0.98rem;text-decoration:none;">🏛️ Cadastrar &amp; Anunciar Meu Imóvel Grátis →</a>
       </div>
     </div>
   </section>
@@ -512,39 +494,6 @@
     tileLayer = L.tileLayer(isSat
       ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
       : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
-  };
-
-  document.getElementById('btnEnviarCaptacao').onclick = async () => {
-    const nome = (document.getElementById('leadNome').value || '').trim();
-    const whats = (document.getElementById('leadWhats').value || '').trim();
-    const obj = document.getElementById('leadObjetivo').value;
-    if (!nome || whats.replace(/\D/g, '').length < 8) {
-      toast('⚠️ Informe seu nome e WhatsApp para receber a avaliação e anunciar.');
-      return;
-    }
-    const est = lastEstimate || { bairro: document.getElementById('simBairro').value || 'Bauru', tipo: 'Imóvel', area: document.getElementById('simArea').value || '', med: 0, liq: 0, sup: 0 };
-    // Registra lead silenciosamente no CRM da GUILD IMOB
-    try {
-      fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'salvarLead',
-          nome,
-          telefone: whats,
-          origem: 'Avaliador Online SEO (quanto-vale-meu-imovel)',
-          interesse: obj + ' — ' + est.tipo + ' ' + est.area + 'm² em ' + est.bairro + ' (Estimativa: ' + fmtBRL(est.liq) + ' a ' + fmtBRL(est.sup) + ')'
-        })
-      }).catch(() => {});
-    } catch (_) {}
-
-    const msg = 'Olá Guilherme! Fiz a simulação no Avaliador Online da GUILD IMOB:%0A' +
-      '👤 *Nome:* ' + encodeURIComponent(nome) + '%0A' +
-      '🎯 *Objetivo:* ' + encodeURIComponent(obj) + '%0A' +
-      '📍 *Bairro/Condomínio:* ' + encodeURIComponent(est.bairro) + '%0A' +
-      '🏠 *Imóvel:* ' + encodeURIComponent(est.tipo + ' • ' + est.area + ' m²') + '%0A' +
-      '💰 *Faixa estimada no site:* ' + encodeURIComponent(fmtBRL(est.liq) + ' a ' + fmtBRL(est.sup));
-    window.open('https://wa.me/5514988002390?text=' + msg, '_blank');
-    toast('✅ Solicitação registrada! Abrindo WhatsApp da GUILD IMOB...');
   };
 
   loadMarket();
