@@ -21696,11 +21696,20 @@
 </script>
 
 <style id="guild-v939-visual-polish">
-  /* 1) Botão circular "Lançamentos" sem cortar com reticências */
-  .quick-orb-item { min-width: 66px !important; }
+  /* 1) Todos os 6 botões circulares (incluindo Mapa m²) sempre visíveis na tela sem cortar "Lançamentos" */
+  .quick-orbs-row, .quick-orb-bar, .quick-orbs-track {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+    overflow: visible !important;
+    justify-items: center !important;
+    width: 100% !important;
+  }
+  .quick-orb-item { min-width: 0 !important; width: 100% !important; padding: 2px 0 !important; }
+  .quick-orb-ring, .quick-orb-circle { width: 46px !important; height: 46px !important; }
   .quick-orb-label {
-    font-size: 0.63rem !important;
-    letter-spacing: -0.02em !important;
+    font-size: 0.59rem !important;
+    letter-spacing: -0.03em !important;
     max-width: none !important;
     overflow: visible !important;
     text-overflow: clip !important;
