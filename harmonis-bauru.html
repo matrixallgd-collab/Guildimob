@@ -420,6 +420,7 @@
     <a class="nb" href="#clubes">5 Clubes</a>
     <a class="nb" href="#maquete3d">Maquete 3D</a>
     <a class="nb" href="#lotes">Lotes</a>
+    <button type="button" class="nb" id="btnNatureAudio" aria-label="Ativar ou silenciar som da natureza" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;cursor:pointer;">🔊 Natureza</button>
     <a class="nb nb-gold" href="https://guildimob.com/">🏛️ Ver Lançamentos</a>
   </div>
 </header>
@@ -1141,7 +1142,9 @@
       ch.classList.add('active');
       curFilter = ch.dataset.f;
       visibleCount = 12;
-      renderLots();
+    
+      
+  renderLots();
     };
   });
 
@@ -1190,6 +1193,285 @@
     window.open('https://wa.me/' + WA + '?text=' + waTxt, '_blank', 'noopener');
     btn.disabled = false; btn.textContent = '💬 Receber Tabela Agora no WhatsApp →';
   };
+
+
+  // 6. Paisagem Sonora Imersiva da Natureza do Harmonis (Web Audio API — Brisa, Rio Batalha, Passarinhos, Tucano, Sagui, Grilos & Sapos dos Lagos)
+  (function initHarmonisNatureAudio() {
+    const btn = document.getElementById('btnNatureAudio');
+    if (!btn) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) { btn.style.display = 'none'; return; }
+
+    let ctx = null, master = null, running = false, userMuted = false, timers = [];
+
+    function updateBtn() {
+      if (running) {
+        btn.textContent = '🔊 Natureza';
+        btn.style.borderColor = 'rgba(52,211,153,0.65)';
+        btn.style.color = '#6ee7b7';
+        btn.style.background = 'rgba(16,185,129,0.16)';
+      } else {
+        btn.textContent = '🔇 Som Off';
+        btn.style.borderColor = 'rgba(255,255,255,0.18)';
+        btn.style.color = '#94a3b8';
+        btn.style.background = 'rgba(255,255,255,0.05)';
+      }
+    }
+
+    function makePanner(panVal) {
+      if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = Math.max(-0.85, Math.min(0.85, panVal));
+        p.connect(master);
+        return p;
+      }
+      return master;
+    }
+
+    // Camada contínua: brisa suave nas árvores + água distante do Rio Batalha
+    function startAmbientBed() {
+      const len = ctx.sampleRate * 4;
+      const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        let b0=0, b1=0, b2=0, b3=0, b4=0, b5=0, b6=0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886*b0 + w*0.0555179;
+          b1 = 0.99332*b1 + w*0.0750759;
+          b2 = 0.96900*b2 + w*0.1538520;
+          b3 = 0.86650*b3 + w*0.3104856;
+          b4 = 0.55000*b4 + w*0.5329522;
+          b5 = -0.7616*b5 - w*0.0168980;
+          d[i] = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362) * 0.035;
+          b6 = w * 0.115926;
+        }
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      // Filtro de brisa nas folhas (grave/médio super macio)
+      const windFlt = ctx.createBiquadFilter();
+      windFlt.type = 'bandpass';
+      windFlt.frequency.value = 340;
+      windFlt.Q.value = 0.7;
+
+      const windLfo = ctx.createOscillator();
+      const windLfoG = ctx.createGain();
+      windLfo.frequency.value = 0.09;
+      windLfoG.gain.value = 120;
+      windLfo.connect(windLfoG);
+      windLfoG.connect(windFlt.frequency);
+      windLfo.start();
+
+      const windG = ctx.createGain();
+      windG.gain.value = 0.42;
+
+      // Camada sutil de água corrente do Rio Batalha
+      const riverFlt = ctx.createBiquadFilter();
+      riverFlt.type = 'bandpass';
+      riverFlt.frequency.value = 920;
+      riverFlt.Q.value = 1.4;
+      const riverG = ctx.createGain();
+      riverG.gain.value = 0.18;
+
+      src.connect(windFlt); windFlt.connect(windG); windG.connect(master);
+      src.connect(riverFlt); riverFlt.connect(riverG); riverG.connect(master);
+      src.start();
+    }
+
+    // 🐦 Passarinho melódico (sabiá / canário suave em trinado)
+    function playSongbird() {
+      if (!running || !ctx) return;
+      const now = ctx.currentTime;
+      const out = makePanner((Math.random() - 0.5) * 1.4);
+      const base = 2100 + Math.random() * 1100;
+      const notes = 2 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < notes; i++) {
+        const t = now + i * (0.14 + Math.random() * 0.08);
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        const f1 = base * (0.92 + Math.random() * 0.22);
+        const f2 = f1 * (Math.random() > 0.45 ? 1.18 : 0.86);
+        osc.frequency.setValueAtTime(f1, t);
+        osc.frequency.exponentialRampToValueAtTime(f2, t + 0.11);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.24, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        osc.connect(g); g.connect(out);
+        osc.start(t); osc.stop(t + 0.15);
+      }
+    }
+
+    // 🐦 Tucano (chamado rítmico grave-aveludado distante na copa das árvores)
+    function playToucan() {
+      if (!running || !ctx) return;
+      const now = ctx.currentTime;
+      const out = makePanner((Math.random() - 0.5) * 1.3);
+      const calls = 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < calls; i++) {
+        const t = now + i * 0.42;
+        const osc = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(490 + Math.random() * 45, t);
+        osc.frequency.exponentialRampToValueAtTime(310, t + 0.22);
+        flt.type = 'bandpass';
+        flt.frequency.value = 620;
+        flt.Q.value = 2.2;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.28, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+        osc.connect(flt); flt.connect(g); g.connect(out);
+        osc.start(t); osc.stop(t + 0.27);
+      }
+    }
+
+    // 🐒 Sagui (trinado curtinho e leve na mata)
+    function playMarmoset() {
+      if (!running || !ctx) return;
+      const now = ctx.currentTime;
+      const out = makePanner((Math.random() - 0.5) * 1.4);
+      const pips = 4 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < pips; i++) {
+        const t = now + i * 0.055;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(3400 + i * 110, t);
+        osc.frequency.exponentialRampToValueAtTime(2800, t + 0.04);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.14, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+        osc.connect(g); g.connect(out);
+        osc.start(t); osc.stop(t + 0.05);
+      }
+    }
+
+    // 🦗 Grilos suaves do fim de tarde no parque
+    function playCricket() {
+      if (!running || !ctx) return;
+      const now = ctx.currentTime;
+      const out = makePanner((Math.random() - 0.5) * 1.5);
+      for (let i = 0; i < 4; i++) {
+        const t = now + i * 0.065;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(4150 + Math.random() * 120, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.09, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.048);
+        osc.connect(g); g.connect(out);
+        osc.start(t); osc.stop(t + 0.052);
+      }
+    }
+
+    // 🐸 Sapo / perereca suave perto dos 5 lagos
+    function playFrog() {
+      if (!running || !ctx) return;
+      const now = ctx.currentTime;
+      const out = makePanner((Math.random() - 0.5) * 1.3);
+      for (let i = 0; i < 2; i++) {
+        const t = now + i * 0.34;
+        const osc = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(165, t);
+        osc.frequency.exponentialRampToValueAtTime(245, t + 0.14);
+        flt.type = 'lowpass';
+        flt.frequency.value = 420;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.24, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+        osc.connect(flt); flt.connect(g); g.connect(out);
+        osc.start(t); osc.stop(t + 0.21);
+      }
+    }
+
+    function scheduleLoop(fn, minMs, maxMs) {
+      const loop = () => {
+        if (!running) return;
+        fn();
+        timers.push(setTimeout(loop, minMs + Math.random() * (maxMs - minMs)));
+      };
+      timers.push(setTimeout(loop, 800 + Math.random() * minMs));
+    }
+
+    function startNature() {
+      if (running) return;
+      if (!ctx) {
+        ctx = new AudioCtx();
+        master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, ctx.currentTime);
+        master.connect(ctx.destination);
+        startAmbientBed();
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      running = true;
+      userMuted = false;
+      // Fade-in suave de 2.2s em volume delicado de imersão (nunca irritante!)
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0.65, ctx.currentTime + 1.2);
+      setTimeout(playSongbird, 180);
+      setTimeout(playToucan, 1400);
+
+      scheduleLoop(playSongbird, 2600, 5600);
+      scheduleLoop(playToucan, 8500, 16000);
+      scheduleLoop(playMarmoset, 11000, 21000);
+      scheduleLoop(playCricket, 4200, 8200);
+      scheduleLoop(playFrog, 7500, 15000);
+      updateBtn();
+    }
+
+    function stopNature() {
+      running = false;
+      userMuted = true;
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+      if (ctx && master) {
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+        master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
+      }
+      updateBtn();
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      window.removeEventListener('click', autoUnlock);
+      if (running) stopNature(); else startNature();
+    });
+
+    // Inicia suavemente no 1º clique fora do botão (sem conflito com o clique no próprio botão!)
+    const autoUnlock = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('#btnNatureAudio')) return;
+      if (!running && !userMuted) startNature();
+      window.removeEventListener('click', autoUnlock);
+      window.removeEventListener('keydown', autoUnlock);
+    };
+    window.addEventListener('click', autoUnlock, { passive: true });
+    window.addEventListener('keydown', autoUnlock, { passive: true });
+
+    // Pausa automaticamente se o usuário minimizar/trocar de aba no celular
+    document.addEventListener('visibilitychange', () => {
+      if (!ctx || !master) return;
+      if (document.hidden && running) {
+        master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
+      } else if (!document.hidden && running) {
+        master.gain.linearRampToValueAtTime(0.65, ctx.currentTime + 0.8);
+      }
+    });
+
+    // Mostra ativo por padrão e tenta iniciar automaticamente (ou no 1º toque)
+    btn.textContent = '🔊 Natureza';
+    try { startNature(); if (ctx && ctx.state === 'suspended') { running = false; } } catch(_) {}
+  })();
 
   renderLots();
 })();

@@ -3754,6 +3754,82 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
   <script defer src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+<style id="v956-paginas-style">
+  /* Carrossel horizontal suave na barra de orbes (desliza p/ direita no celular sem poluir!) */
+  .quick-orbs-row {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    padding: 4px 12px !important;
+    gap: 18px !important;
+  }
+  .quick-orbs-row::-webkit-scrollbar { display: none; }
+  .quick-orb-item { flex: 0 0 auto !important; scroll-snap-align: start; }
+  @media (max-width: 640px) {
+    .quick-orbs-row { justify-content: flex-start !important; }
+  }
+  #v956PaginasOrb .quick-orb-circle {
+    border-color: rgba(212, 175, 55, 0.58);
+    background: radial-gradient(circle at 30% 25%, rgba(212, 175, 55, 0.24), rgba(16, 42, 32, 0.92) 65%, rgba(6, 15, 28, 0.98) 100%);
+  }
+  #v956PaginasModal {
+    position: fixed; inset: 0; z-index: 10060;
+    background: rgba(3, 8, 18, 0.84); backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  #v956PaginasModal.open { display: flex; }
+  .v956-card {
+    width: 100%; max-width: 640px; max-height: 86vh; overflow-y: auto;
+    background: linear-gradient(165deg, rgba(11, 24, 38, 0.97), rgba(6, 15, 22, 0.98));
+    border: 1.5px solid rgba(212, 175, 55, 0.45); border-radius: 22px;
+    padding: 18px; color: #f8fafc; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  }
+  .v956-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .v956-head h3 { margin: 0; font-size: 1.18rem; color: #f3e5ab; }
+  .v956-head p { margin: 3px 0 0; font-size: 0.78rem; color: #94a3b8; }
+  .v956-close {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+    color: #e2e8f0; width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+    font-size: 1rem; font-weight: 700; flex-shrink: 0;
+  }
+  .v956-search {
+    width: 100%; padding: 10px 13px; border-radius: 12px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(212,175,55,0.28);
+    color: #fff; font-size: 0.84rem; margin-bottom: 12px; outline: none;
+  }
+  .v956-search:focus { border-color: #d4af37; }
+  .v956-list { display: grid; gap: 10px; }
+  .v956-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 14px; border-radius: 15px; text-decoration: none; color: #f8fafc;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.24);
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .v956-item:hover {
+    transform: translateY(-1px); border-color: rgba(212,175,55,0.65);
+    background: rgba(212,175,55,0.09);
+  }
+  .v956-badge {
+    display: inline-block; font-size: 0.64rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px;
+    background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.35);
+  }
+  .v956-badge.gold {
+    background: rgba(212,175,55,0.18); color: #f3e5ab; border-color: rgba(212,175,55,0.45);
+  }
+  .v956-title { font-weight: 800; font-size: 0.94rem; color: #fff; }
+  .v956-sub { font-size: 0.75rem; color: #cbd5e1; margin-top: 2px; line-height: 1.35; }
+  .v956-go {
+    padding: 7px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+    background: linear-gradient(135deg, #f3e5ab, #d4af37); color: #07130e; white-space: nowrap;
+  }
+</style>
 </head>
 <body>
 <div style="text-align:center;padding:8px 12px;background:linear-gradient(90deg,rgba(244,210,106,0.14),rgba(16,185,129,0.16));border-bottom:1px solid rgba(244,210,106,0.32);"><a href="/quanto-vale-meu-imovel-bauru.html" style="color:#f4d26a;font-weight:800;font-size:0.84rem;text-decoration:none;">💰 Quer saber quanto vale seu imóvel em Bauru ou Piratininga? <span style="text-decoration:underline;color:#34d399;">Simule grátis agora →</span></a></div>
@@ -22690,5 +22766,150 @@
 })();
 </script>
 
+
+<!-- V9.56: GAVETA DE PÁGINAS & LANÇAMENTOS (ORBE AO LADO DE MAPA M²) -->
+<div id="v956PaginasModal" role="dialog" aria-modal="true" aria-labelledby="v956PaginasTitle">
+  <div class="v956-card">
+    <div class="v956-head">
+      <div>
+        <h3 id="v956PaginasTitle">📄 Páginas &amp; Lançamentos</h3>
+        <p>Landing pages oficiais de condomínios e lançamentos em Bauru e Piratininga.</p>
+      </div>
+      <button type="button" class="v956-close" id="v956ClosePaginas" aria-label="Fechar">✕</button>
+    </div>
+    <input type="search" id="v956SearchPaginas" class="v956-search" placeholder="🔍 Pesquisar lançamento, condomínio ou bairro...">
+    <div class="v956-list" id="v956PaginasList">
+      <a class="v956-item" href="harmonis-bauru.html">
+        <div>
+          <span class="v956-badge gold">Lançamento Oficial • Bauru / Piratininga</span>
+          <div class="v956-title">Harmonis Parque Residencial</div>
+          <div class="v956-sub">350 lotes a partir de 450 m² • 5 Clubes + Parque Urbano • Maquete 3D 360°</div>
+        </div>
+        <span class="v956-go">Abrir →</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script id="v956-paginas-script">
+(function() {
+  window.GUILD_LANDING_PAGES = [
+    {
+      title: 'Harmonis Parque Residencial',
+      badge: 'Lançamento Oficial • Destino Guestier',
+      badgeClass: 'gold',
+      sub: '350 lotes a partir de 450 m² • 5 Clubes completos + 244 mil m² de Parque Urbano • Maquete 3D 360°',
+      url: 'harmonis-bauru.html',
+      tags: 'harmonis loteamento condominio fechado bauru piratininga guestier golfe lagos'
+    },
+    {
+      title: 'Residencial Guestier III — Masterplan 3D',
+      badge: 'Empreendimento • Altos da Boa Vista',
+      badgeClass: '',
+      sub: 'Explore o Masterplan 3D oficial e lotes no complexo Destino Guestier.',
+      url: 'https://guestier.guildimob.com',
+      external: true,
+      tags: 'guestier destino guestier piratininga bauru maquete 3d lote'
+    },
+    {
+      title: 'Ranking de Valor do m² em Bauru',
+      badge: 'Guia de Mercado • 81 Imobiliárias',
+      badgeClass: '',
+      sub: 'Compare o preço médio do metro quadrado nos principais bairros e condomínios de Bauru.',
+      url: 'ranking-valor-m2-bauru.html',
+      tags: 'ranking metro quadrado m2 bairros bauru valorizacao'
+    }
+  ];
+
+  function renderPaginasV956(filter) {
+    const listEl = document.getElementById('v956PaginasList');
+    if (!listEl) return;
+    const q = String(filter || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const items = window.GUILD_LANDING_PAGES.filter(p => {
+      if (!q) return true;
+      const hay = (p.title + ' ' + p.badge + ' ' + p.sub + ' ' + (p.tags || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return hay.includes(q);
+    });
+    if (!items.length) {
+      listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:18px;font-size:0.84rem;">Nenhuma página encontrada para essa busca.</div>';
+      return;
+    }
+    listEl.innerHTML = items.map(p =>
+      '<a class="v956-item" href="' + p.url + '"' + (p.external ? ' target="_blank" rel="noopener"' : '') + '>' +
+        '<div>' +
+          '<span class="v956-badge ' + (p.badgeClass || '') + '">' + p.badge + '</span>' +
+          '<div class="v956-title">' + p.title + '</div>' +
+          '<div class="v956-sub">' + p.sub + '</div>' +
+        '</div>' +
+        '<span class="v956-go">' + (p.external ? 'Abrir ↗' : 'Abrir →') + '</span>' +
+      '</a>'
+    ).join('');
+  }
+
+  function openPaginasModalV956() {
+    const modal = document.getElementById('v956PaginasModal');
+    if (!modal) return;
+    renderPaginasV956('');
+    const inp = document.getElementById('v956SearchPaginas');
+    if (inp) inp.value = '';
+    modal.classList.add('open');
+  }
+
+  function injectPaginasOrbV956() {
+    if (document.getElementById('v956PaginasOrb')) return true;
+    const row = document.querySelector('.quick-orbs-row');
+    if (!row) return false;
+    const orb = document.createElement('button');
+    orb.type = 'button';
+    orb.id = 'v956PaginasOrb';
+    orb.className = 'quick-orb-item';
+    orb.setAttribute('aria-label', 'Abrir Páginas e Lançamentos');
+    orb.innerHTML =
+      '<span class="quick-orb-circle">' +
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f3e5ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
+          '<polyline points="14 2 14 8 20 8"/>' +
+          '<line x1="16" y1="13" x2="8" y2="13"/>' +
+          '<line x1="16" y1="17" x2="8" y2="17"/>' +
+        '</svg>' +
+        '<span class="quick-orb-badge" style="display:flex;">' + window.GUILD_LANDING_PAGES.length + '</span>' +
+      '</span>' +
+      '<span class="quick-orb-label">Páginas</span>';
+    orb.onclick = () => {
+      if (window.playOrbClickSfxV6) window.playOrbClickSfxV6(659.25);
+      openPaginasModalV956();
+    };
+    row.appendChild(orb);
+    return true;
+  }
+
+  // Garante injeção logo APÓS o Mapa m² (se o Mapa m² entrar depois, reposiciona Páginas ao lado dele)
+  function ensureOrbOrder() {
+    injectPaginasOrbV956();
+    const row = document.querySelector('.quick-orbs-row');
+    const pagOrb = document.getElementById('v956PaginasOrb');
+    if (row && pagOrb && row.lastElementChild !== pagOrb) {
+      row.appendChild(pagOrb);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ensureOrbOrder();
+    setTimeout(ensureOrbOrder, 600);
+    setTimeout(ensureOrbOrder, 1800);
+  });
+  if (document.readyState !== 'loading') {
+    ensureOrbOrder();
+    setTimeout(ensureOrbOrder, 600);
+  }
+
+  const closeBtn = document.getElementById('v956ClosePaginas');
+  const modal = document.getElementById('v956PaginasModal');
+  const searchInp = document.getElementById('v956SearchPaginas');
+  if (closeBtn && modal) closeBtn.onclick = () => modal.classList.remove('open');
+  if (modal) modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+  if (searchInp) searchInp.oninput = (e) => renderPaginasV956(e.target.value);
+})();
+</script>
 </body>
 </html>
