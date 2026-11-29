@@ -18735,7 +18735,7 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV93, 600));
   else setTimeout(bootV93, 600);
-  setInterval(() => { injectCompareButtons(); injectMasterAuditToolsV93(); }, 2500);
+  setInterval(() => { if (!document.hidden) { injectCompareButtons(); if (document.getElementById('adminModal')?.classList.contains('open')) injectMasterAuditToolsV93(); } }, 3500);
 })();
 </script>
 <!-- GUILD_V93_END -->
@@ -20381,7 +20381,7 @@
       });
     } catch (e) {}
   }
-  const obs = new MutationObserver(() => paintReservedCards());
+  let _resT = 0; const obs = new MutationObserver(() => { if (_resT) return; _resT = setTimeout(() => { _resT = 0; requestAnimationFrame(paintReservedCards); }, 180); });
   window.addEventListener('DOMContentLoaded', () => {
     obs.observe(document.body, { childList: true, subtree: true });
     paintReservedCards();
@@ -21117,7 +21117,7 @@
       bar.appendChild(badge);
     }
   };
-  setInterval(cleanMasterRadarBtns, 1200);
+  setInterval(() => { if (document.getElementById('adminModal')?.classList.contains('open')) cleanMasterRadarBtns(); }, 1800);
   setTimeout(cleanMasterRadarBtns, 300);
 })();
 </script>
@@ -21317,7 +21317,7 @@
     }
   }, true);
 
-  setInterval(injectHighwayCondoPicker, 1500);
+  setInterval(() => { if (document.getElementById('adminModal')?.classList.contains('open')) injectHighwayCondoPicker(); }, 1800);
   setTimeout(injectHighwayCondoPicker, 400);
 })();
 </script>
@@ -21575,7 +21575,7 @@
     });
   };
 
-  setInterval(() => { inject3PriceInputs(); syncInputsFromEditTags(); enhanceCards3PricesAndRanking(); }, 1200);
+  setInterval(() => { if (document.getElementById('adminModal')?.classList.contains('open')) { inject3PriceInputs(); syncInputsFromEditTags(); } enhanceCards3PricesAndRanking(); }, 2500);
   setTimeout(() => { inject3PriceInputs(); enhanceCards3PricesAndRanking(); }, 400);
 })();
 </script>
@@ -21746,7 +21746,7 @@
     }
   }, true);
 
-  setInterval(injectCondicoesNegociacao, 1500);
+  setInterval(() => { if (document.getElementById('adminModal')?.classList.contains('open')) injectCondicoesNegociacao(); }, 1800);
   setTimeout(injectCondicoesNegociacao, 450);
 })();
 </script>
@@ -21892,6 +21892,29 @@
   background:rgba(6,13,26,0.92); color:#F3E5AB; border:2px solid #D4AF37;
   border-radius:999px; padding:5px 11px; font-size:0.74rem; font-weight:800;
   white-space:nowrap; box-shadow:0 6px 18px rgba(0,0,0,0.6); cursor:pointer;
+}
+
+/* === V9.49 TURBO 60-144 FPS GPU COMPOSITOR ENGINE === */
+.prop-card {
+  contain: layout style paint;
+  content-visibility: auto;
+  contain-intrinsic-size: 340px 430px;
+}
+/* Substitui repaints de box-shadow/filter na CPU por animações 100% GPU (transform + opacity) */
+@keyframes fireGoldGlow { 0%,100% { transform:scale(1) translateZ(0); opacity:0.96; } 50% { transform:scale(1.012) translateZ(0); opacity:1; } }
+@keyframes dropPulseGlow { 0%,100% { transform:scale(1) translateZ(0); opacity:0.94; } 50% { transform:scale(1.02) translateZ(0); opacity:1; } }
+@keyframes pulseMic { 0%,100% { transform:scale(1) translateZ(0); opacity:0.92; } 50% { transform:scale(1.06) translateZ(0); opacity:1; } }
+@keyframes goldPulseGlow { 0%,100% { transform:scale(1) translateZ(0); opacity:0.95; } 50% { transform:scale(1.015) translateZ(0); opacity:1; } }
+@keyframes map3dGlowPulse { 0%,100% { transform:scale(1) translateZ(0); opacity:0.94; } 50% { transform:scale(1.018) translateZ(0); opacity:1; } }
+@keyframes manaPulseGlow { 0%,100% { transform:scale(1) translateZ(0); opacity:0.95; } 50% { transform:scale(1.02) translateZ(0); opacity:1; } }
+@keyframes v7GoldPulse { 0%,100% { transform:scale(1) translateZ(0); opacity:0.94; } 50% { transform:scale(1.015) translateZ(0); opacity:1; } }
+@keyframes anunciePulseV936 { 0%,100% { transform:scale(1) translateZ(0); opacity:0.94; } 50% { transform:scale(1.04) translateZ(0); opacity:1; } }
+@keyframes manaPortalOpen { 0% { transform:scale(0.96) translateZ(0); opacity:0; } 100% { transform:scale(1) translateZ(0); opacity:1; } }
+@media (hover: none) and (pointer: coarse) {
+  .glass, .glass-soft, .prop-card, .modal-sheet {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+  }
 }
 </style>
 
@@ -22223,9 +22246,10 @@
       let wrap = car.querySelector('.v948-media-badges');
       if (!youtube && !tour360.length) { if (wrap) wrap.remove(); return; }
       if (!wrap) { wrap = document.createElement('div'); wrap.className = 'v948-media-badges'; car.appendChild(wrap); }
-      wrap.innerHTML =
+      const nextHtml =
         (tour360.length ? '<span class="v948-badge v948-badge-360">🌐 Tour 360°</span>' : '') +
         (youtube ? '<span class="v948-badge v948-badge-yt">🎬 Vídeo</span>' : '');
+      if (wrap.innerHTML !== nextHtml) wrap.innerHTML = nextHtml;
     });
   };
 
@@ -22249,8 +22273,10 @@
     if (btnT) btnT.onclick = () => openTour360Modal(tour360, 0, false);
   };
 
-  // Observa vitrine e modal de detalhes automaticamente
-  const obs = new MutationObserver(() => {
+  // Observa vitrine e modal de detalhes com debounce 144 FPS (zero loop na main thread!)
+  let _v948Raf = 0, _v948Deb = 0;
+  const runV948Sync = () => {
+    _v948Raf = 0;
     decorateCardsAndState();
     const pm = document.getElementById('propertyModal');
     if (pm && pm.classList.contains('open')) {
@@ -22262,10 +22288,18 @@
     } else if (pm) {
       pm.dataset.v948LastPid = '';
       const slot = document.getElementById('v948RichMediaSlot');
-      if (slot && slot.innerHTML) slot.innerHTML = ''; // pausa vídeo ao fechar modal
+      if (slot && slot.innerHTML) slot.innerHTML = '';
     }
-  });
-  obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  };
+  const scheduleV948 = () => {
+    if (_v948Deb) return;
+    _v948Deb = setTimeout(() => { _v948Deb = 0; if (!_v948Raf) _v948Raf = requestAnimationFrame(runV948Sync); }, 120);
+  };
+  const obs = new MutationObserver(scheduleV948);
+  const pmEl = document.getElementById('propertyModal');
+  if (pmEl) obs.observe(pmEl, { attributes: true, attributeFilter: ['class'] });
+  const gridTarget = document.getElementById('streamingContainer') || document.getElementById('propertiesGrid') || document.querySelector('main');
+  if (gridTarget) obs.observe(gridTarget, { childList: true, subtree: true });
   setTimeout(decorateCardsAndState, 1200);
 })();
 </script>
