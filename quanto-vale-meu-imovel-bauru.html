@@ -847,11 +847,14 @@
     const prompt = `Atue como avaliador imobiliário sênior em Bauru e Piratininga. Classifique este imóvel e dê um parecer curto em 4 tópicos diretos: Bairro/Condomínio: ${e.bairro} (${e.cidade}); Tipo: ${e.tipo}; Área: ${e.area} m²${e.terrenoArea ? '; Terreno: ' + e.terrenoArea + ' m²' : ''}${rmInfo}; Mobília: ${mobTxt}${lzInfo}; Valor médio calculado pela base regional: ${fmtBRL(e.med)} (${fmtBRL(e.med/e.area)}/m², liquidez ${fmtBRL(e.liq)} a superior ${fmtBRL(e.sup)}). Descrição do proprietário: "${desc || 'Sem diferenciais informados além dos dados básicos'}". Responda: 1) Classificação do Padrão (Econômico / Médio / Alto Padrão / Premium ou Precisa Reforma); 2) Impacto dos cômodos, acabamentos e lazer do condomínio no valor; 3) Preço sugerido de anúncio vs. preço provável de fechamento; 4) Principal argumento de venda para anunciar na GUILD IMOB.`;
 
     try {
+      const _aiCtrl = new AbortController(); const _aiTimer = setTimeout(() => _aiCtrl.abort(), 7500);
       const res = await fetch(API_URL, {
         method: 'POST',
+        signal: _aiCtrl.signal,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'iaAvaliadorRadar', pergunta: prompt })
       });
+      clearTimeout(_aiTimer);
       const j = await res.json();
       if (j && j.ok && j.resposta) {
         out.textContent = j.resposta;

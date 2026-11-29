@@ -782,7 +782,8 @@
     const extras = Math.max(0, Number(document.getElementById('cExtras').value) || 0);
 
     const rules = getRules();
-    const minArea = calcMinArea();
+    const minAreaCondo400 = lotArea >= 400 ? 180 : 0;
+    const minArea = Math.max(calcMinArea(), minAreaCondo400);
     const footprint = st.floors === 2 ? Math.round(area * 0.56) : area;
     const envArea = Math.max(1, (fundo - rules.front - rules.back) * (frente - rules.sideL - rules.sideR));
     const toPct = Math.round((footprint / lotArea) * 100);
@@ -793,7 +794,7 @@
     document.getElementById('vSuites').textContent = st.suites;
     document.getElementById('vBanheiros').textContent = st.banheiros;
     document.getElementById('vVagas').textContent = st.vagas;
-    document.getElementById('minAreaHint').textContent = `(mín. p/ esse programa: ${minArea} m²)`;
+    document.getElementById('minAreaHint').textContent = lotArea >= 400 ? `(mín. obrigatório p/ lote ≥ 400 m²: ${minArea} m²)` : `(mín. p/ esse programa: ${minArea} m²)`;
     document.getElementById('bpLotBadge').textContent = `🗺️ Lote ${frente}×${fundo}m (${Math.round(lotArea)} m²)`;
     document.getElementById('ruleFront').textContent = rules.front.toFixed(1).replace('.', ',') + ' m';
     document.getElementById('ruleTO').textContent = `${toPct}% / ${rules.maxTO}%`;
@@ -1115,36 +1116,45 @@
   document.getElementById('btnAskAI').onclick = async () => {
     const btn = document.getElementById('btnAskAI');
     const box = document.getElementById('aiReplyBox');
-    btn.disabled = true;
-    btn.textContent = '✨ Analisando planta e mercado de Bauru...';
-    box.style.display = 'block';
-    box.textContent = 'Consultando nossa IA arquitetônica e a base regional de Bauru e Piratininga...';
-
     const d = lastDiag;
     const localBairro = d.bName || (st.zone === 'condo' ? 'Condomínio Fechado em Bauru/Piratininga' : 'Bairro residencial em Bauru');
-    const prompt = `Atue como arquiteto e avaliador imobiliário em Bauru/Piratininga. Analise em 4 tópicos curtos e diretos este projeto: Lote ${d.frente}x${d.fundo}m (${Math.round(d.lotArea)}m²) em ${localBairro}, casa ${st.floors===2?'Sobrado 2 pisos':'Térrea'} de ${d.area}m² (mínimo técnico ${d.minArea}m²), ${st.quartos} quartos (${st.suites} suítes), ${st.banheiros} banheiros, ${st.vagas} vagas cobertas, taxa de ocupação ${d.toPct}% (máx ${d.rules.maxTO}%), custo total ${brl(d.total)} (terreno ${brl(d.lote)} + obra ${brl(d.obra)}), capital em mãos ${brl(d.caixaInicial)}. Diga: 1) Se a distribuição de cômodos faz sentido ou o que sacrificar/otimizar; 2) Se o valor/m² final (${brl(d.total/d.area)}/m²) está competitivo na região; 3) Uma dica prática para não estourar o orçamento.`;
+    const ratioLote = Math.round((d.lote / d.total) * 100);
+    const valM2Final = Math.round(d.total / Math.max(1, d.area));
 
+    // 1. Diagnóstico Técnico INSTANTÂNEO (0ms — nunca trava o cliente!)
+    const diagInstantaneo = [
+      `📐 Viabilidade da Planta: Casa ${st.floors===2?'sobrado (2 pisos)':'térrea'} de ${d.area} m² em lote ${d.frente}x${d.fundo}m (${Math.round(d.lotArea)} m²), ocupando ${d.toPct}% do terreno (limite técnico: ${d.rules.maxTO}%). ${d.status==='ok'?'A distribuição de '+st.quartos+' quartos ('+st.suites+' suíte'+(st.suites>1?'s':'')+') e '+st.vagas+' vagas cobertas é tecnicamente viável.':'Ajuste primeiro o alerta arquitetônico acima antes de contratar o projeto executivo.'}`,
+      `⚖️ Equilíbrio Terreno × Obra (${ratioLote}% / ${100-ratioLote}%): Em Bauru e Piratininga, a faixa mais líquida para revenda fica entre 25% e 40% no terreno. ${ratioLote > 42 ? 'O lote está pesado frente ao padrão da casa; ampliar a área construída ou escolher um terreno mais enxuto melhora o retorno.' : ratioLote < 22 ? 'A obra está superdimensionada para o lote (cuidado com supervalorização acima da média do bairro).' : 'Proporção saudável e competitiva para valorização.'}`,
+      `💰 Custo Final por m²: ${brl(valM2Final)}/m² (terreno + obra + docs + extras).`,
+      `💸 Blindagem de Caixa: Mantenha ${brl(d.caixaInicial)} livres em mãos/FGTS antes de iniciar para cobrir entrada, projetos, taxas e a 1ª medição sem travar a obra.`
+    ].join('\n\n');
+
+    box.style.display = 'block';
+    box.textContent = diagInstantaneo + '\n\n⏳ Refinando parecer com a IA Arquitetônica Gemini (máx. 7s)...';
+    btn.disabled = true;
+    btn.textContent = '⚡ Diagnóstico pronto • Refinando IA...';
+
+    const prompt = `Atue como arquiteto e avaliador imobiliário em Bauru/Piratininga. Analise em 3 tópicos curtos e diretos este projeto: Lote ${d.frente}x${d.fundo}m (${Math.round(d.lotArea)}m²) em ${localBairro}, casa ${st.floors===2?'Sobrado 2 pisos':'Térrea'} de ${d.area}m² (mínimo técnico ${d.minArea}m²), ${st.quartos} quartos (${st.suites} suítes), ${st.banheiros} banheiros, ${st.vagas} vagas cobertas, taxa de ocupação ${d.toPct}% (máx ${d.rules.maxTO}%), custo total ${brl(d.total)} (terreno ${brl(d.lote)} + obra ${brl(d.obra)}), capital em mãos ${brl(d.caixaInicial)}. Diga: 1) O que otimizar na planta; 2) Se o valor/m² final (${brl(valM2Final)}/m²) está competitivo na região; 3) Uma dica prática para não estourar o orçamento.`;
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 7500);
     try {
       const res = await fetch(API, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'iaAvaliadorRadar', pergunta: prompt })
+        body: JSON.stringify({ action: 'iaAvaliadorRadar', pergunta: prompt }),
+        signal: ctrl.signal
       });
+      clearTimeout(timer);
       const j = await res.json();
       if (j && j.ok && j.resposta) {
         box.textContent = j.resposta;
       } else {
-        throw new Error('fallback');
+        box.textContent = diagInstantaneo;
       }
     } catch (_) {
-      // Contingência técnica inteligente instantânea
-      const ratioLote = Math.round((d.lote / d.total) * 100);
-      const dicas = [
-        `📐 Viabilidade da Planta: Sua casa ${st.floors===2?'sobrado':'térrea'} de ${d.area} m² em lote de ${Math.round(d.lotArea)} m² ocupa ${d.toPct}% do terreno (limite: ${d.rules.maxTO}%). ${d.status==='ok'?'A distribuição de '+st.quartos+' quartos ('+st.suites+' suíte) e '+st.vagas+' vagas está equilibrada.':'Ajuste primeiro o alerta acima antes de fechar o projeto executivo.'}`,
-        `⚖️ Proporção Terreno x Obra: O terreno representa ${ratioLote}% do investimento total (o ideal para liquidez em Bauru/Piratininga fica entre 25% e 40%). ${ratioLote > 42 ? 'Atenção: o lote está pesado frente ao padrão da casa; considere ampliar a área ou buscar lote mais em conta.' : 'Proporção saudável para revenda futura.'}`,
-        `💸 Caixa Seguro: Reserve ${brl(d.caixaInicial)} em mãos/FGTS antes de protocolar na Caixa para não travar na 1ª medição de obra.`
-      ];
-      box.textContent = dicas.join('\n\n');
+      clearTimeout(timer);
+      box.textContent = diagInstantaneo;
     } finally {
       btn.disabled = false;
       btn.textContent = '✨ Reanalisar planta com IA';
