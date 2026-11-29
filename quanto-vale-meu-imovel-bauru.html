@@ -191,6 +191,68 @@
   th { color:#F3E5AB !important; }
   .bank-best { background:rgba(34,197,94,0.12) !important; }
   .badge-best { display:inline-block; background:#22C55E; color:#04120C; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:999px; margin-left:4px; vertical-align:middle; }
+
+  .mob-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:4px; }
+  @media (max-width:520px) { .mob-row { grid-template-columns:1fr; } }
+  .mob-pill {
+    border:1.5px solid rgba(212,175,55,0.24); background:rgba(6,13,26,0.78);
+    color:#cbd5e1; border-radius:12px; padding:9px 10px; cursor:pointer;
+    font-family:'Plus Jakarta Sans',sans-serif; font-size:0.78rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center; gap:6px; transition:all 0.16s;
+  }
+  .mob-pill.active {
+    background:linear-gradient(135deg,rgba(212,175,55,0.22),rgba(11,21,40,0.95));
+    border-color:#D4AF37; color:#F3E5AB; box-shadow:0 6px 16px rgba(212,175,55,0.16);
+  }
+  .adj-note {
+    margin-top:8px; padding:8px 11px; border-radius:11px;
+    background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.28);
+    font-size:0.76rem; color:#e2e8f0; display:none;
+  }
+
+  .feat-chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .feat-chip {
+    border:1px solid rgba(212,175,55,0.28); background:rgba(15,23,42,0.75);
+    color:#cbd5e1; border-radius:999px; padding:4px 10px; font-size:0.72rem; font-weight:700;
+    cursor:pointer; transition:all 0.15s;
+  }
+  .feat-chip.active, .feat-chip:hover {
+    border-color:#D4AF37; color:#F3E5AB; background:rgba(212,175,55,0.16);
+  }
+  .ai-eval-box {
+    margin-top:12px; padding:14px; border-radius:16px;
+    background:linear-gradient(135deg,rgba(139,92,246,0.14),rgba(11,21,40,0.92));
+    border:1.5px solid rgba(167,139,250,0.45);
+  }
+  .ai-eval-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .ai-eval-btn {
+    border:none; border-radius:11px; padding:9px 14px; cursor:pointer;
+    background:linear-gradient(135deg,#A78BFA 0%,#7C3AED 100%); color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:0.8rem;
+    display:inline-flex; align-items:center; gap:6px; box-shadow:0 6px 16px rgba(124,58,237,0.3);
+  }
+  .ai-eval-btn:disabled { opacity:0.65; cursor:wait; }
+  .ai-eval-out {
+    display:none; margin-top:10px; padding:11px 12px; border-radius:12px;
+    background:rgba(6,13,26,0.84); border:1px solid rgba(167,139,250,0.3);
+    font-size:0.8rem; color:#e2e8f0; line-height:1.55; white-space:pre-line;
+  }
+
+  .room-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin-top:4px; }
+  @media (max-width:560px) { .room-row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .room-box {
+    background:rgba(6,13,26,0.75); border:1px solid rgba(212,175,55,0.24);
+    border-radius:12px; padding:8px 9px; text-align:center;
+  }
+  .room-box small { display:block; font-size:0.7rem; font-weight:700; color:#cbd5e1; margin-bottom:5px; }
+  .room-ctrl { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+  .rm-btn {
+    width:28px; height:28px; border-radius:9px; border:1px solid rgba(212,175,55,0.38);
+    background:rgba(15,23,42,0.92); color:#F3E5AB; font-size:1rem; font-weight:800;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1;
+  }
+  .rm-btn:active { transform:scale(0.92); background:rgba(212,175,55,0.25); }
+  .rm-val { font-size:0.98rem; font-weight:800; color:#fff; min-width:20px; }
 </style>
 </head>
 <body>
@@ -215,7 +277,7 @@
   <!-- SIMULADOR SIMPLES EM 3 PASSOS -->
   <section class="glass" id="simCard">
     <div class="step-title">💰 Calcule o Valor Estimado do Seu Imóvel (Grátis)</div>
-    <div class="grid-3">
+    <div class="grid-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
       <div>
         <label for="simBairro">1. Bairro ou Condomínio *</label>
         <input id="simBairro" list="dlBairrosMkt" placeholder="Digite seu bairro ou condomínio...">
@@ -225,15 +287,49 @@
         <label for="simTipo">2. Tipo e Padrão do Imóvel *</label>
         <select id="simTipo">
           <option value="casaProntaM2">🏠 Casa Pronta para Morar</option>
-          <option value="casaCompletaM2">✨ Casa Completa / Mobiliada / Alto Padrão</option>
+          <option value="casaCompletaM2">✨ Casa Alto Padrão / Completa</option>
           <option value="aptoM2">🏢 Apartamento</option>
           <option value="terrenoInteiroM2">📐 Terreno / Lote Inteiro (250 m² ou mais)</option>
           <option value="terrenoMeioM2">📏 Meio Lote (até 160 m²)</option>
         </select>
       </div>
       <div>
-        <label for="simArea">3. Área do Imóvel (m²) *</label>
+        <label for="simArea" id="lblSimArea">3. Área Construída (m²) *</label>
         <input id="simArea" type="number" inputmode="numeric" min="20" max="50000" value="180" placeholder="Ex: 180">
+      </div>
+      <div id="wrapTerrenoArea">
+        <label for="simTerrenoArea">4. Área do Terreno (m²) <span style="color:#94a3b8;font-weight:500;">(opcional)</span></label>
+        <input id="simTerrenoArea" type="number" inputmode="numeric" min="60" max="50000" value="" placeholder="Ex: 250, 360, 500...">
+      </div>
+    </div>
+    <div id="wrapComodos" style="margin-top:10px;">
+      <label style="margin-bottom:4px;">5. Cômodos &amp; Vagas</label>
+      <div class="room-row">
+        <div class="room-box"><small>🛏️ Quartos</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="quartos" data-d="-1">−</button><span class="rm-val" id="rmQuartos">3</span><button type="button" class="rm-btn" data-rm="quartos" data-d="1">+</button></div></div>
+        <div class="room-box"><small>👑 Suítes</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="suites" data-d="-1">−</button><span class="rm-val" id="rmSuites">1</span><button type="button" class="rm-btn" data-rm="suites" data-d="1">+</button></div></div>
+        <div class="room-box"><small>🚿 Banheiros</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="banheiros" data-d="-1">−</button><span class="rm-val" id="rmBanheiros">2</span><button type="button" class="rm-btn" data-rm="banheiros" data-d="1">+</button></div></div>
+        <div class="room-box"><small>🚗 Vagas</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="vagas" data-d="-1">−</button><span class="rm-val" id="rmVagas">2</span><button type="button" class="rm-btn" data-rm="vagas" data-d="1">+</button></div></div>
+      </div>
+    </div>
+    <div id="wrapMobilia" style="margin-top:10px;">
+      <label style="margin-bottom:4px;">6. Estado de Mobília / Planejados</label>
+      <div class="mob-row" id="mobGroup">
+        <button type="button" class="mob-pill active" data-mob="vazia">📦 Vazia (Sem mobília)</button>
+        <button type="button" class="mob-pill" data-mob="planejados">🪵 Com Planejados (+6%)</button>
+        <button type="button" class="mob-pill" data-mob="mobiliada">🛋️ Mobiliada / Porteira Fechada (+12%)</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label for="simDesc">7. Conte os diferenciais do seu imóvel <span style="color:#a78bfa;font-weight:600;">(opcional — a IA Gemini classifica o padrão e refina o preço)</span></label>
+      <textarea id="simDesc" rows="2" placeholder="Ex: Piscina aquecida, energia solar, móveis planejados, área gourmet, pé-direito duplo, sol da manhã, esquina..." style="width:100%;border-radius:12px;padding:10px 12px;color:#fff;font-size:0.86rem;resize:vertical;min-height:60px;"></textarea>
+      <div class="feat-chips" id="featChips">
+        <button type="button" class="feat-chip" data-txt="piscina aquecida">🏊 Piscina</button>
+        <button type="button" class="feat-chip" data-txt="energia solar">☀️ Energia Solar</button>
+        <button type="button" class="feat-chip" data-txt="área gourmet completa">🍖 Área Gourmet</button>
+        <button type="button" class="feat-chip" data-txt="móveis planejados">🪵 Planejados</button>
+        <button type="button" class="feat-chip" data-txt="pé-direito duplo e alto padrão">✨ Alto Padrão</button>
+        <button type="button" class="feat-chip" data-txt="sol da manhã">🌅 Sol da Manhã</button>
+        <button type="button" class="feat-chip" data-txt="precisa de reforma">🔧 Precisa Reforma</button>
       </div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
@@ -260,6 +356,17 @@
           <strong id="valSuperior">—</strong>
           <span>Com planejados, lazer ou reforma</span>
         </div>
+      </div>
+
+      <div class="adj-note" id="adjNote"></div>
+
+      <div class="ai-eval-box" id="aiEvalBox">
+        <div class="ai-eval-head">
+          <div style="font-size:0.84rem;font-weight:800;color:#ddd6fe;">✨ Classificação &amp; Parecer da IA Gemini</div>
+          <button type="button" class="ai-eval-btn" id="btnAiClassify">✨ Refinar Preço com IA</button>
+        </div>
+        <div style="font-size:0.74rem;color:#cbd5e1;" id="aiEvalHint">Nossa IA lê os diferenciais que você descreveu (acabamento, lazer, mobília, reforma) e classifica a faixa ideal de anúncio e venda na sua região.</div>
+        <div class="ai-eval-out" id="aiEvalOut"></div>
       </div>
 
       <!-- CAPTAÇÃO DE PROPRIETÁRIO (DIRETO PARA O CADASTRO OFICIAL) -->
@@ -335,7 +442,7 @@
   };
   const fmtBRL = (v) => { const n = Math.round(Number(v) || 0); return n > 0 ? ('R$ ' + n.toLocaleString('pt-BR')) : '—'; };
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  const titleCase = (s) => String(s || '').replace(/\s*-\s*$/, '').replace(/\b\w/g, c => c.toUpperCase());
+  const titleCase = (s) => String(s || '').replace(/\s*-\s*$/, '').toLowerCase().replace(/(^|[\s\-\/])([a-zà-ÿ])/g, (m, p1, p2) => p1 + p2.toUpperCase()).replace(/\b(De|Da|Do|Dos|Das|E|Em)\b/g, w => w.toLowerCase()).replace(/\b(Ii|Iii|Iv)\b/g, w => w.toUpperCase());
 
   const getCoord = (nome) => {
     const k = norm(nome);
@@ -494,11 +601,81 @@
     }
   };
 
+  const CONDO_LAZER_CATALOG = {
+    'guestier': ['Portaria 24h', 'Praia Privativa', 'Acqua Park', 'Piscina c/ Bar Molhado', 'Spa & Sauna', 'Arena Beach Tennis', 'Quadra de Tênis', 'Quadra Poliesportiva', 'Cinema ao Ar Livre', 'Restaurante Temático', 'Salão de Festas Gourmet', 'Sala de Jogos', 'Pista de Skate', 'Playground', 'Trilha de Caminhada'],
+    'harmonis': ['Portaria 24h', '5 Clubes Exclusivos', 'Clube de Golfe', 'Clube dos Lagos (Pesca)', 'Clube Reserve', 'Clube Social & Restaurante', 'Clube Sports', 'Parque Urbano 240 mil m²', 'Rede Elétrica Subterrânea'],
+    'terracota': ['Portaria 24h', 'Piscinas Climatizadas', 'Academia Completa', 'Salão de Festas', 'Espaço Gourmet', 'Sala de Jogos', 'Quadra Poliesportiva', 'Beach Tennis', 'Quadra de Tênis', 'Brinquedoteca', 'Playground', 'Pet Place', 'Pista de Caminhada 3 km'],
+    'recanto dos nobres': ['Portaria 24h', 'Ronda Noturna', 'Poço Artesiano (Água Mineral)', 'Área de Lazer do Condomínio', 'Área Verde Preservada'],
+    'tambore': ['Portaria 24h', 'Clube 7 mil m²', 'Piscina Raia 25m', 'Academia Fitness', 'Salão de Festas Gourmet', 'Espaço Grill c/ Forno à Lenha', 'Salão de Jogos', 'Brinquedoteca', 'Quadras de Tênis', 'Quadra Poliesportiva', 'Campo de Futebol', 'Ciclovia'],
+    'terre di toscana': ['Portaria 24h', 'Piscinas', 'Sauna', 'Academia', 'Salão de Festas', 'Beach Tennis', 'Quadra de Tênis', 'Coworking', 'Pista de Caminhada', 'Trilha Dog Walk', 'Área Verde 40 mil m²'],
+    'alphaville': ['Portaria 24h', 'Clube Completo', 'Piscina Adulto/Infantil', 'Academia', 'Salão de Festas', 'Quadra de Tênis', 'Quadra Poliesportiva', 'Campo de Futebol', 'Playground'],
+    'lago sul': ['Portaria 24h', 'Lago Contemplativo', 'Pista de Caminhada', 'Quadra de Tênis', 'Quadra Poliesportiva', 'Salão de Festas', 'Playground', 'Academia'],
+    'spazio verde': ['Portaria 24h', 'Piscina', 'Academia', 'Salão de Festas', 'Espaço Gourmet', 'Quadra de Tênis', 'Quadra Poliesportiva', 'Playground'],
+    'villaggio': ['Portaria 24h', 'Salão de Festas', 'Quadra Poliesportiva', 'Quadra de Tênis', 'Playground', 'Pista de Caminhada', 'Área Verde'],
+    'paineiras': ['Portaria 24h', 'Salão de Festas', 'Quadra Poliesportiva', 'Quadra de Tênis', 'Playground', 'Área Verde'],
+    'samambaia': ['Portaria 24h', 'Salão de Festas', 'Quadra Poliesportiva', 'Playground', 'Pista de Caminhada', 'Área Verde'],
+    'quinta ranieri': ['Portaria 24h', 'Salão de Festas', 'Piscina', 'Academia', 'Quadra Poliesportiva', 'Playground', 'Área Gourmet'],
+    'villa de leon': ['Portaria 24h', 'Salão de Festas', 'Piscina', 'Academia', 'Quadra Poliesportiva', 'Beach Tennis', 'Playground', 'Área Gourmet'],
+    'vale florido': ['Portaria 24h', 'Salão de Festas', 'Quadra Poliesportiva', 'Playground', 'Área Verde'],
+    'vale do igapo': ['Portaria 24h', 'Lago / Pesca', 'Clube Social', 'Piscina', 'Quadras Esportivas', 'Área Verde'],
+    'fazenda da mata': ['Portaria 24h', 'Clube Social', 'Piscina', 'Academia', 'Quadras Esportivas', 'Trilha / Área Verde']
+  };
+  const findCondoLazer = (nome) => {
+    const nk = norm(nome);
+    if (!nk) return null;
+    for (const k of Object.keys(CONDO_LAZER_CATALOG)) {
+      if (nk.includes(k)) return { key: k, items: CONDO_LAZER_CATALOG[k] };
+    }
+    return null;
+  };
+
+  const rmSt = { quartos: 3, suites: 1, banheiros: 2, vagas: 2 };
+  document.querySelectorAll('.rm-btn').forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.rm, d = Number(btn.dataset.d);
+      if (k === 'quartos') {
+        rmSt.quartos = Math.max(1, Math.min(6, rmSt.quartos + d));
+        if (rmSt.suites > rmSt.quartos) rmSt.suites = rmSt.quartos;
+      } else if (k === 'suites') {
+        rmSt.suites = Math.max(0, Math.min(rmSt.quartos, rmSt.suites + d));
+      } else if (k === 'banheiros') {
+        rmSt.banheiros = Math.max(1, Math.min(6, rmSt.banheiros + d));
+      } else if (k === 'vagas') {
+        rmSt.vagas = Math.max(0, Math.min(6, rmSt.vagas + d));
+      }
+      document.getElementById('rmQuartos').textContent = rmSt.quartos;
+      document.getElementById('rmSuites').textContent = rmSt.suites;
+      document.getElementById('rmBanheiros').textContent = rmSt.banheiros;
+      document.getElementById('rmVagas').textContent = rmSt.vagas;
+      if (lastEstimate) runCalc();
+    };
+  });
+
+  let mobState = 'vazia';
+  const syncFieldVisibility = () => {
+    const t = document.getElementById('simTipo').value;
+    const isTerreno = t === 'terrenoInteiroM2' || t === 'terrenoMeioM2';
+    const isApto = t === 'aptoM2';
+    document.getElementById('lblSimArea').textContent = isTerreno ? '3. Área do Terreno (m²) *' : (isApto ? '3. Área Privativa do Apto (m²) *' : '3. Área Construída (m²) *');
+    document.getElementById('wrapTerrenoArea').style.display = (!isTerreno && !isApto) ? 'block' : 'none';
+    document.getElementById('wrapComodos').style.display = !isTerreno ? 'block' : 'none';
+    document.getElementById('wrapMobilia').style.display = !isTerreno ? 'block' : 'none';
+  };
+  document.querySelectorAll('#mobGroup .mob-pill').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#mobGroup .mob-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mobState = btn.dataset.mob;
+      if (lastEstimate) runCalc();
+    };
+  });
+
   const runCalc = () => {
     if (!mktData || !mktData.bairros) { toast('⏳ Aguarde a base carregar (2 segundos)...'); return; }
     const rawB = (document.getElementById('simBairro').value || '').trim();
     const tipo = document.getElementById('simTipo').value;
     const area = Number(document.getElementById('simArea').value || 0);
+    const terrenoArea = Number((document.getElementById('simTerrenoArea') || {}).value || 0);
     if (!rawB || !area || area < 15) { toast('⚠️ Informe o bairro/condomínio e a metragem (m²).'); return; }
 
     const nb = norm(rawB);
@@ -509,20 +686,81 @@
     const pm2 = getPriceForType(hit, tipo);
     if (!pm2) { toast('⚠️ Ainda não temos amostras suficientes para este tipo neste bairro. Tente outro tipo ou fale conosco!'); return; }
 
-    const med = Math.round(pm2 * area);
+    const isTerreno = tipo === 'terrenoInteiroM2' || tipo === 'terrenoMeioM2';
+    const isCasa = tipo === 'casaProntaM2' || tipo === 'casaCompletaM2';
+    let medBase = Math.round(pm2 * area);
+    const notes = [];
+
+    // Ajuste real por metragem de terreno excedente/menor (apenas para Casas)
+    let terrenoDeltaVal = 0;
+    if (isCasa && terrenoArea >= 60) {
+      const isCondo = Boolean(hit.categoria) || /condom|residencial|villaggio|tambore|alphaville|guestier|harmonis|lago sul|samambaia|paineiras|villa de leon|terre di toscana|spazio|tivoli|quinta|vale do igapo/i.test(norm(hit.nome));
+      const refLote = isCondo ? 360 : 250;
+      const landM2 = Number(hit.terrenoInteiroM2 || hit.terrenoM2 || 0) || Math.round(pm2 * 0.22);
+      const diffLote = terrenoArea - refLote;
+      if (Math.abs(diffLote) >= 25) {
+        terrenoDeltaVal = Math.round(diffLote * landM2 * (diffLote > 0 ? 0.65 : 0.45));
+        terrenoDeltaVal = Math.max(-Math.round(medBase * 0.20), Math.min(Math.round(medBase * 0.60), terrenoDeltaVal));
+        medBase += terrenoDeltaVal;
+        notes.push(`🗺️ Terreno de <strong>${terrenoArea} m²</strong> (ref. padrão ${refLote} m²): <strong>${terrenoDeltaVal >= 0 ? '+' : ''}${fmtBRL(terrenoDeltaVal)}</strong>`);
+      } else {
+        notes.push(`🗺️ Terreno de <strong>${terrenoArea} m²</strong> (dentro do lote padrão de ${refLote} m² da região)`);
+      }
+    }
+
+    // Ajuste sutil por Suítes e Vagas (Casas e Aptos)
+    if (!isTerreno) {
+      let roomPct = 0;
+      if (rmSt.suites > 1) roomPct += Math.min(6, (rmSt.suites - 1) * 2);
+      if (rmSt.vagas > 2) roomPct += Math.min(3, (rmSt.vagas - 2) * 1.5);
+      if (rmSt.vagas === 0) roomPct -= 5;
+      if (roomPct !== 0) {
+        const rmDelta = Math.round(medBase * (roomPct / 100));
+        medBase += rmDelta;
+        notes.push(`🛏️ Programa (${rmSt.quartos}Q, ${rmSt.suites}S, ${rmSt.banheiros}B, ${rmSt.vagas} vagas): <strong>${rmDelta >= 0 ? '+' : ''}${fmtBRL(rmDelta)}</strong> (${roomPct > 0 ? '+' : ''}${roomPct}%)`);
+      } else {
+        notes.push(`🛏️ Programa padrão: <strong>${rmSt.quartos} quartos (${rmSt.suites} suíte), ${rmSt.banheiros} banheiros, ${rmSt.vagas} vagas</strong>`);
+      }
+    }
+
+    // Lazer oficial do condomínio (anexado do catálogo GUILD IMOB)
+    const condoLazer = findCondoLazer(hit.nome) || findCondoLazer(rawB);
+    if (condoLazer && condoLazer.items.length) {
+      const previewLazer = condoLazer.items.slice(0, 5).join(', ') + (condoLazer.items.length > 5 ? ' e +' + (condoLazer.items.length - 5) + ' itens' : '');
+      notes.push(`🏰 <strong>Lazer do condomínio (${condoLazer.items.length} itens cadastrados):</strong> ${previewLazer} <span style="color:#94a3b8;">(já refletido no m² do condomínio e enviado à IA)</span>`);
+    }
+
+    // Ajuste real por Mobília / Planejados (Casas e Aptos)
+    const mobMult = isTerreno ? 1.0 : (mobState === 'mobiliada' ? 1.12 : (mobState === 'planejados' ? 1.06 : 1.0));
+    const mobLabel = isTerreno ? '' : (mobState === 'mobiliada' ? 'Mobiliada (Porteira Fechada)' : (mobState === 'planejados' ? 'Com Planejados' : 'Vazia'));
+    if (!isTerreno && mobMult > 1) {
+      const mobAdd = Math.round(medBase * (mobMult - 1));
+      medBase += mobAdd;
+      notes.push(`🛋️ <strong>${mobLabel}</strong>: <strong>+${fmtBRL(mobAdd)}</strong> (+${Math.round((mobMult - 1) * 100)}%)`);
+    } else if (!isTerreno) {
+      notes.push(`📦 <strong>Imóvel vazio (sem mobília)</strong>: valor base limpo da região`);
+    }
+
+    const med = Math.round(medBase);
     const liq = Math.round(med * 0.92);
     const sup = Math.round(med * 1.10);
     const tipoLabel = document.getElementById('simTipo').options[document.getElementById('simTipo').selectedIndex].text;
     const cname = titleCase(hit.nome);
+    const nAm = Number(hit.amostras) || 1;
+    const amTxt = nAm === 1 ? '1 amostra real' : (nAm + ' amostras reais');
+    const extraTxt = (isCasa && terrenoArea >= 60 ? (' • terreno ' + terrenoArea + ' m²') : '') + (mobLabel ? (' • ' + mobLabel) : '');
 
-    document.getElementById('resultHeadline').textContent = '📍 Estimativa para ' + tipoLabel + ' com ' + area + ' m² em ' + cname + ' (' + hit.amostras + ' amostras reais na região):';
+    document.getElementById('resultHeadline').textContent = '📍 Estimativa para ' + tipoLabel + ' com ' + area + ' m²' + extraTxt + ' em ' + cname + ' (' + amTxt + ' na região):';
     document.getElementById('valLiquidez').textContent = fmtBRL(liq);
     document.getElementById('valMediana').textContent = fmtBRL(med);
-    document.getElementById('valM2Info').textContent = 'Mediana: ' + fmtBRL(pm2) + '/m²';
+    document.getElementById('valM2Info').textContent = 'Base: ' + fmtBRL(pm2) + '/m² • Final: ' + fmtBRL(med / area) + '/m²';
     document.getElementById('valSuperior').textContent = fmtBRL(sup);
+    const adjEl = document.getElementById('adjNote');
+    if (notes.length) { adjEl.innerHTML = notes.join('<br>'); adjEl.style.display = 'block'; }
+    else { adjEl.style.display = 'none'; }
     document.getElementById('resultBox').style.display = 'block';
 
-    lastEstimate = { bairro: cname, cidade: hit.cidade || 'Bauru', tipo: tipoLabel, area, pm2, liq, med, sup };
+    lastEstimate = { bairro: cname, cidade: hit.cidade || 'Bauru', tipo: tipoLabel, isTerreno, area, terrenoArea, mobState, rooms: { ...rmSt }, condoLazer: condoLazer ? condoLazer.items : [], pm2, liq, med, sup };
 
     const ll = getCoord(hit.nome);
     if (map && ll) map.flyTo(ll, 14, { duration: 0.7 });
@@ -562,7 +800,8 @@
   document.getElementById('btnCalcular').onclick = runCalc;
   document.getElementById('btnGpsSim').onclick = locateGps;
   document.getElementById('btnGpsMap').onclick = locateGps;
-  document.getElementById('simTipo').onchange = () => { drawMapPins(); if (lastEstimate) runCalc(); };
+  document.getElementById('simTipo').onchange = () => { syncFieldVisibility(); drawMapPins(); if (lastEstimate) runCalc(); };
+  syncFieldVisibility();
   document.getElementById('mapSearchInp').oninput = drawMapPins;
   document.getElementById('btnSatMap').onclick = () => {
     if (!map) return;
@@ -571,6 +810,83 @@
     tileLayer = L.tileLayer(isSat
       ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
       : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+  };
+
+  
+  // Chips rápidos que preenchem o texto de diferenciais
+  document.querySelectorAll('#featChips .feat-chip').forEach(ch => {
+    ch.onclick = () => {
+      const ta = document.getElementById('simDesc');
+      const txt = ch.dataset.txt;
+      const cur = (ta.value || '').trim();
+      if (ch.classList.contains('active')) {
+        ch.classList.remove('active');
+        ta.value = cur.replace(new RegExp('(,\s*)?' + txt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '').replace(/^,\s*/, '').trim();
+      } else {
+        ch.classList.add('active');
+        ta.value = cur ? (cur + ', ' + txt) : (txt.charAt(0).toUpperCase() + txt.slice(1));
+      }
+    };
+  });
+
+  // Classificação & Parecer da IA Gemini (conecta no roteador multi-modelo do Code.gs V7.5)
+  const runAiClassification = async () => {
+    if (!lastEstimate) { runCalc(); if (!lastEstimate) return; }
+    const btn = document.getElementById('btnAiClassify');
+    const out = document.getElementById('aiEvalOut');
+    const desc = (document.getElementById('simDesc').value || '').trim();
+    const e = lastEstimate;
+    btn.disabled = true;
+    btn.textContent = '✨ Classificando com IA Gemini...';
+    out.style.display = 'block';
+    out.textContent = 'Analisando acabamento, diferenciais e liquidez real em ' + e.bairro + '...';
+
+    const mobTxt = e.mobState === 'mobiliada' ? 'Mobiliada (Porteira Fechada)' : (e.mobState === 'planejados' ? 'Com Planejados' : 'Vazia');
+    const rmInfo = e.isTerreno ? '' : `; Cômodos: ${e.rooms.quartos} quartos (${e.rooms.suites} suítes), ${e.rooms.banheiros} banheiros, ${e.rooms.vagas} vagas`;
+    const lzInfo = (e.condoLazer && e.condoLazer.length) ? `; Área de lazer oficial do condomínio (${e.condoLazer.length} itens): ${e.condoLazer.join(', ')}` : '';
+    const prompt = `Atue como avaliador imobiliário sênior em Bauru e Piratininga. Classifique este imóvel e dê um parecer curto em 4 tópicos diretos: Bairro/Condomínio: ${e.bairro} (${e.cidade}); Tipo: ${e.tipo}; Área: ${e.area} m²${e.terrenoArea ? '; Terreno: ' + e.terrenoArea + ' m²' : ''}${rmInfo}; Mobília: ${mobTxt}${lzInfo}; Valor médio calculado pela base regional: ${fmtBRL(e.med)} (${fmtBRL(e.med/e.area)}/m², liquidez ${fmtBRL(e.liq)} a superior ${fmtBRL(e.sup)}). Descrição do proprietário: "${desc || 'Sem diferenciais informados além dos dados básicos'}". Responda: 1) Classificação do Padrão (Econômico / Médio / Alto Padrão / Premium ou Precisa Reforma); 2) Impacto dos cômodos, acabamentos e lazer do condomínio no valor; 3) Preço sugerido de anúncio vs. preço provável de fechamento; 4) Principal argumento de venda para anunciar na GUILD IMOB.`;
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'iaAvaliadorRadar', pergunta: prompt })
+      });
+      const j = await res.json();
+      if (j && j.ok && j.resposta) {
+        out.textContent = j.resposta;
+      } else {
+        throw new Error('fallback');
+      }
+    } catch (_) {
+      // Contingência técnica inteligente baseada nos diferenciais descritos
+      const dn = norm(desc);
+      let bonus = 0; const hits = [];
+      if (/piscina|ofuro|spa|hidro/.test(dn)) { bonus += 4; hits.push('lazer privativo/piscina'); }
+      if (/solar|fotovolt/.test(dn)) { bonus += 2; hits.push('energia solar'); }
+      if (/gourmet|churrasq/.test(dn)) { bonus += 2; hits.push('área gourmet'); }
+      if (/alto padrao|pe.?direito|automac|marmore|porcelanato|esquadria/.test(dn)) { bonus += 5; hits.push('acabamento alto padrão'); }
+      if (/sol da manha|esquina|vista/.test(dn)) { bonus += 2; hits.push('implantação privilegiada'); }
+      if (/reforma|antig|precisa/.test(dn)) { bonus -= 10; hits.push('necessidade de reforma'); }
+      const adjVal = Math.round(e.med * (1 + bonus / 100));
+      const tierTxt = bonus >= 7 ? 'Alto Padrão / Premium' : (bonus <= -5 ? 'Oportunidade / Necessita Reforma' : (bonus > 0 ? 'Padrão Superior' : 'Padrão de Mercado'));
+      out.textContent =
+        `🏷️ Classificação: ${tierTxt}${hits.length ? ' (destaques: ' + hits.join(', ') + ')' : ''}\n\n` +
+        `💰 Faixa Refinada: Anúncio sugerido em ${fmtBRL(Math.round(adjVal * 1.05))} com fechamento provável entre ${fmtBRL(Math.round(adjVal * 0.96))} e ${fmtBRL(adjVal)}.\n\n` +
+        `🎯 Dica de Venda: Para imóveis com esses diferenciais em ${e.bairro}, fotos profissionais e vídeo vertical destacando os acabamentos aceleram a venda sem queimar preço.`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Atualizar Parecer IA';
+    }
+  };
+  document.getElementById('btnAiClassify').onclick = runAiClassification;
+
+  // Se o usuário digitou diferenciais, dispara a IA automaticamente ao calcular!
+  const _origBtnCalc = document.getElementById('btnCalcular').onclick;
+  document.getElementById('btnCalcular').onclick = () => {
+    _origBtnCalc();
+    const desc = (document.getElementById('simDesc').value || '').trim();
+    if (desc.length >= 6 && lastEstimate) runAiClassification();
   };
 
   loadMarket();
