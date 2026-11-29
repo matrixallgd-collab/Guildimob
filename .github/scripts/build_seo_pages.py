@@ -218,6 +218,28 @@ def render_static_html(item, slug, bairro_slug=""):
     if val > 0:
         ld["offers"] = {"@type": "Offer", "price": int(round(val)), "priceCurrency": "BRL", "availability": "https://schema.org/InStock"}
 
+    yt_id = str(item.get("youtubeId") or "").strip()
+    yt_shorts = bool(item.get("youtubeShorts"))
+    has_360 = bool(item.get("hasTour360"))
+    if has_360: pills.append("🌐 Tour Virtual 360°")
+    if yt_id: pills.append("🎬 Vídeo do Imóvel")
+    video_ld_tag = ""
+    yt_embed_html = ""
+    if yt_id:
+        v_ld = {
+            "@context": "https://schema.org",
+            "@type": "VideoObject",
+            "name": f"Vídeo — {h1}",
+            "description": desc,
+            "thumbnailUrl": f"https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg",
+            "uploadDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "embedUrl": f"https://www.youtube.com/embed/{yt_id}",
+            "contentUrl": f"https://www.youtube.com/watch?v={yt_id}"
+        }
+        video_ld_tag = f'\n  <script type="application/ld+json">{json.dumps(v_ld, ensure_ascii=False)}</script>'
+        ar = "aspect-ratio:9/16;max-width:340px;margin:12px auto;" if yt_shorts else "aspect-ratio:16/9;margin:12px 0;"
+        yt_embed_html = f'<div style="width:100%;{ar}border-radius:14px;overflow:hidden;border:1px solid rgba(212,175,55,.35);"><iframe src="https://www.youtube-nocookie.com/embed/{yt_id}?rel=0" style="width:100%;height:100%;border:0;" allowfullscreen loading="lazy"></iframe></div>'
+
     bc_mid = f'<a href="{SITE_URL}/bairros/{bairro_slug}.html">{html.escape(bairro)}</a> › ' if bairro_slug else ""
     bairro_btn = f'<a class="btn btn-e" href="{SITE_URL}/bairros/{bairro_slug}.html">📍 Ver Preço/m² e Mais Imóveis em {html.escape(bairro)}</a>' if bairro_slug else ""
 
@@ -233,7 +255,7 @@ def render_static_html(item, slug, bairro_slug=""):
   <meta property="og:url" content="{html.escape(page_url)}"><meta property="og:image" content="{html.escape(img)}">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{video_ld_tag}
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
   <style>{BASE_SEO_CSS}</style>
@@ -247,6 +269,7 @@ def render_static_html(item, slug, bairro_slug=""):
     {f'<div class="price">{html.escape(val_str)}</div>' if val_str else ''}
     {f'<img class="hero-img" src="{html.escape(img)}" alt="{html.escape(h1)}" loading="eager">' if img and not img.endswith('favicon.png') else ''}
     <div class="pills">{''.join(f'<span class="pill">{html.escape(p)}</span>' for p in pills)}</div>
+    {yt_embed_html}
     <p style="font-size:.9rem;color:#e2e8f0;white-space:pre-line;">{html.escape(body_desc[:1400])}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
       <a class="btn btn-g" href="{html.escape(target_url)}">🏛️ Abrir Galeria Completa, Mapa e Simulador →</a>
@@ -377,11 +400,25 @@ def main():
         seen.add(slug)
         midias = p.get("midias") or []
         cover = ""
-        if isinstance(midias, list) and midias:
-            m0 = midias[0]
-            if isinstance(m0, dict):
-                cover = m0.get("full") or m0.get("thumb") or ""
+        yt_id = ""
+        yt_shorts = False
+        has_360 = False
+        if isinstance(midias, list):
+            for m0 in midias:
+                if not isinstance(m0, dict): continue
+                mt = m0.get("type")
+                mn = str(m0.get("name") or "")
+                if mt == "youtube" and m0.get("videoId"):
+                    yt_id = str(m0.get("videoId"))
+                    yt_shorts = bool(m0.get("isShorts"))
+                elif mt == "tour360_meta" and m0.get("scenes"):
+                    has_360 = True
+                elif not cover and mt != "video" and not mn.startswith("TOUR360__"):
+                    cover = m0.get("full") or m0.get("thumb") or ""
         p["cover"] = cover
+        p["youtubeId"] = yt_id
+        p["youtubeShorts"] = yt_shorts
+        p["hasTour360"] = has_360
         items.append((slug, p, (p.get("atualizadoEm") or p.get("criadoEm") or today)[:10], "0.90"))
         b_key = _norm_txt(str(p.get("bairro") or "").split("—")[0].strip())
         if b_key: by_bairro.setdefault(b_key, []).append((p, slug))
