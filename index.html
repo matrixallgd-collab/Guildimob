@@ -3995,6 +3995,7 @@
         <span id="resultsCountLabel">Carregando vitrine...</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="v951-tools-btn" id="btnOpenToolsHub" aria-label="Abrir Gaveta de Ferramentas">🧰 Ferramentas</button>
         <button type="button" class="pill" id="btnResetTaste" style="display:none;font-size:0.72rem;padding:5px 10px;" aria-label="Resetar gostos"><span style="display:inline-flex;align-items:center;gap:5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span>Resetar gostos</span></span></button>
         <button type="button" class="pill" id="btnToggleViewMode" style="font-size:0.74rem;padding:6px 11px;" aria-label="Alternar modo de visualização"><span style="display:inline-flex;align-items:center;gap:5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Grade</span></span></button>
         <span style="color:var(--gold-300);font-weight:600;font-size:0.8rem;">guildimob.com</span>
@@ -4427,7 +4428,42 @@
           </div>
           <div id="radarFormError" style="display:none;font-size:0.8rem;color:#fca5a5;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);border-radius:10px;padding:8px 10px;margin-bottom:10px;"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="submit" class="btn-gold" id="btnSubmitRadarForm" style="flex:1;">🔔 Salvar &amp; Ativar Meu Radar</button>
+            
+        <!-- V9.51 PERMUTA INTELIGENTE (IMÓVEL OU VEÍCULO C/ FIPE AUTOMÁTICA) -->
+        <div class="v951-perm-box" id="radPermBox">
+          <div style="font-size:0.82rem;font-weight:800;color:#F3E5AB;">🔄 Vai Dar Imóvel ou Veículo na Entrada / Permuta?</div>
+          <div class="v951-perm-pills" id="radPermTypeGroup">
+            <button type="button" class="v951-ppill active" data-pt="nenhuma">Não / Só à vista ou financ.</button>
+            <button type="button" class="v951-ppill" data-pt="imovel">🏠 Permuta em Imóvel</button>
+            <button type="button" class="v951-ppill" data-pt="veiculo">🚗 Permuta em Veículo (FIPE)</button>
+            <button type="button" class="v951-ppill" data-pt="ambos">🏠+🚗 Imóvel e/ou Veículo</button>
+          </div>
+
+          <div id="radPermImovelWrap" style="display:none;margin-bottom:8px;">
+            <label class="form-label" for="radPermImovelTxt" style="font-size:0.75rem;">🏠 Detalhes do imóvel na permuta (tipo, bairro, valor aproximado)</label>
+            <input type="text" id="radPermImovelTxt" class="input-field" placeholder="Ex: Apartamento 2q no Estoril (~R$ 320 mil) ou terreno em condomínio...">
+          </div>
+
+          <div id="radPermVehWrap" style="display:none;">
+            <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+              <div><label class="form-label" style="font-size:0.73rem;">Marca do Carro/Moto</label><input type="text" id="radVehMarca" class="input-field" placeholder="Ex: Toyota, VW, Honda"></div>
+              <div><label class="form-label" style="font-size:0.73rem;">Modelo</label><input type="text" id="radVehModelo" class="input-field" placeholder="Ex: Corolla XEi, Onix"></div>
+              <div><label class="form-label" style="font-size:0.73rem;">Ano</label><input type="number" id="radVehAno" class="input-field" placeholder="Ex: 2022" min="1995" max="2027"></div>
+            </div>
+            <div class="v951-perm-pills" id="radVehOpts" style="margin-top:8px;">
+              <button type="button" class="v951-ppill active" data-opt="Completo">✨ Completo</button>
+              <button type="button" class="v951-ppill active" data-opt="Ar-Condicionado">❄️ Ar-Cond.</button>
+              <button type="button" class="v951-ppill active" data-opt="Direção Hidráulica/Elétrica">🛞 Direção</button>
+              <button type="button" class="v951-ppill" data-opt="Automático">⚙️ Automático</button>
+            </div>
+            <input type="text" id="radVehDesc" class="input-field" placeholder="Obs. do veículo (km, cor, único dono, quitado...)" style="margin-bottom:8px;">
+            <button type="button" class="btn-glass" id="radBtnAutoFipe" style="width:100%;padding:8px 12px;font-size:0.78rem;border-color:#34d399;color:#a7f3d0;">✨ Consultar Tabela FIPE Oficial Automática</button>
+            <div class="v951-fipe-badge" id="radFipeRes"></div>
+            
+          </div>
+        </div>
+
+          <button type="submit" class="btn-gold" id="btnSubmitRadarForm" style="flex:1;">🔔 Salvar &amp; Ativar Meu Radar</button>
             <button type="button" class="btn-glass" id="btnCancelRadarEdit" style="display:none;">Cancelar Edição</button>
           </div>
         </form>
@@ -4566,6 +4602,49 @@
           <div style="font-size:0.78rem;color:var(--gold-300);margin-bottom:4px;" id="capUploadProgressText">Enviando anúncio...</div>
           <div style="width:100%;height:8px;border-radius:99px;background:rgba(255,255,255,0.1);overflow:hidden;">
             <div id="capUploadProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,var(--gold-500),var(--emerald-400));transition:width 0.25s;"></div>
+          </div>
+        </div>
+
+        
+        <!-- V9.51 PERMUTA INTELIGENTE (IMÓVEL OU VEÍCULO C/ FIPE AUTOMÁTICA) -->
+        <div class="v951-perm-box" id="capPermBox">
+          <div style="font-size:0.82rem;font-weight:800;color:#F3E5AB;">🔄 Aceita ou Oferece Permuta? (Imóvel ou Veículo c/ FIPE)</div>
+          <div class="v951-perm-pills" id="capPermTypeGroup">
+            <button type="button" class="v951-ppill active" data-pt="nenhuma">Não / Só à vista ou financ.</button>
+            <button type="button" class="v951-ppill" data-pt="imovel">🏠 Permuta em Imóvel</button>
+            <button type="button" class="v951-ppill" data-pt="veiculo">🚗 Permuta em Veículo (FIPE)</button>
+            <button type="button" class="v951-ppill" data-pt="ambos">🏠+🚗 Imóvel e/ou Veículo</button>
+          </div>
+
+          <div id="capPermImovelWrap" style="display:none;margin-bottom:8px;">
+            <label class="form-label" for="capPermImovelTxt" style="font-size:0.75rem;">🏠 Detalhes do imóvel na permuta (tipo, bairro, valor aproximado)</label>
+            <input type="text" id="capPermImovelTxt" class="input-field" placeholder="Ex: Apartamento 2q no Estoril (~R$ 320 mil) ou terreno em condomínio...">
+          </div>
+
+          <div id="capPermVehWrap" style="display:none;">
+            <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+              <div><label class="form-label" style="font-size:0.73rem;">Marca do Carro/Moto</label><input type="text" id="capVehMarca" class="input-field" placeholder="Ex: Toyota, VW, Honda"></div>
+              <div><label class="form-label" style="font-size:0.73rem;">Modelo</label><input type="text" id="capVehModelo" class="input-field" placeholder="Ex: Corolla XEi, Onix"></div>
+              <div><label class="form-label" style="font-size:0.73rem;">Ano</label><input type="number" id="capVehAno" class="input-field" placeholder="Ex: 2022" min="1995" max="2027"></div>
+            </div>
+            <div class="v951-perm-pills" id="capVehOpts" style="margin-top:8px;">
+              <button type="button" class="v951-ppill active" data-opt="Completo">✨ Completo</button>
+              <button type="button" class="v951-ppill active" data-opt="Ar-Condicionado">❄️ Ar-Cond.</button>
+              <button type="button" class="v951-ppill active" data-opt="Direção Hidráulica/Elétrica">🛞 Direção</button>
+              <button type="button" class="v951-ppill" data-opt="Automático">⚙️ Automático</button>
+            </div>
+            <input type="text" id="capVehDesc" class="input-field" placeholder="Obs. do veículo (km, cor, único dono, quitado...)" style="margin-bottom:8px;">
+            <button type="button" class="btn-glass" id="capBtnAutoFipe" style="width:100%;padding:8px 12px;font-size:0.78rem;border-color:#34d399;color:#a7f3d0;">✨ Consultar Tabela FIPE Oficial Automática</button>
+            <div class="v951-fipe-badge" id="capFipeRes"></div>
+            
+      <div style="margin-top:8px;">
+        <label class="form-label" style="font-size:0.75rem;margin-bottom:4px;">📸 Fotos do Veículo (separadas das fotos do imóvel — opcional)</label>
+        <label class="btn-glass" style="display:inline-flex;padding:6px 11px;font-size:0.74rem;cursor:pointer;">
+          📷 Anexar Fotos do Veículo
+          <input type="file" id="capVehPhotos" accept="image/*" multiple style="display:none;">
+        </label>
+        <div class="v951-veh-thumbs" id="capVehThumbs"></div>
+      </div>
           </div>
         </div>
 
@@ -21916,6 +21995,55 @@
     -webkit-backdrop-filter: blur(10px) !important;
   }
 }
+
+/* === V9.51 GAVETA DE FERRAMENTAS + PERMUTA VEÍCULO FIPE AUTOMÁTICA === */
+.v951-tools-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 11px; border-radius:999px; cursor:pointer;
+  font-size:0.73rem; font-weight:800;
+  background:linear-gradient(135deg,rgba(212,175,55,0.22),rgba(11,21,40,0.92));
+  border:1px solid rgba(212,175,55,0.55); color:#F3E5AB;
+  box-shadow:0 4px 14px rgba(212,175,55,0.16); transition:transform 0.15s;
+}
+.v951-tools-btn:active { transform:scale(0.96); }
+.v951-tools-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px;
+}
+@media (max-width:540px) { .v951-tools-grid { grid-template-columns:1fr; } }
+.v951-tool-card {
+  display:flex; align-items:flex-start; gap:11px; padding:13px; border-radius:16px;
+  text-decoration:none; color:#F8FAFC;
+  background:rgba(6,13,26,0.82); border:1px solid rgba(212,175,55,0.28);
+  transition:border-color 0.16s, transform 0.16s;
+}
+.v951-tool-card:hover { border-color:#D4AF37; transform:translateY(-1px); }
+.v951-tool-ico {
+  width:38px; height:38px; border-radius:12px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:1.15rem;
+  background:rgba(212,175,55,0.14); border:1px solid rgba(212,175,55,0.38);
+}
+.v951-tool-card strong { display:block; font-size:0.86rem; color:#F3E5AB; line-height:1.25; }
+.v951-tool-card small { display:block; font-size:0.72rem; color:#94a3b8; margin-top:3px; line-height:1.35; }
+
+.v951-perm-box {
+  padding:12px 13px; border-radius:16px; margin-bottom:12px;
+  background:rgba(6,13,26,0.72); border:1px solid rgba(212,175,55,0.34);
+}
+.v951-perm-pills { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
+.v951-ppill {
+  border:1px solid rgba(148,163,184,0.32); background:rgba(15,23,42,0.82);
+  color:#cbd5e1; border-radius:999px; padding:6px 11px; font-size:0.74rem; font-weight:700; cursor:pointer;
+}
+.v951-ppill.active {
+  border-color:#D4AF37; background:rgba(212,175,55,0.2); color:#F3E5AB;
+}
+.v951-veh-thumbs { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.v951-veh-thumbs img { width:58px; height:58px; object-fit:cover; border-radius:9px; border:1px solid rgba(212,175,55,0.45); }
+.v951-fipe-badge {
+  margin-top:8px; padding:9px 11px; border-radius:11px;
+  background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.42);
+  font-size:0.76rem; color:#d1fae5; display:none; line-height:1.45;
+}
 </style>
 
 <!-- V9.48 MODAL TOUR VIRTUAL 360° (VISUALIZADOR + EDITOR DE SETAS) -->
@@ -22301,6 +22429,264 @@
   const gridTarget = document.getElementById('streamingContainer') || document.getElementById('propertiesGrid') || document.querySelector('main');
   if (gridTarget) obs.observe(gridTarget, { childList: true, subtree: true });
   setTimeout(decorateCardsAndState, 1200);
+})();
+</script>
+
+
+<!-- V9.51 MODAL GAVETA / HUB DE FERRAMENTAS GUILD IMOB -->
+<div class="modal-backdrop" id="v951ToolsDrawerModal" role="dialog" aria-modal="true" aria-labelledby="v951ToolsTitle">
+  <div class="modal-sheet wide" style="max-width:740px;">
+    <div class="modal-header">
+      <div>
+        <h2 class="serif gold-text" id="v951ToolsTitle" style="margin:0;">🧰 Central de Ferramentas GUILD IMOB</h2>
+        <div style="font-size:0.76rem;color:var(--text-secondary);margin-top:2px;">Calculadoras gratuitas com dados reais de Bauru, Piratininga, Banco Central e Tabela FIPE</div>
+      </div>
+      <button class="modal-close" id="btnCloseToolsHub" type="button">✕ Fechar</button>
+    </div>
+    <div class="v951-tools-grid">
+      <a class="v951-tool-card" href="/quanto-vale-meu-imovel-bauru.html">
+        <div class="v951-tool-ico">💰</div>
+        <div><strong>Quanto Vale Meu Imóvel</strong><small>Avaliador com terreno, cômodos, mobília, lazer do condomínio e IA Gemini</small></div>
+      </a>
+      <a class="v951-tool-card" href="/construir-ou-comprar-bauru.html">
+        <div class="v951-tool-ico">🏗️</div>
+        <div><strong>Construir ou Comprar?</strong><small>Planta em escala, regras de recuo de Bauru, CUB 2026 e caixa real Caixa</small></div>
+      </a>
+      <a class="v951-tool-card" href="/carro-como-entrada-imovel-bauru.html">
+        <div class="v951-tool-ico">🚗</div>
+        <div><strong>Carro (FIPE) na Entrada</strong><small>Consulta oficial Tabela FIPE ao vivo e poder de compra em casas e lotes</small></div>
+      </a>
+      <a class="v951-tool-card" href="/imovel-ou-renda-fixa-bauru.html">
+        <div class="v951-tool-ico">📈</div>
+        <div><strong>Imóvel vs. Renda Fixa (CDI)</strong><small>Simulador com Selic, CDI e IPCA oficiais do Banco Central ao vivo</small></div>
+      </a>
+      <a class="v951-tool-card" href="/simulador-financiamento-itbi-bauru.html">
+        <div class="v951-tool-ico">🏦</div>
+        <div><strong>Financiamento 5 Bancos + ITBI</strong><small>Compare Caixa, BB, Itaú, Bradesco e Santander + custos de cartório</small></div>
+      </a>
+      <a class="v951-tool-card" href="/simulador-permuta-bauru.html">
+        <div class="v951-tool-ico">🔄</div>
+        <div><strong>Simulador de Permuta</strong><small>Calcule troca de imóvel + volta financiada ou à vista sem surpresas</small></div>
+      </a>
+      <a class="v951-tool-card" href="/preco-metro-quadrado-bauru.html">
+        <div class="v951-tool-ico">📊</div>
+        <div><strong>Ranking do m² em Bauru</strong><small>Preços reais monitorados em 175+ bairros e 135 condomínios</small></div>
+      </a>
+      <a class="v951-tool-card" href="#anunciar" id="v951ToolAnunciarLink">
+        <div class="v951-tool-ico">🏛️</div>
+        <div><strong>Anunciar Imóvel Grátis</strong><small>Cadastre no cofre seguro com avaliação presencial e Match de Permuta</small></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function() {
+  if (window.__GUILD_V951_TOOLS_FIPE__) return;
+  window.__GUILD_V951_TOOLS_FIPE__ = true;
+
+  // 1. Gaveta / Hub de Ferramentas
+  const btnOpen = document.getElementById('btnOpenToolsHub');
+  const modal = document.getElementById('v951ToolsDrawerModal');
+  const btnClose = document.getElementById('btnCloseToolsHub');
+  const linkAnun = document.getElementById('v951ToolAnunciarLink');
+  if (btnOpen && modal) {
+    btnOpen.onclick = () => { modal.classList.add('open'); document.body.classList.add('modal-open'); };
+  }
+  const closeTools = () => { if (modal) modal.classList.remove('open'); document.body.classList.remove('modal-open'); };
+  if (btnClose) btnClose.onclick = closeTools;
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeTools(); });
+  if (linkAnun) linkAnun.onclick = (e) => {
+    e.preventDefault(); closeTools();
+    if (typeof openModal === 'function') openModal('captacaoModal');
+  };
+
+  // 2. Motor Inteligente de Busca Automática na API FIPE (a partir do texto digitado pelo cliente!)
+  const FIPE_API = 'https://parallelum.com.br/fipe/api/v1/carros';
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const brl = v => 'R$ ' + Math.round(Number(v) || 0).toLocaleString('pt-BR');
+  let cachedMarcas = null;
+
+  const autoLookupFipe = async (marcaTxt, modeloTxt, anoNum, optsArr) => {
+    const mQ = norm(marcaTxt), modQ = norm(modeloTxt);
+    if (!mQ || !modQ) throw new Error('Informe pelo menos a marca e o modelo do veículo.');
+    if (!cachedMarcas) {
+      const r = await fetch(FIPE_API + '/marcas');
+      cachedMarcas = await r.json();
+    }
+    const brandAliases = { vw: 'volkswagen', chevy: 'chevrolet', gm: 'chevrolet', mercedes: 'mercedes-benz' };
+    const mSearch = brandAliases[mQ] || mQ;
+    const brand = cachedMarcas.find(b => norm(b.nome).includes(mSearch)) || cachedMarcas.find(b => mSearch.includes(norm(b.nome)));
+    if (!brand) throw new Error('Marca "' + marcaTxt + '" não localizada na FIPE.');
+
+    const rMod = await fetch(FIPE_API + '/marcas/' + brand.codigo + '/modelos');
+    const jMod = await rMod.json();
+    const modelos = jMod.modelos || [];
+    const tokens = modQ.split(/\s+/).filter(Boolean);
+    const wantAuto = optsArr.some(o => /autom/i.test(o));
+
+    // Ranqueia modelos por aderência aos termos digitados + câmbio automático
+    const scored = modelos.map(m => {
+      const mn = norm(m.nome);
+      let sc = 0;
+      tokens.forEach(t => { if (mn.includes(t)) sc += 5; });
+      if (wantAuto && /\b(aut|cvt|tiptronic|dsg|at)\b/.test(mn)) sc += 3;
+      if (!wantAuto && /\b(mec|mt)\b/.test(mn)) sc += 1;
+      return { m, sc };
+    }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc);
+
+    if (!scored.length) throw new Error('Modelo "' + modeloTxt + '" não encontrado em ' + brand.nome + '.');
+    const bestModel = scored[0].m;
+
+    const rAno = await fetch(FIPE_API + '/marcas/' + brand.codigo + '/modelos/' + bestModel.codigo + '/anos');
+    const anos = await rAno.json();
+    let bestAno = anos[0];
+    if (anoNum) {
+      const exact = anos.find(a => String(a.nome).startsWith(String(anoNum)));
+      if (exact) bestAno = exact;
+    }
+    if (!bestAno) throw new Error('Ano não disponível na FIPE para esse modelo.');
+
+    const rVal = await fetch(FIPE_API + '/marcas/' + brand.codigo + '/modelos/' + bestModel.codigo + '/anos/' + bestAno.codigo);
+    const fipe = await rVal.json();
+    const numVal = Number(String(fipe.Valor || '0').replace(/[^0-9,]/g, '').replace(',', '.')) || 0;
+    return {
+      marca: fipe.Marca || brand.nome,
+      modelo: fipe.Modelo || bestModel.nome,
+      ano: fipe.AnoModelo || bestAno.nome,
+      valorStr: fipe.Valor || brl(numVal),
+      valorNum: numVal,
+      troca85: Math.round(numVal * 0.85),
+      codigoFipe: fipe.CodigoFipe || '',
+      mesRef: fipe.MesReferencia || ''
+    };
+  };
+
+  const initPermutaWidget = (pfx, formId, targetFieldId) => {
+    const group = document.getElementById(pfx + 'PermTypeGroup');
+    if (!group) return;
+    const imovWrap = document.getElementById(pfx + 'PermImovelWrap');
+    const vehWrap = document.getElementById(pfx + 'PermVehWrap');
+    const optsWrap = document.getElementById(pfx + 'VehOpts');
+    const btnFipe = document.getElementById(pfx + 'BtnAutoFipe');
+    const resBox = document.getElementById(pfx + 'FipeRes');
+    const photoInp = document.getElementById(pfx + 'VehPhotos');
+    const thumbsBox = document.getElementById(pfx + 'VehThumbs');
+
+    let permType = 'nenhuma';
+    let lastFipe = null;
+    let vehFilesB64 = [];
+
+    group.querySelectorAll('.v951-ppill').forEach(b => {
+      b.onclick = () => {
+        group.querySelectorAll('.v951-ppill').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        permType = b.dataset.pt;
+        imovWrap.style.display = (permType === 'imovel' || permType === 'ambos') ? 'block' : 'none';
+        vehWrap.style.display = (permType === 'veiculo' || permType === 'ambos') ? 'block' : 'none';
+      };
+    });
+
+    if (optsWrap) {
+      optsWrap.querySelectorAll('.v951-ppill').forEach(b => {
+        b.onclick = () => b.classList.toggle('active');
+      });
+    }
+
+    const getOpts = () => optsWrap ? Array.from(optsWrap.querySelectorAll('.v951-ppill.active')).map(b => b.dataset.opt) : [];
+
+    if (btnFipe) {
+      btnFipe.onclick = async () => {
+        const ma = (document.getElementById(pfx + 'VehMarca')?.value || '').trim();
+        const mo = (document.getElementById(pfx + 'VehModelo')?.value || '').trim();
+        const an = Number(document.getElementById(pfx + 'VehAno')?.value || 0);
+        btnFipe.disabled = true;
+        btnFipe.textContent = '✨ Buscando na Tabela FIPE oficial...';
+        resBox.style.display = 'block';
+        resBox.textContent = 'Consultando API FIPE ao vivo...';
+        try {
+          lastFipe = await autoLookupFipe(ma, mo, an, getOpts());
+          resBox.innerHTML =
+            '✅ <strong>' + lastFipe.marca + ' ' + lastFipe.modelo + ' (' + lastFipe.ano + ')</strong><br>' +
+            '📊 FIPE Oficial (' + lastFipe.mesRef + ' • Cód. ' + lastFipe.codigoFipe + '): <strong>' + lastFipe.valorStr + '</strong><br>' +
+            '🤝 Estimativa base na troca (~85% FIPE): <strong>' + brl(lastFipe.troca85) + '</strong>';
+        } catch (err) {
+          lastFipe = null;
+          resBox.innerHTML = '⚠️ ' + (err.message || 'Não foi possível consultar a FIPE agora — seus dados do veículo serão enviados normalmente para avaliação.');
+        } finally {
+          btnFipe.disabled = false;
+          btnFipe.textContent = '✨ Atualizar Consulta FIPE';
+        }
+      };
+    }
+
+    if (photoInp && thumbsBox) {
+      photoInp.onchange = async () => {
+        vehFilesB64 = [];
+        thumbsBox.innerHTML = '';
+        const files = Array.from(photoInp.files || []).slice(0, 6);
+        for (let i = 0; i < files.length; i++) {
+          const dataUrl = await new Promise((resolve) => {
+            const rd = new FileReader();
+            rd.onload = (ev) => {
+              const im = new Image();
+              im.onload = () => {
+                const maxW = 1100, sc = im.width > maxW ? maxW / im.width : 1;
+                const cv = document.createElement('canvas');
+                cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+                cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+                resolve(cv.toDataURL('image/webp', 0.8));
+              };
+              im.src = ev.target.result;
+            };
+            rd.readAsDataURL(files[i]);
+          });
+          vehFilesB64.push({ name: 'VEICULO_PERMUTA_' + (i + 1) + '.webp', mimeType: 'image/webp', base64: dataUrl, preview: dataUrl });
+          const el = document.createElement('img'); el.src = dataUrl; thumbsBox.appendChild(el);
+        }
+      };
+    }
+
+    // No envio do formulário, anexa automaticamente o resumo mastigado da permuta + FIPE + fotos do veículo separadas!
+    const frm = document.getElementById(formId);
+    if (frm) {
+      frm.addEventListener('submit', () => {
+        if (permType === 'nenhuma') return;
+        const lines = [];
+        if (permType === 'imovel' || permType === 'ambos') {
+          const ti = (document.getElementById(pfx + 'PermImovelTxt')?.value || '').trim();
+          lines.push('🏠 PERMUTA EM IMÓVEL: ' + (ti || 'Sim (a combinar)'));
+        }
+        if (permType === 'veiculo' || permType === 'ambos') {
+          const ma = (document.getElementById(pfx + 'VehMarca')?.value || '').trim();
+          const mo = (document.getElementById(pfx + 'VehModelo')?.value || '').trim();
+          const an = (document.getElementById(pfx + 'VehAno')?.value || '').trim();
+          const vd = (document.getElementById(pfx + 'VehDesc')?.value || '').trim();
+          const opts = getOpts().join(', ');
+          let vTxt = '🚗 PERMUTA EM VEÍCULO: ' + [ma, mo, an].filter(Boolean).join(' ') + (opts ? ' [' + opts + ']' : '') + (vd ? ' — ' + vd : '');
+          if (lastFipe) {
+            vTxt += ' | FIPE Oficial (' + lastFipe.mesRef + ', Cód. ' + lastFipe.codigoFipe + '): ' + lastFipe.valorStr + ' (base troca 85%: ' + brl(lastFipe.troca85) + ')';
+          }
+          lines.push(vTxt);
+          // Anexa fotos do veículo separadas (com prefixo VEICULO_PERMUTA_) na fila de captação
+          if (pfx === 'cap' && vehFilesB64.length && typeof state !== 'undefined' && Array.isArray(state.capPendingUploads)) {
+            vehFilesB64.forEach(vf => {
+              if (!state.capPendingUploads.some(x => x.name === vf.name)) state.capPendingUploads.push(vf);
+            });
+          }
+        }
+        const targetEl = document.getElementById(targetFieldId);
+        if (targetEl && lines.length) {
+          const block = '\n\n[PERMUTA / FIPE]\n' + lines.join('\n');
+          if (!targetEl.value.includes('[PERMUTA / FIPE]')) targetEl.value = (targetEl.value || '').trim() + block;
+        }
+      }, true);
+    }
+  };
+
+  initPermutaWidget('cap', 'captacaoForm', 'capDescricao');
+  initPermutaWidget('rad', 'radarForm', 'radarObs');
 })();
 </script>
 
