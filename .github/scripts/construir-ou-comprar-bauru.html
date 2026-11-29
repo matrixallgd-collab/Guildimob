@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Simulador Físico de Construção em Bauru e Piratininga | Regras de Recuo + CUB 2026 + IA — GUILD IMOB</title>
+<meta name="description" content="Monte sua casa cômodo a cômodo, teste se cabe no terreno pelas regras de recuo de Bauru, veja o custo real (CUB SindusCon-SP Out/2026) e consulte nossa IA.">
+<link rel="canonical" href="https://guildimob.com/construir-ou-comprar-bauru.html">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root {
+    --navy-950:#060D1A; --navy-900:#0B1528; --navy-800:#11203B;
+    --gold:#D4AF37; --gold-soft:#F3E5AB; --gold-deep:#B58E24;
+    --emerald:#34D399; --amber:#FBBF24; --red:#F87171;
+    --blue:#60A5FA; --purple:#A78BFA;
+    --text:#F8FAFC; --muted:#94A3B8;
+    --border:rgba(212,175,55,0.24);
+    --card:rgba(11,21,40,0.84);
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    margin:0;
+    font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(circle at 20% 0%,#122342 0%,#060D1A 64%);
+    color:var(--text); line-height:1.45; min-height:100vh;
+  }
+  h1, h2, .serif { font-family:'Cormorant Garamond',Georgia,serif; letter-spacing:0.015em; }
+
+  header {
+    position:sticky; top:0; z-index:5000;
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    background:rgba(6,13,26,0.92); border-bottom:1px solid rgba(212,175,55,0.24);
+    padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .brand { display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--gold-soft); font-weight:700; font-size:1.15rem; font-family:'Cormorant Garamond',Georgia,serif; }
+  .brand img { width:30px; height:30px; border-radius:8px; }
+  .brand small { display:block; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.62rem; color:var(--muted); font-weight:600; }
+  .nav-links { display:flex; gap:6px; flex-wrap:wrap; }
+  .nav-btn {
+    text-decoration:none; color:var(--gold-soft); border:1px solid rgba(212,175,55,0.28);
+    border-radius:999px; padding:6px 11px; font-size:0.75rem; font-weight:700;
+    background:rgba(11,21,40,0.75); transition:transform 0.15s;
+  }
+  .nav-btn:active { transform:scale(0.96); }
+  .nav-btn-gold { background:linear-gradient(135deg,#F3E5AB 0%,#D4AF37 55%,#B58E24 100%); color:#060D1A; border:none; }
+
+  main { max-width:860px; margin:0 auto; padding:16px 13px 56px; }
+  .hero { text-align:center; margin-bottom:16px; }
+  .hero h1 { margin:0 0 6px; font-size:clamp(1.65rem,5vw,2.45rem); font-weight:700; line-height:1.14; color:#fff; }
+  .hero h1 span { color:var(--gold-soft); }
+  .hero p { margin:0 auto; max-width:560px; color:#cbd5e1; font-size:0.84rem; }
+
+  .glass {
+    background:var(--card); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--border); border-radius:22px; padding:16px 15px; margin-bottom:14px;
+    box-shadow:0 20px 44px rgba(0,0,0,0.42), inset 0 1px 0 rgba(243,229,171,0.1);
+  }
+
+  /* Palco de Planta Baixa em Escala (Lote + Recuos + Casa) */
+  .blueprint-stage {
+    border-radius:18px; padding:13px;
+    background:radial-gradient(circle at 50% 0%,rgba(212,175,55,0.12),rgba(5,11,22,0.96) 76%);
+    border:1px solid rgba(212,175,55,0.28); margin-bottom:16px;
+  }
+  .bp-top { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .bp-pill {
+    display:inline-flex; align-items:center; gap:5px; font-size:0.69rem; font-weight:700;
+    padding:4px 9px; border-radius:999px;
+    background:rgba(212,175,55,0.12); border:1px solid rgba(212,175,55,0.32); color:var(--gold-soft);
+  }
+  .bp-pill.ok { background:rgba(52,211,153,0.14); border-color:rgba(52,211,153,0.45); color:#a7f3d0; }
+  .bp-pill.warn { background:rgba(251,191,36,0.14); border-color:rgba(251,191,36,0.5); color:#fde68a; }
+  .bp-pill.err { background:rgba(248,113,113,0.16); border-color:rgba(248,113,113,0.55); color:#fecaca; }
+
+  .bp-canvas { display:flex; justify-content:center; align-items:center; padding:4px 0; }
+  .bp-canvas svg { width:100%; max-width:340px; height:auto; display:block; }
+
+  .bp-rules-strip {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;
+    margin-top:8px; padding-top:8px; border-top:1px solid rgba(212,175,55,0.16);
+    text-align:center;
+  }
+  .bp-rule small { display:block; font-size:0.62rem; color:var(--muted); text-transform:uppercase; font-weight:700; }
+  .bp-rule strong { display:block; font-size:0.8rem; color:#fff; margin-top:1px; }
+
+  .stage-live-row {
+    display:grid; grid-template-columns:1fr 1fr; gap:8px;
+    margin-top:10px; padding-top:10px; border-top:1px solid rgba(212,175,55,0.2);
+  }
+  .stage-metric { text-align:center; }
+  .stage-metric small { display:block; font-size:0.64rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); font-weight:700; }
+  .stage-metric strong { display:block; font-family:'Cormorant Garamond',Georgia,serif; font-size:1.52rem; line-height:1.1; color:#fff; margin-top:2px; }
+  .stage-metric.gold strong { color:var(--gold-soft); }
+  .stage-metric.green strong { color:var(--emerald); }
+  .stage-metric span { display:block; font-size:0.67rem; color:#94a3b8; margin-top:2px; }
+
+  /* Alerta de Trava Arquitetônica / Recuo */
+  .guardrail-box {
+    display:none; margin-bottom:14px; padding:12px 13px; border-radius:16px;
+    background:rgba(248,113,113,0.11); border:1.5px solid rgba(248,113,113,0.48);
+  }
+  .guardrail-box.warn-mode { background:rgba(251,191,36,0.1); border-color:rgba(251,191,36,0.48); }
+  .guardrail-title { font-size:0.82rem; font-weight:800; color:#fecaca; margin-bottom:4px; }
+  .guardrail-box.warn-mode .guardrail-title { color:#fde68a; }
+  .guardrail-msg { font-size:0.76rem; color:#e2e8f0; line-height:1.45; margin-bottom:9px; }
+  .guardrail-actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .fix-btn {
+    border:1px solid rgba(243,229,171,0.45); background:rgba(212,175,55,0.18);
+    color:var(--gold-soft); border-radius:10px; padding:7px 11px;
+    font-family:'Plus Jakarta Sans',sans-serif; font-size:0.73rem; font-weight:800;
+    cursor:pointer; transition:all 0.15s;
+  }
+  .fix-btn:hover { background:rgba(212,175,55,0.3); }
+
+  /* Títulos de passo */
+  .sec-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 9px; }
+  .sec-head:first-child { margin-top:0; }
+  .sec-title { display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:800; color:var(--gold-soft); }
+  .sec-num {
+    width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+    font-size:0.71rem; font-weight:800; color:#060D1A; background:linear-gradient(135deg,#F3E5AB,#D4AF37); flex-shrink:0;
+  }
+
+  /* Switch 2 opções (Segment Control) */
+  .seg-switch {
+    display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:4px;
+    background:rgba(6,13,26,0.78); border:1px solid rgba(212,175,55,0.22); border-radius:14px;
+    margin-bottom:10px;
+  }
+  .seg-opt {
+    border:none; border-radius:10px; padding:9px 8px; cursor:pointer;
+    background:transparent; color:#94a3b8; font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:0.76rem; font-weight:800; transition:all 0.16s; text-align:center;
+  }
+  .seg-opt.active {
+    background:linear-gradient(135deg,rgba(212,175,55,0.24),rgba(11,21,40,0.95));
+    color:var(--gold-soft); box-shadow:0 4px 12px rgba(0,0,0,0.3);
+    border:1px solid rgba(212,175,55,0.5);
+  }
+  .seg-opt small { display:block; font-size:0.64rem; font-weight:600; color:#94a3b8; margin-top:1px; }
+  .seg-opt.active small { color:#cbd5e1; }
+
+  /* Grid de contadores físicos (- / +) para cômodos */
+  .stepper-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+  @media (min-width:640px) { .stepper-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  .stepper-card {
+    background:rgba(6,13,26,0.7); border:1px solid rgba(212,175,55,0.2);
+    border-radius:14px; padding:9px 10px; text-align:center;
+  }
+  .stepper-lbl { font-size:0.72rem; font-weight:700; color:#cbd5e1; margin-bottom:6px; display:block; }
+  .stepper-ctrl { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .st-btn {
+    width:30px; height:30px; border-radius:10px; border:1px solid rgba(212,175,55,0.35);
+    background:rgba(15,23,42,0.9); color:var(--gold-soft); font-size:1.05rem; font-weight:800;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1;
+  }
+  .st-btn:active { transform:scale(0.92); background:rgba(212,175,55,0.25); }
+  .st-val { font-size:1.05rem; font-weight:800; color:#fff; min-width:22px; }
+
+  /* Cards de Padrão Construtivo */
+  .tier-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+  @media (min-width:680px) { .tier-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  .tier-btn {
+    text-align:left; cursor:pointer; background:rgba(6,13,26,0.72);
+    border:1.5px solid rgba(148,163,184,0.22); border-radius:14px; padding:10px;
+    color:var(--text); transition:all 0.16s; display:flex; flex-direction:column; gap:2px;
+  }
+  .tier-btn.active {
+    background:linear-gradient(160deg,rgba(212,175,55,0.2),rgba(6,13,26,0.94));
+    border-color:var(--gold); box-shadow:0 8px 18px rgba(212,175,55,0.15);
+  }
+  .tier-name { font-size:0.78rem; font-weight:800; color:#fff; }
+  .tier-btn.active .tier-name { color:var(--gold-soft); }
+  .tier-price { font-size:0.71rem; font-weight:700; color:var(--emerald); }
+
+  /* Sliders físicos */
+  .slider-block {
+    background:rgba(6,13,26,0.64); border:1px solid rgba(212,175,55,0.18);
+    border-radius:15px; padding:11px 12px; margin-bottom:9px;
+  }
+  .slider-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+  .slider-label { font-size:0.76rem; font-weight:700; color:#e2e8f0; }
+  .slider-val-wrap {
+    display:flex; align-items:center; gap:4px; background:rgba(15,23,42,0.95);
+    border:1px solid rgba(212,175,55,0.35); border-radius:10px; padding:4px 8px;
+  }
+  .slider-val-wrap span { font-size:0.73rem; font-weight:700; color:var(--gold-soft); }
+  .slider-num {
+    width:78px; background:transparent; border:none; color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif; font-size:0.86rem; font-weight:800; text-align:right; outline:none;
+  }
+  .dim-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  input[type=range] {
+    -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:999px;
+    background:linear-gradient(90deg,var(--gold) var(--pct,50%),rgba(148,163,184,0.22) var(--pct,50%));
+    outline:none; margin:5px 0 8px; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none; width:21px; height:21px; border-radius:50%;
+    background:linear-gradient(135deg,#F3E5AB,#D4AF37); border:2px solid #060D1A;
+    box-shadow:0 2px 10px rgba(212,175,55,0.55); cursor:pointer;
+  }
+  .quick-chips { display:flex; gap:5px; flex-wrap:wrap; }
+  .chip {
+    border:1px solid rgba(148,163,184,0.24); background:rgba(15,23,42,0.75);
+    color:#cbd5e1; border-radius:999px; padding:4px 9px; font-size:0.69rem; font-weight:700; cursor:pointer;
+  }
+  .chip.active, .chip:hover { border-color:var(--gold); color:var(--gold-soft); background:rgba(212,175,55,0.15); }
+
+  /* Toggles táteis */
+  .toggle-row { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .pill-toggle {
+    flex:1 1 150px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:8px 11px; border-radius:12px; cursor:pointer;
+    background:rgba(6,13,26,0.68); border:1.5px solid rgba(148,163,184,0.22);
+    color:#cbd5e1; font-size:0.73rem; font-weight:700; transition:all 0.16s;
+  }
+  .pill-toggle.on { background:rgba(52,211,153,0.12); border-color:rgba(52,211,153,0.55); color:#ecfdf5; }
+  .pill-switch { width:30px; height:17px; border-radius:999px; background:rgba(148,163,184,0.3); position:relative; flex-shrink:0; }
+  .pill-switch::after { content:''; position:absolute; top:2px; left:2px; width:13px; height:13px; border-radius:50%; background:#fff; transition:transform 0.18s; }
+  .pill-toggle.on .pill-switch { background:var(--emerald); }
+  .pill-toggle.on .pill-switch::after { transform:translateX(13px); }
+
+  /* Caixa do Consultor Arquiteto IA */
+  .ai-card {
+    border-radius:18px; padding:14px;
+    background:linear-gradient(135deg,rgba(139,92,246,0.14),rgba(11,21,40,0.92));
+    border:1.5px solid rgba(167,139,250,0.42); margin-bottom:14px;
+  }
+  .ai-btn {
+    width:100%; border:none; border-radius:12px; padding:11px 14px; cursor:pointer;
+    background:linear-gradient(135deg,#A78BFA 0%,#7C3AED 100%); color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:0.84rem;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    box-shadow:0 8px 20px rgba(124,58,237,0.3);
+  }
+  .ai-btn:disabled { opacity:0.65; cursor:wait; }
+  .ai-reply {
+    display:none; margin-top:11px; padding:12px; border-radius:12px;
+    background:rgba(6,13,26,0.82); border:1px solid rgba(167,139,250,0.3);
+    font-size:0.79rem; color:#e2e8f0; line-height:1.55; white-space:pre-line;
+  }
+
+  /* Acordeões limpos */
+  details.opt-drawer {
+    border:1px solid rgba(212,175,55,0.2); border-radius:14px;
+    background:rgba(6,13,26,0.48); margin-top:8px; overflow:hidden;
+  }
+  details.opt-drawer summary {
+    list-style:none; cursor:pointer; padding:10px 12px;
+    font-size:0.76rem; font-weight:700; color:var(--gold-soft);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  details.opt-drawer summary::-webkit-details-marker { display:none; }
+  details.opt-drawer summary::after { content:'＋'; color:var(--gold); }
+  details.opt-drawer[open] summary::after { content:'－'; }
+  .opt-body { padding:10px 12px 12px; border-top:1px solid rgba(212,175,55,0.12); }
+
+  .text-input {
+    width:100%; background:rgba(6,13,26,0.9); border:1px solid rgba(212,175,55,0.28);
+    color:#fff; border-radius:12px; padding:10px 12px; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.83rem; outline:none;
+  }
+
+  /* Barra proporcional + Legenda */
+  .breakdown-bar { height:13px; border-radius:999px; overflow:hidden; display:flex; background:rgba(15,23,42,0.9); margin:8px 0 10px; gap:2px; }
+  .seg { height:100%; transition:width 0.3s ease; }
+  .seg-lote { background:linear-gradient(90deg,#F3E5AB,#D4AF37); }
+  .seg-obra { background:linear-gradient(90deg,#34D399,#10B981); }
+  .seg-docs { background:linear-gradient(90deg,#60A5FA,#3B82F6); }
+  .seg-ext  { background:linear-gradient(90deg,#C084FC,#A855F7); }
+
+  .legend-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  @media (min-width:600px) { .legend-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  .leg-item { background:rgba(6,13,26,0.65); border:1px solid rgba(148,163,184,0.16); border-radius:12px; padding:8px 9px; }
+  .leg-top { display:flex; align-items:center; gap:5px; font-size:0.68rem; color:var(--muted); font-weight:700; }
+  .dot { width:8px; height:8px; border-radius:50%; }
+  .leg-val { font-size:0.86rem; font-weight:800; color:#fff; margin-top:2px; }
+  .leg-pct { font-size:0.66rem; color:#94a3b8; }
+
+  /* Timeline 3 passos */
+  .timeline { display:flex; flex-direction:column; gap:7px; margin-top:8px; }
+  .step-card {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 11px; border-radius:13px; background:rgba(6,13,26,0.72); border:1px solid rgba(212,175,55,0.2);
+  }
+  .step-left { display:flex; align-items:flex-start; gap:9px; }
+  .step-ico {
+    width:30px; height:30px; border-radius:9px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(212,175,55,0.12); border:1px solid rgba(212,175,55,0.3); font-size:0.9rem;
+  }
+  .step-card h3 { margin:0; font-size:0.79rem; font-weight:800; color:#fff; }
+  .step-card p { margin:2px 0 0; font-size:0.7rem; color:var(--muted); line-height:1.35; }
+  .step-amount { font-size:0.86rem; font-weight:800; color:var(--gold-soft); white-space:nowrap; }
+  .step-note {
+    margin-top:8px; padding:9px 11px; border-radius:12px;
+    background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.28);
+    font-size:0.72rem; color:#d1fae5; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  }
+
+  /* Comparativo visual */
+  .comp-bars { display:flex; flex-direction:column; gap:9px; margin-top:8px; }
+  .cbar-head { display:flex; justify-content:space-between; font-size:0.76rem; font-weight:700; margin-bottom:4px; }
+  .cbar-track { height:11px; border-radius:999px; background:rgba(15,23,42,0.9); overflow:hidden; }
+  .cbar-fill { height:100%; border-radius:999px; transition:width 0.3s ease; }
+  .verdict-pill { margin-top:9px; padding:9px 11px; border-radius:12px; font-size:0.78rem; font-weight:700; }
+  .verdict-good { background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.4); color:#d1fae5; }
+  .verdict-warn { background:rgba(212,175,55,0.12); border:1px solid rgba(212,175,55,0.45); color:#fef3c7; }
+
+  /* CTA */
+  .cta-box {
+    padding:16px 14px; border-radius:20px; text-align:center;
+    background:linear-gradient(135deg,rgba(212,175,55,0.14),rgba(11,21,40,0.94));
+    border:1.5px solid rgba(212,175,55,0.45); margin-bottom:14px;
+  }
+  .cta-box h2 { margin:0 0 5px; font-size:1.3rem; color:var(--gold-soft); }
+  .cta-box p { margin:0 0 12px; font-size:0.8rem; color:#cbd5e1; }
+  .btn {
+    border:none; border-radius:12px; padding:10px 15px; font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:800; font-size:0.82rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; text-decoration:none;
+  }
+  .btn-gold { background:linear-gradient(135deg,#F3E5AB 0%,#D4AF37 55%,#B58E24 100%); color:#060D1A; }
+  .btn-emerald { background:linear-gradient(135deg,#34D399 0%,#10B981 55%,#059669 100%); color:#04120C; }
+
+  table { width:100%; border-collapse:collapse; font-size:0.76rem; margin-top:6px; }
+  th, td { border-bottom:1px solid rgba(148,163,184,0.18); padding:7px 5px; text-align:left; }
+  th { color:var(--gold-soft); font-size:0.68rem; text-transform:uppercase; }
+  .links-bar { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; justify-content:center; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://guildimob.com/">
+    <img src="/favicon.png" alt="GUILD IMOB" onerror="this.style.display='none'">
+    <span>GUILD IMOB <small>CRECI J-50143 • Bauru &amp; Piratininga</small></span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-btn" href="https://guildimob.com/">🏠 Imóveis</a>
+    <a class="nav-btn" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Avaliador</a>
+    <a class="nav-btn nav-btn-gold" href="https://guildimob.com/#anunciar">🏛️ Anunciar Grátis</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1><span>Monte sua Casa</span> no Lote Real</h1>
+    <p>Escolha quartos, suítes, vagas e terreno. O simulador testa automaticamente os recuos de Bauru, barra plantas impossíveis e calcula o custo real.</p>
+  </section>
+
+  <!-- CARD PRINCIPAL: PLANTA INTERATIVA + CONTROLES FÍSICOS -->
+  <section class="glass">
+    <!-- Palco Visual em Escala: Lote + Recuos + Projeção da Casa -->
+    <div class="blueprint-stage">
+      <div class="bp-top">
+        <span class="bp-pill" id="bpLotBadge">🗺️ Lote 10×25m (250 m²)</span>
+        <span class="bp-pill ok" id="bpStatusBadge">✅ Cabe no lote</span>
+      </div>
+      <div class="bp-canvas" id="bpSvgWrap" aria-label="Planta esquemática do lote e recuos"></div>
+      <div class="bp-rules-strip">
+        <div class="bp-rule"><small>Recuo Frontal</small><strong id="ruleFront">4,0 m</strong></div>
+        <div class="bp-rule"><small>Ocupação (T.O.)</small><strong id="ruleTO">48% / 70%</strong></div>
+        <div class="bp-rule"><small>Permeável</small><strong id="rulePerm">24% / 15%</strong></div>
+      </div>
+      <div class="stage-live-row">
+        <div class="stage-metric gold">
+          <small>Custo Total da Casa</small>
+          <strong id="heroTotal">—</strong>
+          <span id="heroTotalM2">—</span>
+        </div>
+        <div class="stage-metric green">
+          <small id="heroCashLabel">Em Mãos / FGTS</small>
+          <strong id="heroCash">—</strong>
+          <span id="heroCashSub">entrada + 1ª medição + docs</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Caixa de Trava Arquitetônica / Recuo (só aparece quando algo não fecha!) -->
+    <div class="guardrail-box" id="guardrailBox">
+      <div class="guardrail-title" id="guardrailTitle"></div>
+      <div class="guardrail-msg" id="guardrailMsg"></div>
+      <div class="guardrail-actions" id="guardrailActions"></div>
+    </div>
+
+    <!-- PASSO 1: TERRENO E TIPO DE LOTE (REGRAS AUTOMÁTICAS DE BAURU) -->
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-num">1</span> Terreno e regras de recuo</div>
+    </div>
+    <div class="seg-switch" id="zoneSwitch">
+      <button type="button" class="seg-opt active" data-zone="bairro">🏘️ Bairro (Bauru/Piratininga)<small>Recuo 4m • T.O. 70% • Perm. 15%</small></button>
+      <button type="button" class="seg-opt" data-zone="condo">🏰 Condomínio Fechado<small>Recuo 5m • Lat. 1,5m • T.O. 60%</small></button>
+    </div>
+
+    <div class="slider-block">
+      <div class="dim-pair">
+        <div class="slider-top" style="margin:0;">
+          <span class="slider-label">Frente</span>
+          <div class="slider-val-wrap"><input id="cFrente" class="slider-num" style="width:46px;" type="number" value="10" min="5" max="40" step="0.5"><span>m</span></div>
+        </div>
+        <div class="slider-top" style="margin:0;">
+          <span class="slider-label">Fundo</span>
+          <div class="slider-val-wrap"><input id="cFundo" class="slider-num" style="width:46px;" type="number" value="25" min="15" max="60" step="0.5"><span>m</span></div>
+        </div>
+      </div>
+      <div class="quick-chips" id="lotPresets">
+        <button type="button" class="chip" data-f="10" data-p="20">10×20 (200m²)</button>
+        <button type="button" class="chip active" data-f="10" data-p="25">10×25 (250m²)</button>
+        <button type="button" class="chip" data-f="12" data-p="25">12×25 (300m²)</button>
+        <button type="button" class="chip" data-f="12" data-p="30">12×30 (360m²)</button>
+        <button type="button" class="chip" data-f="14" data-p="30">14×30 (420m²)</button>
+      </div>
+    </div>
+
+    <!-- PASSO 2: PROGRAMA DA CASA (CÔMODOS + TÉRREA OU SOBRADO) -->
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-num">2</span> Como será sua casa?</div>
+    </div>
+    <div class="seg-switch" id="floorsSwitch">
+      <button type="button" class="seg-opt active" data-floors="1">🏠 Casa Térrea<small>1 pavimento • sem escada</small></button>
+      <button type="button" class="seg-opt" data-floors="2">🏢 Sobrado (2 pisos)<small>Libera quintal e cabe em lote menor</small></button>
+    </div>
+
+    <div class="stepper-grid">
+      <div class="stepper-card">
+        <span class="stepper-lbl">🛏️ Quartos</span>
+        <div class="stepper-ctrl">
+          <button type="button" class="st-btn" data-st="quartos" data-d="-1">−</button>
+          <span class="st-val" id="vQuartos">3</span>
+          <button type="button" class="st-btn" data-st="quartos" data-d="1">+</button>
+        </div>
+      </div>
+      <div class="stepper-card">
+        <span class="stepper-lbl">👑 Suítes</span>
+        <div class="stepper-ctrl">
+          <button type="button" class="st-btn" data-st="suites" data-d="-1">−</button>
+          <span class="st-val" id="vSuites">1</span>
+          <button type="button" class="st-btn" data-st="suites" data-d="1">+</button>
+        </div>
+      </div>
+      <div class="stepper-card">
+        <span class="stepper-lbl">🚿 Banheiros</span>
+        <div class="stepper-ctrl">
+          <button type="button" class="st-btn" data-st="banheiros" data-d="-1">−</button>
+          <span class="st-val" id="vBanheiros">1</span>
+          <button type="button" class="st-btn" data-st="banheiros" data-d="1">+</button>
+        </div>
+      </div>
+      <div class="stepper-card">
+        <span class="stepper-lbl">🚗 Vagas Cob.</span>
+        <div class="stepper-ctrl">
+          <button type="button" class="st-btn" data-st="vagas" data-d="-1">−</button>
+          <span class="st-val" id="vVagas">2</span>
+          <button type="button" class="st-btn" data-st="vagas" data-d="1">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área construída + Valor do Terreno -->
+    <div class="slider-block">
+      <div class="slider-top">
+        <span class="slider-label">📐 Área construída <small id="minAreaHint" style="color:#94a3b8;font-weight:600;"></small></span>
+        <div class="slider-val-wrap"><input id="cArea" class="slider-num" type="number" value="120" min="35" max="600"><span>m²</span></div>
+      </div>
+      <input id="rArea" type="range" min="40" max="360" step="5" value="120">
+      <div class="quick-chips" data-target="area">
+        <button type="button" class="chip" data-val="55">55 m²</button>
+        <button type="button" class="chip" data-val="90">90 m²</button>
+        <button type="button" class="chip active" data-val="120">120 m²</button>
+        <button type="button" class="chip" data-val="180">180 m²</button>
+        <button type="button" class="chip" data-val="260">260 m²</button>
+      </div>
+    </div>
+
+    <div class="slider-block">
+      <div class="slider-top">
+        <span class="slider-label">💰 Valor do terreno / lote</span>
+        <div class="slider-val-wrap"><span>R$</span><input id="cLote" class="slider-num" type="number" value="220000" min="0" max="3000000" step="5000"></div>
+      </div>
+      <input id="rLote" type="range" min="60000" max="750000" step="10000" value="220000">
+      <div class="quick-chips" data-target="lote">
+        <button type="button" class="chip" data-val="120000">R$ 120 mil</button>
+        <button type="button" class="chip active" data-val="220000">R$ 220 mil</button>
+        <button type="button" class="chip" data-val="320000">R$ 320 mil</button>
+        <button type="button" class="chip" data-val="480000">R$ 480 mil</button>
+      </div>
+    </div>
+
+    <!-- PASSO 3: PADRÃO CONSTRUTIVO + CONDIÇÕES -->
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-num">3</span> Padrão de acabamento</div>
+      <button type="button" id="btnToggleM2" style="background:none;border:none;color:#94a3b8;font-size:0.69rem;font-weight:700;cursor:pointer;text-decoration:underline;">Ajustar R$/m²</button>
+    </div>
+    <div class="tier-grid" id="tierGrid">
+      <button type="button" class="tier-btn" data-tier="mcmv" data-m2="2950">
+        <span class="tier-name">🏠 Popular / MCMV</span>
+        <span class="tier-price">R$ 2.950/m²</span>
+      </button>
+      <button type="button" class="tier-btn active" data-tier="medio" data-m2="3780">
+        <span class="tier-name">🏡 Padrão Médio</span>
+        <span class="tier-price">R$ 3.780/m²</span>
+      </button>
+      <button type="button" class="tier-btn" data-tier="alto" data-m2="4850">
+        <span class="tier-name">✨ Alto Padrão</span>
+        <span class="tier-price">R$ 4.850/m²</span>
+      </button>
+      <button type="button" class="tier-btn" data-tier="luxo" data-m2="5900">
+        <span class="tier-name">💎 Alto Luxo</span>
+        <span class="tier-price">R$ 5.900/m²</span>
+      </button>
+    </div>
+    <div id="customM2Box" style="display:none;" class="slider-block">
+      <div class="slider-top" style="margin:0;">
+        <span class="slider-label">Custo personalizado da obra (R$/m²)</span>
+        <div class="slider-val-wrap"><span>R$</span><input id="cM2Custom" class="slider-num" type="number" value="3780" min="1500" max="12000" step="50"></div>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <button type="button" class="pill-toggle on" id="tFinCaixa"><span>🏦 Caixa (80%)</span><span class="pill-switch"></span></button>
+      <button type="button" class="pill-toggle" id="tProjEmb"><span>📐 Proj. no construtor</span><span class="pill-switch"></span></button>
+      <button type="button" class="pill-toggle" id="tPrimImov"><span>📜 1º Imóvel (50% cart.)</span><span class="pill-switch"></span></button>
+    </div>
+
+    <!-- Extras & Bairro (recolhíveis) -->
+    <details class="opt-drawer" id="drawerExtras">
+      <summary>✨ Extras opcionais (Piscina, Solar, Planejados) <span id="extSumTag" style="color:#34d399;margin-left:auto;margin-right:8px;font-size:0.71rem;"></span></summary>
+      <div class="opt-body">
+        <div class="quick-chips" style="margin-bottom:9px;" id="extraChips">
+          <button type="button" class="chip" data-extra="piscina" data-val="45000">🏊 Piscina (+R$ 45k)</button>
+          <button type="button" class="chip" data-extra="solar" data-val="22000">☀️ Solar (+R$ 22k)</button>
+          <button type="button" class="chip" data-extra="planejados" data-val="55000">🪵 Planejados (+R$ 55k)</button>
+        </div>
+        <div class="slider-top" style="margin:0;">
+          <span class="slider-label">Valor de extras (R$)</span>
+          <div class="slider-val-wrap"><span>R$</span><input id="cExtras" class="slider-num" type="number" value="0" min="0" max="1500000" step="5000"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="opt-drawer" id="drawerBairro">
+      <summary>📍 Comparar com casa pronta no bairro / condomínio</summary>
+      <div class="opt-body">
+        <div class="quick-chips" style="margin-bottom:8px;" id="bairroChips">
+          <button type="button" class="chip" data-b="Guestier">Guestier</button>
+          <button type="button" class="chip" data-b="Harmonis">Harmonis</button>
+          <button type="button" class="chip" data-b="Vila Aviação">Vila Aviação</button>
+          <button type="button" class="chip" data-b="Tamboré">Tamboré</button>
+          <button type="button" class="chip" data-b="Jardim Estoril">Jd. Estoril</button>
+        </div>
+        <input id="cBairroComp" class="text-input" list="dlBairrosC" placeholder="Digite o bairro ou condomínio...">
+        <datalist id="dlBairrosC"></datalist>
+      </div>
+    </details>
+  </section>
+
+  <!-- CONSULTOR ARQUITETO & AVALIADOR IA (USA A IA MULTI-MODELO DO GUILD IMOB) -->
+  <section class="ai-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+      <div style="font-size:0.84rem;font-weight:800;color:#ddd6fe;">✨ Consultor Arquiteto &amp; Viabilidade IA</div>
+      <span style="font-size:0.66rem;color:#c4b5fd;font-weight:700;">Bauru &amp; Piratininga</span>
+    </div>
+    <p style="margin:0 0 10px;font-size:0.75rem;color:#cbd5e1;">Peça para nossa IA analisar essa planta exata, sugerir o que otimizar para economizar na obra e dizer se compensa construir ou comprar pronta.</p>
+    <button type="button" class="ai-btn" id="btnAskAI">✨ Analisar minha planta e orçamento com IA</button>
+    <div class="ai-reply" id="aiReplyBox"></div>
+  </section>
+
+  <!-- RAIO-X DIDÁTICO DO INVESTIMENTO -->
+  <section class="glass">
+    <div class="sec-head" style="margin-bottom:4px;">
+      <div class="sec-title">📊 Para onde vai cada real</div>
+      <span style="font-size:0.67rem;color:var(--muted);font-weight:700;">CUB SP Out/2026</span>
+    </div>
+    <div class="breakdown-bar">
+      <div class="seg seg-lote" id="segLote"></div>
+      <div class="seg seg-obra" id="segObra"></div>
+      <div class="seg seg-docs" id="segDocs"></div>
+      <div class="seg seg-ext" id="segExt"></div>
+    </div>
+    <div class="legend-grid">
+      <div class="leg-item"><div class="leg-top"><span class="dot" style="background:#D4AF37;"></span>Terreno</div><div class="leg-val" id="legLote">—</div><div class="leg-pct" id="pctLote">—</div></div>
+      <div class="leg-item"><div class="leg-top"><span class="dot" style="background:#34D399;"></span>Obra</div><div class="leg-val" id="legObra">—</div><div class="leg-pct" id="pctObra">—</div></div>
+      <div class="leg-item"><div class="leg-top"><span class="dot" style="background:#60A5FA;"></span>Docs &amp; Proj.</div><div class="leg-val" id="legDocs">—</div><div class="leg-pct" id="pctDocs">—</div></div>
+      <div class="leg-item"><div class="leg-top"><span class="dot" style="background:#C084FC;"></span>Extras</div><div class="leg-val" id="legExt">R$ 0</div><div class="leg-pct" id="pctExt">0%</div></div>
+    </div>
+
+    <div class="sec-head" style="margin-top:16px;margin-bottom:4px;">
+      <div class="sec-title">🗓️ Quando você desembolsa (em mãos / FGTS)</div>
+    </div>
+    <div class="timeline" id="timelineSteps"></div>
+    <div class="step-note" id="timelineFooter"></div>
+  </section>
+
+  <!-- COMPARATIVO CONSTRUIR VS PRONTA -->
+  <section class="glass" id="compCard" style="display:none;">
+    <div class="sec-head" style="margin-bottom:4px;">
+      <div class="sec-title" id="compTitle">⚖️ Construir vs. Casa Pronta</div>
+    </div>
+    <div class="comp-bars">
+      <div>
+        <div class="cbar-head"><span>🏗️ Construindo essa planta</span><span id="cbarBuildVal" style="color:var(--gold-soft);">—</span></div>
+        <div class="cbar-track"><div class="cbar-fill" id="cbarBuildFill" style="background:linear-gradient(90deg,#F3E5AB,#D4AF37);"></div></div>
+      </div>
+      <div>
+        <div class="cbar-head"><span id="cbarReadyLabel">🏡 Casa pronta na região</span><span id="cbarReadyVal" style="color:var(--emerald);">—</span></div>
+        <div class="cbar-track"><div class="cbar-fill" id="cbarReadyFill" style="background:linear-gradient(90deg,#34D399,#10B981);"></div></div>
+      </div>
+    </div>
+    <div id="cVeredito" class="verdict-pill verdict-good"></div>
+  </section>
+
+  <div class="cta-box">
+    <h2>Quer encontrar o lote ideal para essa planta?</h2>
+    <p>Veja lotes em Bauru e Piratininga (Harmonis e Guestier III com mapa 3D) ou cadastre seu imóvel atual gratuitamente para venda ou permuta.</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <a href="https://guildimob.com/" class="btn btn-gold">📐 Ver Lotes e Casas</a>
+      <a href="https://guildimob.com/#anunciar" class="btn btn-emerald">🏛️ Cadastrar Imóvel Grátis</a>
+    </div>
+  </div>
+
+  <!-- REGRAS TÉCNICAS RECOLHÍVEIS -->
+  <details class="opt-drawer">
+    <summary>📐 Base legal de Bauru e Tabela CUB SindusCon-SP (Out/2026)</summary>
+    <div class="opt-body">
+      <p style="font-size:0.75rem;color:#cbd5e1;margin:0 0 8px;"><strong>Referência urbanística Bauru/SP:</strong> Lei Municipal nº 2.339/1982 (Zoneamento) e nº 2.371/1982 (Código de Obras) adotam recuo frontal de referência de <strong>4,0 m</strong> em bairros residenciais (varia por zona/avenida) e C.A. base 1,0. Já em <strong>condomínios fechados</strong> (padrão Tamboré/Alphaville Bauru), aplicam-se recuo frontal de <strong>5,0 m</strong>, lateral de <strong>1,5 m</strong>, fundo de <strong>3,0 m</strong>, taxa de ocupação máxima de <strong>60%</strong> e permeabilidade mínima de <strong>20%</strong>. Consulte sempre a matrícula/regulamento do loteamento e um arquiteto/engenheiro antes de aprovar o projeto.</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Padrão</th><th>CUB SP Base</th><th>Chave na Mão</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Popular / MCMV (R1-B)</strong></td><td>R$ 2.199,84/m²</td><td><strong>R$ 2.850 – 3.100/m²</strong></td></tr>
+            <tr><td><strong>Padrão Médio (R1-N)</strong></td><td>R$ 2.697,79/m²</td><td><strong>R$ 3.650 – 3.950/m²</strong></td></tr>
+            <tr><td><strong>Alto Padrão (R1-A)</strong></td><td>R$ 3.265,97/m²</td><td><strong>R$ 4.600 – 5.100/m²</strong></td></tr>
+            <tr><td><strong>Alto Luxo / Sobrado</strong></td><td>Acima R1-A</td><td><strong>R$ 5.500 – 6.800+/m²</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <div class="links-bar">
+    <a class="nav-btn" href="https://guildimob.com/">🏠 Catálogo</a>
+    <a class="nav-btn" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Avaliador</a>
+    <a class="nav-btn" href="https://guildimob.com/simulador-permuta-bauru.html">🔄 Permuta</a>
+    <a class="nav-btn" href="https://guildimob.com/simulador-financiamento-itbi-bauru.html">🏦 Financiamento</a>
+    <a class="nav-btn" href="https://guildimob.com/preco-metro-quadrado-bauru.html">📊 Ranking m²</a>
+  </div>
+</main>
+
+<script>
+(function() {
+  const API = 'https://script.google.com/macros/s/AKfycbx8WPOIIrLHjj_e9s_ZgXpriYzY4pTQi1N0a-LTbSSlacUMxE9l0dHioUTAga7-_LTp4A/exec';
+  const LS = 'guild_avaliador_mkt_v1';
+  let mkt = null;
+
+  const st = {
+    zone: 'bairro', // 'bairro' | 'condo'
+    floors: 1,      // 1 = Térrea, 2 = Sobrado
+    quartos: 3,
+    suites: 1,
+    banheiros: 1,   // banheiros sociais/lavabos além das suítes
+    vagas: 2,       // vagas cobertas
+    tier: 'medio',
+    finCaixa: true,
+    projEmb: false,
+    primImov: false,
+    extras: new Set()
+  };
+
+  let lastDiag = {};
+
+  const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const brl = v => 'R$ ' + Math.round(Number(v)||0).toLocaleString('pt-BR');
+  const tc = s => String(s||'').replace(/\s*-\s*$/,'').replace(/\b\w/g,c=>c.toUpperCase());
+
+  // Regras municipais de Bauru (Bairro vs Condomínio Fechado)
+  const getRules = () => st.zone === 'condo'
+    ? { front: 5.0, back: 3.0, sideL: 1.5, sideR: 1.5, maxTO: 60, minPerm: 20, label: 'Condomínio Fechado' }
+    : { front: 4.0, back: 1.5, sideL: 1.5, sideR: 0.0, maxTO: 70, minPerm: 15, label: 'Bairro Bauru/Piratininga' };
+
+  // Calcula área mínima arquitetônica real para o programa escolhido (Trava Anti-Planta Impossível)
+  const calcMinArea = () => {
+    const baseSocial = st.tier === 'mcmv' ? 22 : (st.tier === 'medio' ? 28 : 38);
+    const quartosSimples = Math.max(0, st.quartos - st.suites);
+    const areaQuartos = quartosSimples * (st.tier === 'mcmv' ? 8.5 : 10);
+    const areaSuites = st.suites * (st.tier === 'mcmv' ? 13 : 16);
+    const areaBanh = st.banheiros * 3.5;
+    const areaVagas = st.vagas * 13.5;
+    const areaEscada = st.floors === 2 ? 12 : 0;
+    return Math.ceil((baseSocial + areaQuartos + areaSuites + areaBanh + areaVagas + areaEscada) / 5) * 5;
+  };
+
+  // Calcula programa máximo realista que cabe na área atual (para o botão "Sacrificar cômodos")
+  const suggestFitProgram = (area) => {
+    let q = 1, su = 0, ba = 1, vg = 0;
+    if (area >= 42) { q = 2; su = 0; ba = 1; vg = 0; }
+    if (area >= 60) { q = 2; su = 0; ba = 1; vg = 1; }
+    if (area >= 75) { q = 2; su = 1; ba = 1; vg = 1; }
+    if (area >= 95) { q = 3; su = 1; ba = 1; vg = 1; }
+    if (area >= 110) { q = 3; su = 1; ba = 1; vg = 2; }
+    if (area >= 150) { q = 3; su = 2; ba = 1; vg = 2; }
+    if (area >= 200) { q = 4; su = 3; ba = 2; vg = 2; }
+    return { q, su, ba, vg };
+  };
+
+  // Renderiza Planta Baixa Esquemática em Escala real do Lote + Recuos + Casa
+  const renderBlueprintSvg = (frente, fundo, footprint, rules, status, hasPool) => {
+    const W = 320, H = 175;
+    const padX = 36, padY = 18;
+    const maxW = W - padX * 2, maxH = H - padY * 2;
+    const scale = Math.min(maxW / fundo, maxH / frente);
+    // Desenha horizontalmente: esquerda = Rua (Frente), direita = Fundos
+    const lotW = fundo * scale;
+    const lotH = frente * scale;
+    const ox = (W - lotW) / 2;
+    const oy = (H - lotH) / 2;
+
+    const rF = rules.front * scale;
+    const rB = rules.back * scale;
+    const rSL = rules.sideL * scale;
+    const rSR = rules.sideR * scale;
+
+    const envX = ox + rF;
+    const envY = oy + rSL;
+    const envW = Math.max(8, lotW - rF - rB);
+    const envH = Math.max(8, lotH - rSL - rSR);
+    const envAreaM2 = Math.max(1, (fundo - rules.front - rules.back) * (frente - rules.sideL - rules.sideR));
+
+    // Proporção da casa dentro do envelope edificável
+    const fillRatio = Math.min(1.08, footprint / envAreaM2);
+    const houseW = Math.min(envW, Math.max(24, envW * Math.min(1, Math.sqrt(fillRatio) * 1.05)));
+    const houseH = Math.min(envH, Math.max(20, (footprint / Math.max(1, (houseW / scale))) * scale));
+    const clampedH = Math.min(envH, houseH);
+
+    const strokeHouse = status === 'err' ? '#F87171' : (status === 'warn' ? '#FBBF24' : '#34D399');
+    const fillHouse = status === 'err' ? 'rgba(248,113,113,0.22)' : (status === 'warn' ? 'rgba(251,191,36,0.18)' : 'rgba(52,211,153,0.18)');
+
+    const poolSvg = hasPool && (ox + lotW - (envX + houseW) > 16)
+      ? `<rect x="${(envX + houseW + 6).toFixed(1)}" y="${(oy + lotH * 0.25).toFixed(1)}" width="${Math.max(14, Math.min(28, (ox + lotW - (envX + houseW) - 10))).toFixed(1)}" height="${Math.max(14, lotH * 0.45).toFixed(1)}" rx="3" fill="rgba(56,189,248,0.45)" stroke="#38BDF8" stroke-width="1.2"/>`
+      : '';
+
+    const garLabel = st.vagas > 0 ? `${st.vagas}v` : 'Desc.';
+    const floorTag = st.floors === 2 ? 'SOBRADO 2P' : 'TÉRREA';
+
+    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <!-- Rua na esquerda -->
+      <rect x="4" y="${oy.toFixed(1)}" width="${Math.max(14, ox - 8).toFixed(1)}" height="${lotH.toFixed(1)}" rx="4" fill="rgba(148,163,184,0.12)"/>
+      <text x="${(ox / 2).toFixed(1)}" y="${(oy + lotH / 2).toFixed(1)}" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="middle" transform="rotate(-90 ${(ox/2).toFixed(1)} ${(oy+lotH/2).toFixed(1)})">RUA (${frente}m)</text>
+      <!-- Lote total -->
+      <rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${lotW.toFixed(1)}" height="${lotH.toFixed(1)}" rx="3" fill="rgba(15,23,42,0.85)" stroke="#D4AF37" stroke-width="1.6"/>
+      <!-- Faixa de Recuo Frontal (jardim/permeável) -->
+      <rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${rF.toFixed(1)}" height="${lotH.toFixed(1)}" fill="rgba(52,211,153,0.09)"/>
+      <!-- Envelope edificável (tracejado) -->
+      <rect x="${envX.toFixed(1)}" y="${envY.toFixed(1)}" width="${envW.toFixed(1)}" height="${envH.toFixed(1)}" fill="none" stroke="rgba(243,229,171,0.45)" stroke-width="1" stroke-dasharray="3 3"/>
+      <!-- Projeção da Casa -->
+      <rect x="${envX.toFixed(1)}" y="${envY.toFixed(1)}" width="${houseW.toFixed(1)}" height="${clampedH.toFixed(1)}" rx="3" fill="${fillHouse}" stroke="${strokeHouse}" stroke-width="1.8"/>
+      <!-- Texto dentro da casa -->
+      <text x="${(envX + houseW / 2).toFixed(1)}" y="${(envY + clampedH / 2 - 4).toFixed(1)}" fill="#F8FAFC" font-size="9" font-weight="800" text-anchor="middle">${floorTag} • ${Math.round(footprint)}m² base</text>
+      <text x="${(envX + houseW / 2).toFixed(1)}" y="${(envY + clampedH / 2 + 8).toFixed(1)}" fill="#F3E5AB" font-size="7.5" font-weight="700" text-anchor="middle">${st.quartos}Q (${st.suites}S) • ${st.banheiros}B • ${garLabel}</text>
+      ${poolSvg}
+      <!-- Cotas -->
+      <text x="${(ox + rF / 2).toFixed(1)}" y="${(oy - 5).toFixed(1)}" fill="#34D399" font-size="7.5" font-weight="700" text-anchor="middle">Recuo ${rules.front}m</text>
+      <text x="${(ox + lotW / 2).toFixed(1)}" y="${(oy + lotH + 12).toFixed(1)}" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="middle">Profundidade: ${fundo}m • Área do Lote: ${Math.round(frente * fundo)}m²</text>
+    </svg>`;
+  };
+
+  const syncSliderBg = (el) => {
+    const min = Number(el.min), max = Number(el.max), val = Number(el.value);
+    el.style.setProperty('--pct', Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) + '%');
+  };
+
+  const calc = () => {
+    const frente = Math.max(5, Number(document.getElementById('cFrente').value) || 10);
+    const fundo = Math.max(12, Number(document.getElementById('cFundo').value) || 25);
+    const lotArea = frente * fundo;
+    const area = Math.max(30, Number(document.getElementById('cArea').value) || 0);
+    const m2 = Math.max(1200, Number(document.getElementById('cM2Custom').value) || 0);
+    const lote = Math.max(0, Number(document.getElementById('cLote').value) || 0);
+    const extras = Math.max(0, Number(document.getElementById('cExtras').value) || 0);
+
+    const rules = getRules();
+    const minArea = calcMinArea();
+    const footprint = st.floors === 2 ? Math.round(area * 0.56) : area;
+    const envArea = Math.max(1, (fundo - rules.front - rules.back) * (frente - rules.sideL - rules.sideR));
+    const toPct = Math.round((footprint / lotArea) * 100);
+    const permPct = Math.max(0, Math.round(((lotArea - footprint - (st.extras.has('piscina') ? 18 : 0)) / lotArea) * 100));
+
+    // Atualiza contadores e dicas
+    document.getElementById('vQuartos').textContent = st.quartos;
+    document.getElementById('vSuites').textContent = st.suites;
+    document.getElementById('vBanheiros').textContent = st.banheiros;
+    document.getElementById('vVagas').textContent = st.vagas;
+    document.getElementById('minAreaHint').textContent = `(mín. p/ esse programa: ${minArea} m²)`;
+    document.getElementById('bpLotBadge').textContent = `🗺️ Lote ${frente}×${fundo}m (${Math.round(lotArea)} m²)`;
+    document.getElementById('ruleFront').textContent = rules.front.toFixed(1).replace('.', ',') + ' m';
+    document.getElementById('ruleTO').textContent = `${toPct}% / ${rules.maxTO}%`;
+    document.getElementById('ruleTO').style.color = toPct > rules.maxTO ? '#F87171' : '#34D399';
+    document.getElementById('rulePerm').textContent = `${permPct}% / ${rules.minPerm}%`;
+    document.getElementById('rulePerm').style.color = permPct < rules.minPerm ? '#F87171' : '#34D399';
+
+    // Avaliação de Travas (1. Planta impossível por área | 2. Não cabe no lote / viola recuo/T.O.)
+    let status = 'ok';
+    const gBox = document.getElementById('guardrailBox');
+    const gTitle = document.getElementById('guardrailTitle');
+    const gMsg = document.getElementById('guardrailMsg');
+    const gAct = document.getElementById('guardrailActions');
+    const bpStatus = document.getElementById('bpStatusBadge');
+
+    const tooSmallForRooms = area < minArea;
+    const violatesLot = (toPct > rules.maxTO) || (footprint > envArea) || (permPct < rules.minPerm);
+
+    if (tooSmallForRooms) {
+      status = 'err';
+      const fit = suggestFitProgram(area);
+      const sacrifices = [];
+      if (fit.q < st.quartos) sacrifices.push(`reduzir para ${fit.q} quarto(s)`);
+      if (fit.su < st.suites) sacrifices.push(fit.su === 0 ? 'abrir mão da suíte' : `manter ${fit.su} suíte`);
+      if (fit.vg < st.vagas) sacrifices.push(fit.vg === 0 ? 'deixar garagem descoberta no recuo' : `${fit.vg} vaga coberta`);
+      gBox.style.display = 'block';
+      gBox.classList.remove('warn-mode');
+      gTitle.textContent = `🚫 Trava Arquitetônica: ${area} m² não comporta esse programa`;
+      gMsg.innerHTML = `Uma casa funcional com <strong>${st.quartos} quarto(s), ${st.suites} suíte(s), ${st.banheiros} banheiro(s) e ${st.vagas} vaga(s) coberta(s)</strong> precisa de no mínimo <strong>${minArea} m²</strong>. Para manter ${area} m², seria necessário sacrificar: <strong>${sacrifices.join(', ') || 'dimensões mínimas dos cômodos'}</strong>.`;
+      gAct.innerHTML = `
+        <button type="button" class="fix-btn" id="btnFixArea">📐 Aumentar área para ${minArea} m²</button>
+        <button type="button" class="fix-btn" id="btnFixRooms">✂️ Adaptar cômodos p/ caber em ${area} m²</button>
+      `;
+      document.getElementById('btnFixArea').onclick = () => setArea(minArea);
+      document.getElementById('btnFixRooms').onclick = () => {
+        st.quartos = fit.q; st.suites = fit.su; st.banheiros = fit.ba; st.vagas = fit.vg;
+        calc();
+      };
+      bpStatus.className = 'bp-pill err';
+      bpStatus.textContent = '🚫 Planta apertada demais';
+    } else if (violatesLot) {
+      status = 'warn';
+      gBox.style.display = 'block';
+      gBox.classList.add('warn-mode');
+      gTitle.textContent = `⚠️ Não cabe no lote de ${Math.round(lotArea)} m² respeitando as regras (${rules.label})`;
+      gMsg.innerHTML = `A projeção térrea de <strong>${footprint} m²</strong> ocupa <strong>${toPct}%</strong> do lote (limite: ${rules.maxTO}%, área útil pós-recuos: ${Math.round(envArea)} m²). ${st.floors === 1 ? 'Transformando em <strong>Sobrado (2 pisos)</strong>, a base cai quase pela metade e sobra quintal!' : 'Reduza a área construída ou escolha um lote maior.'}`;
+      gAct.innerHTML = st.floors === 1
+        ? `<button type="button" class="fix-btn" id="btnMakeSobrado">🏢 Converter para Sobrado (2 pisos)</button>`
+        : `<button type="button" class="fix-btn" id="btnFitMaxArea">📐 Ajustar p/ máximo permitido (${Math.floor(Math.min(envArea, lotArea * rules.maxTO / 100) / 0.56 / 5) * 5} m²)</button>`;
+      if (st.floors === 1) {
+        document.getElementById('btnMakeSobrado').onclick = () => {
+          st.floors = 2;
+          document.querySelectorAll('#floorsSwitch .seg-opt').forEach(b => b.classList.toggle('active', Number(b.dataset.floors) === 2));
+          calc();
+        };
+      } else {
+        document.getElementById('btnFitMaxArea').onclick = () => {
+          const maxA = Math.max(45, Math.floor(Math.min(envArea, lotArea * rules.maxTO / 100) / 0.56 / 5) * 5);
+          setArea(maxA);
+        };
+      }
+      bpStatus.className = 'bp-pill warn';
+      bpStatus.textContent = '⚠️ Estoura recuo / T.O.';
+    } else {
+      gBox.style.display = 'none';
+      bpStatus.className = 'bp-pill ok';
+      bpStatus.textContent = '✅ Planta viável no lote';
+    }
+
+    document.getElementById('bpSvgWrap').innerHTML = renderBlueprintSvg(frente, fundo, footprint, rules, status, st.extras.has('piscina'));
+
+    // Cálculo Financeiro Real (CUB SindusCon-SP Out/2026 + Caixa + Cartório)
+    const sobradoFactor = st.floors === 2 ? 1.07 : 1.0; // Sobrado exige laje intermediária, escada e fundação reforçada (~+7%)
+    const obra = Math.round(area * m2 * sobradoFactor);
+    const projAlvara = st.projEmb ? 0 : Math.round(obra * 0.04);
+    const itbi = Math.round(lote * 0.025);
+    const cartorio = Math.round((lote + obra) * (st.primImov ? 0.009 : 0.018));
+    const taxasCaixaVistorias = st.finCaixa ? 3400 : 0;
+    const habiteInss = Math.round(obra * 0.025);
+    const docsTotal = itbi + cartorio + taxasCaixaVistorias + habiteInss + projAlvara;
+    const total = obra + lote + extras + docsTotal;
+
+    const baseFinanciavel = lote + obra;
+    const entrada20 = st.finCaixa ? Math.round(baseFinanciavel * 0.20) : baseFinanciavel;
+    const primeiraMedicao = st.finCaixa ? Math.round(obra * 0.12) : 0;
+    const caixaInicial = entrada20 + docsTotal + primeiraMedicao + extras;
+
+    document.getElementById('heroTotal').textContent = brl(total);
+    document.getElementById('heroTotalM2').textContent = brl(total / area) + '/m² tudo incluso' + (st.floors === 2 ? ' (sobrado)' : '');
+    document.getElementById('heroCash').textContent = brl(caixaInicial);
+    document.getElementById('heroCashLabel').textContent = st.finCaixa ? 'Em Mãos / FGTS' : 'Total à Vista';
+    document.getElementById('heroCashSub').textContent = st.finCaixa ? 'entrada + 1ª medição + docs' : 'recursos próprios totais';
+    document.getElementById('extSumTag').textContent = extras > 0 ? ('+' + brl(extras)) : '';
+
+    // Barra proporcional
+    const pLote = Math.round((lote / total) * 100);
+    const pObra = Math.round((obra / total) * 100);
+    const pDocs = Math.round((docsTotal / total) * 100);
+    const pExt = Math.max(0, 100 - pLote - pObra - pDocs);
+    document.getElementById('segLote').style.width = pLote + '%';
+    document.getElementById('segObra').style.width = pObra + '%';
+    document.getElementById('segDocs').style.width = pDocs + '%';
+    document.getElementById('segExt').style.width = pExt + '%';
+    document.getElementById('legLote').textContent = brl(lote);
+    document.getElementById('pctLote').textContent = pLote + '%';
+    document.getElementById('legObra').textContent = brl(obra);
+    document.getElementById('pctObra').textContent = pObra + '%';
+    document.getElementById('legDocs').textContent = brl(docsTotal);
+    document.getElementById('pctDocs').textContent = pDocs + '%';
+    document.getElementById('legExt').textContent = brl(extras);
+    document.getElementById('pctExt').textContent = pExt + '%';
+
+    // Timeline 3 etapas
+    document.getElementById('timelineSteps').innerHTML = st.finCaixa ? `
+      <div class="step-card">
+        <div class="step-left"><div class="step-ico">🔑</div><div>
+          <h3>1. Assinatura (Entrada + Cartório)</h3>
+          <p>Entrada 20% (${brl(entrada20)}, aceita FGTS) + ITBI/Registro (${brl(itbi + cartorio)})${projAlvara > 0 ? ' + Projetos (' + brl(projAlvara) + ')' : ''}</p>
+        </div></div>
+        <div class="step-amount">${brl(entrada20 + itbi + cartorio + projAlvara)}</div>
+      </div>
+      <div class="step-card">
+        <div class="step-left"><div class="step-ico">🧱</div><div>
+          <h3>2. Arranque da Obra (1ª Medição ~12%)</h3>
+          <p>Capital de giro para iniciar a 1ª etapa até a Caixa liberar o 1º reembolso</p>
+        </div></div>
+        <div class="step-amount">${brl(primeiraMedicao)}</div>
+      </div>
+      <div class="step-card">
+        <div class="step-left"><div class="step-ico">📜</div><div>
+          <h3>3. Chaves${extras > 0 ? ' + Extras' : ''}</h3>
+          <p>Habite-se + INSS (SERO) + Averbação + Vistorias${extras > 0 ? ' + Extras (' + brl(extras) + ')' : ''}</p>
+        </div></div>
+        <div class="step-amount">${brl(habiteInss + taxasCaixaVistorias + extras)}</div>
+      </div>
+    ` : `
+      <div class="step-card">
+        <div class="step-left"><div class="step-ico">🗺️</div><div>
+          <h3>1. Lote + Escritura &amp; Projetos</h3>
+          <p>Terreno (${brl(lote)}) + ITBI/Cartório (${brl(itbi + cartorio)})${projAlvara > 0 ? ' + Projetos (' + brl(projAlvara) + ')' : ''}</p>
+        </div></div>
+        <div class="step-amount">${brl(lote + itbi + cartorio + projAlvara)}</div>
+      </div>
+      <div class="step-card">
+        <div class="step-left"><div class="step-ico">🏗️</div><div>
+          <h3>2. Obra (8 a 14 meses)</h3>
+          <p>Desembolso conforme avanço físico${extras > 0 ? ' + Extras (' + brl(extras) + ')' : ''}</p>
+        </div></div>
+        <div class="step-amount">${brl(obra + extras)}</div>
+      </div>
+      <div class="step-card">
+        <div class="step-left"><div class="step-ico">📜</div><div>
+          <h3>3. Habite-se + INSS (SERO)</h3>
+          <p>Regularização final na prefeitura e cartório</p>
+        </div></div>
+        <div class="step-amount">${brl(habiteInss)}</div>
+      </div>
+    `;
+    document.getElementById('timelineFooter').innerHTML = st.finCaixa
+      ? `<span>💡 Considere também os <strong>Juros de Obra</strong> mensais à Caixa durante a construção.</span><strong>Financiado: ${brl(Math.round(baseFinanciavel * 0.80))}</strong>`
+      : `<span>💡 Construindo com recursos próprios você economiza Juros de Obra e taxas de vistoria.</span><strong>Total: ${brl(total)}</strong>`;
+
+    // Comparativo com casa pronta
+    const nb = norm(document.getElementById('cBairroComp').value);
+    let prontaVal = 0, bName = '';
+    if (mkt && mkt.bairros && nb) {
+      const all = Object.values(mkt.bairros).filter(b=>b&&b.amostras>0);
+      const hit = all.find(b=>norm(b.nome)===nb) || all.find(b=>norm(b.nome).includes(nb));
+      if (hit) {
+        const pm2 = Number(hit.casaCompletaM2 || hit.casaProntaM2 || hit.casaM2 || 0);
+        if (pm2 > 0) { prontaVal = Math.round(pm2 * area); bName = tc(hit.nome); }
+      }
+    }
+    const compCard = document.getElementById('compCard');
+    if (prontaVal > 0) {
+      compCard.style.display = 'block';
+      const maxV = Math.max(total, prontaVal);
+      document.getElementById('compTitle').textContent = '⚖️ Construir vs. Pronta em ' + bName;
+      document.getElementById('cbarBuildVal').textContent = brl(total);
+      document.getElementById('cbarReadyLabel').textContent = '🏡 Pronta em ' + bName + ' (' + brl(prontaVal / area) + '/m²)';
+      document.getElementById('cbarReadyVal').textContent = brl(prontaVal);
+      document.getElementById('cbarBuildFill').style.width = Math.round((total / maxV) * 100) + '%';
+      document.getElementById('cbarReadyFill').style.width = Math.round((prontaVal / maxV) * 100) + '%';
+      const diff = prontaVal - total;
+      const vEl = document.getElementById('cVeredito');
+      vEl.className = 'verdict-pill ' + (diff > 0 ? 'verdict-good' : 'verdict-warn');
+      vEl.innerHTML = diff > 0
+        ? '✅ <strong>Construir gera ganho patrimonial estimado de ' + brl(diff) + '</strong> frente à mediana de casas prontas em ' + bName + '.'
+        : '⚡ <strong>Comprar pronta em ' + bName + ' sai ~' + brl(Math.abs(diff)) + ' mais em conta</strong> e sem esperar 12 meses de obra.';
+    } else {
+      compCard.style.display = 'none';
+    }
+
+    lastDiag = { frente, fundo, lotArea, area, minArea, footprint, toPct, permPct, rules, obra, lote, extras, docsTotal, total, caixaInicial, bName, prontaVal, status };
+  };
+
+  // Controles de Zona e Pavimentos
+  document.querySelectorAll('#zoneSwitch .seg-opt').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#zoneSwitch .seg-opt').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      st.zone = b.dataset.zone;
+      calc();
+    };
+  });
+  document.querySelectorAll('#floorsSwitch .seg-opt').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#floorsSwitch .seg-opt').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      st.floors = Number(b.dataset.floors);
+      calc();
+    };
+  });
+
+  // Presets de Lote
+  document.querySelectorAll('#lotPresets .chip').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('#lotPresets .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      document.getElementById('cFrente').value = c.dataset.f;
+      document.getElementById('cFundo').value = c.dataset.p;
+      calc();
+    };
+  });
+  document.getElementById('cFrente').oninput = calc;
+  document.getElementById('cFundo').oninput = calc;
+
+  // Steppers de cômodos
+  document.querySelectorAll('.st-btn').forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.st, d = Number(btn.dataset.d);
+      if (k === 'quartos') {
+        st.quartos = Math.max(1, Math.min(5, st.quartos + d));
+        if (st.suites > st.quartos) st.suites = st.quartos;
+      } else if (k === 'suites') {
+        st.suites = Math.max(0, Math.min(st.quartos, st.suites + d));
+      } else if (k === 'banheiros') {
+        st.banheiros = Math.max(1, Math.min(4, st.banheiros + d));
+      } else if (k === 'vagas') {
+        st.vagas = Math.max(0, Math.min(4, st.vagas + d));
+      }
+      calc();
+    };
+  });
+
+  // Padrões construtivos
+  document.querySelectorAll('#tierGrid .tier-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#tierGrid .tier-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      st.tier = btn.dataset.tier;
+      document.getElementById('cM2Custom').value = btn.dataset.m2;
+      const isMcmv = st.tier === 'mcmv';
+      st.projEmb = isMcmv; st.primImov = isMcmv;
+      document.getElementById('tProjEmb').classList.toggle('on', st.projEmb);
+      document.getElementById('tPrimImov').classList.toggle('on', st.primImov);
+      calc();
+    };
+  });
+  document.getElementById('btnToggleM2').onclick = () => {
+    const box = document.getElementById('customM2Box');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  };
+
+  // Sliders Área e Lote
+  const rArea = document.getElementById('rArea'), cArea = document.getElementById('cArea');
+  const rLote = document.getElementById('rLote'), cLote = document.getElementById('cLote');
+  const setArea = (v) => {
+    cArea.value = v;
+    rArea.value = Math.max(Number(rArea.min), Math.min(Number(rArea.max), v));
+    syncSliderBg(rArea);
+    document.querySelectorAll('[data-target="area"] .chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === Number(v)));
+    calc();
+  };
+  const setLote = (v) => {
+    cLote.value = v;
+    rLote.value = Math.max(Number(rLote.min), Math.min(Number(rLote.max), v));
+    syncSliderBg(rLote);
+    document.querySelectorAll('[data-target="lote"] .chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === Number(v)));
+    calc();
+  };
+  rArea.oninput = () => setArea(Number(rArea.value));
+  cArea.oninput = () => { rArea.value = Math.max(Number(rArea.min), Math.min(Number(rArea.max), Number(cArea.value)||40)); syncSliderBg(rArea); calc(); };
+  rLote.oninput = () => setLote(Number(rLote.value));
+  cLote.oninput = () => { rLote.value = Math.max(Number(rLote.min), Math.min(Number(rLote.max), Number(cLote.value)||0)); syncSliderBg(rLote); calc(); };
+  document.getElementById('cM2Custom').oninput = calc;
+  document.getElementById('cExtras').oninput = calc;
+  document.getElementById('cBairroComp').oninput = calc;
+  document.querySelectorAll('[data-target="area"] .chip').forEach(c => c.onclick = () => setArea(Number(c.dataset.val)));
+  document.querySelectorAll('[data-target="lote"] .chip').forEach(c => c.onclick = () => setLote(Number(c.dataset.val)));
+
+  // Toggles
+  document.getElementById('tFinCaixa').onclick = function() { st.finCaixa = !st.finCaixa; this.classList.toggle('on', st.finCaixa); calc(); };
+  document.getElementById('tProjEmb').onclick = function() { st.projEmb = !st.projEmb; this.classList.toggle('on', st.projEmb); calc(); };
+  document.getElementById('tPrimImov').onclick = function() { st.primImov = !st.primImov; this.classList.toggle('on', st.primImov); calc(); };
+
+  // Extras & Bairros
+  document.querySelectorAll('#extraChips .chip').forEach(c => {
+    c.onclick = () => {
+      const k = c.dataset.extra;
+      if (st.extras.has(k)) { st.extras.delete(k); c.classList.remove('active'); }
+      else { st.extras.add(k); c.classList.add('active'); }
+      let sum = 0;
+      document.querySelectorAll('#extraChips .chip.active').forEach(a => sum += Number(a.dataset.val));
+      document.getElementById('cExtras').value = sum;
+      calc();
+    };
+  });
+  document.querySelectorAll('#bairroChips .chip').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('#bairroChips .chip').forEach(b => b.classList.remove('active'));
+      c.classList.add('active');
+      document.getElementById('cBairroComp').value = c.dataset.b;
+      calc();
+    };
+  });
+
+  // Consultor Arquiteto IA (conecta na IA multi-modelo gratuita do Code.gs V7.5 com contingência local)
+  document.getElementById('btnAskAI').onclick = async () => {
+    const btn = document.getElementById('btnAskAI');
+    const box = document.getElementById('aiReplyBox');
+    btn.disabled = true;
+    btn.textContent = '✨ Analisando planta e mercado de Bauru...';
+    box.style.display = 'block';
+    box.textContent = 'Consultando nossa IA arquitetônica e a base regional de Bauru e Piratininga...';
+
+    const d = lastDiag;
+    const localBairro = d.bName || (st.zone === 'condo' ? 'Condomínio Fechado em Bauru/Piratininga' : 'Bairro residencial em Bauru');
+    const prompt = `Atue como arquiteto e avaliador imobiliário em Bauru/Piratininga. Analise em 4 tópicos curtos e diretos este projeto: Lote ${d.frente}x${d.fundo}m (${Math.round(d.lotArea)}m²) em ${localBairro}, casa ${st.floors===2?'Sobrado 2 pisos':'Térrea'} de ${d.area}m² (mínimo técnico ${d.minArea}m²), ${st.quartos} quartos (${st.suites} suítes), ${st.banheiros} banheiros, ${st.vagas} vagas cobertas, taxa de ocupação ${d.toPct}% (máx ${d.rules.maxTO}%), custo total ${brl(d.total)} (terreno ${brl(d.lote)} + obra ${brl(d.obra)}), capital em mãos ${brl(d.caixaInicial)}. Diga: 1) Se a distribuição de cômodos faz sentido ou o que sacrificar/otimizar; 2) Se o valor/m² final (${brl(d.total/d.area)}/m²) está competitivo na região; 3) Uma dica prática para não estourar o orçamento.`;
+
+    try {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'iaAvaliadorRadar', pergunta: prompt })
+      });
+      const j = await res.json();
+      if (j && j.ok && j.resposta) {
+        box.textContent = j.resposta;
+      } else {
+        throw new Error('fallback');
+      }
+    } catch (_) {
+      // Contingência técnica inteligente instantânea
+      const ratioLote = Math.round((d.lote / d.total) * 100);
+      const dicas = [
+        `📐 Viabilidade da Planta: Sua casa ${st.floors===2?'sobrado':'térrea'} de ${d.area} m² em lote de ${Math.round(d.lotArea)} m² ocupa ${d.toPct}% do terreno (limite: ${d.rules.maxTO}%). ${d.status==='ok'?'A distribuição de '+st.quartos+' quartos ('+st.suites+' suíte) e '+st.vagas+' vagas está equilibrada.':'Ajuste primeiro o alerta acima antes de fechar o projeto executivo.'}`,
+        `⚖️ Proporção Terreno x Obra: O terreno representa ${ratioLote}% do investimento total (o ideal para liquidez em Bauru/Piratininga fica entre 25% e 40%). ${ratioLote > 42 ? 'Atenção: o lote está pesado frente ao padrão da casa; considere ampliar a área ou buscar lote mais em conta.' : 'Proporção saudável para revenda futura.'}`,
+        `💸 Caixa Seguro: Reserve ${brl(d.caixaInicial)} em mãos/FGTS antes de protocolar na Caixa para não travar na 1ª medição de obra.`
+      ];
+      box.textContent = dicas.join('\n\n');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Reanalisar planta com IA';
+    }
+  };
+
+  // Carrega bairros reais das 81 imobiliárias
+  const fill = () => {
+    if (!mkt || !mkt.bairros) return;
+    const ns = Object.values(mkt.bairros).filter(b=>b&&b.amostras>0).map(b=>tc(b.nome)).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    document.getElementById('dlBairrosC').innerHTML = ns.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">').join('');
+    calc();
+  };
+  (async () => {
+    try { const c = JSON.parse(localStorage.getItem(LS)||'null'); if (c && c.data && Date.now()-c.ts < 6*3600000) { mkt = c.data; fill(); return; } } catch(_){}
+    try { const r = await fetch(API+'?action=getImoveis'); const j = await r.json(); if (j&&j.mercadoRegional) { mkt=j.mercadoRegional; try{localStorage.setItem(LS,JSON.stringify({ts:Date.now(),data:mkt}));}catch(_){} fill(); } } catch(_){}
+  })();
+
+  syncSliderBg(rArea);
+  syncSliderBg(rLote);
+  calc();
+})();
+</script>
+</body>
+</html>

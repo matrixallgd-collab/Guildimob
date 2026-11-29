@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Simulador de Financiamento Imobiliário (Caixa, BB, Itaú, Bradesco, Santander) + ITBI | GUILD IMOB</title>
+<meta name="description" content="Compare parcelas reais de financiamento imobiliário na Caixa (MCMV e SBPE), Banco do Brasil, Itaú (Personnalité/Uniclass), Bradesco (Prime/Exclusive) e Santander (Select/Van Gogh) com taxas oficiais do Banco Central + ITBI em Bauru e Piratininga.">
+<link rel="canonical" href="https://guildimob.com/simulador-financiamento-itbi-bauru.html">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; line-height:1.5; }
+  header { position:sticky; top:0; z-index:5000; backdrop-filter:blur(16px); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; }
+  .brand img { width:32px; height:32px; border-radius:8px; }
+  .nav-links { display:flex; gap:8px; flex-wrap:wrap; }
+  .nav-btn { text-decoration:none; border-radius:999px; padding:6px 12px; font-size:0.78rem; font-weight:700; }
+  main { max-width:960px; margin:0 auto; padding:20px 14px 48px; }
+  .hero { text-align:center; margin-bottom:20px; }
+  .hero h1 { margin:0 0 8px; line-height:1.18; }
+  .hero p { margin:0 auto; max-width:680px; color:#cbd5e1; font-size:0.9rem; }
+  .glass { border-radius:20px; padding:18px; margin-bottom:16px; }
+  .step-title { font-weight:700; margin:0 0 12px; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  @media (max-width:700px) { .grid-2, .grid-3 { grid-template-columns:1fr; } }
+  label { display:block; font-size:0.75rem; font-weight:700; color:#cbd5e1; margin-bottom:4px; }
+  input, select { width:100%; color:#fff; border-radius:12px; padding:11px 12px; font-size:0.9rem; outline:none; }
+  .btn { border:none; border-radius:12px; padding:12px 16px; font-weight:800; font-size:0.92rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; }
+  .kpi { border-radius:14px; padding:14px; text-align:center; }
+  .kpi small { display:block; font-size:0.72rem; color:#94a3b8; text-transform:uppercase; font-weight:700; }
+  .kpi strong { display:block; font-size:1.5rem; margin:4px 0; }
+  .cta-box { margin-top:16px; padding:16px; border-radius:16px; text-align:center; }
+  .cta-box h2 { margin:0 0 6px; font-size:1.3rem; color:#F3E5AB; }
+  .cta-box p { margin:0 0 12px; font-size:0.84rem; color:#e2e8f0; }
+  table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+  th, td { border-bottom:1px solid rgba(212,175,55,0.18); padding:9px 8px; text-align:left; }
+  th { font-size:0.72rem; text-transform:uppercase; }
+  .links-bar { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  
+  /* === IDENTIDADE VISUAL DE GRIFE GUILD IMOB (100% COMPATÍVEL COM INDEX.HTML) === */
+  :root {
+    --navy-950:#060D1A; --navy-900:#0B1528; --navy-800:#11203B;
+    --gold-500:#D4AF37; --gold-300:#F3E5AB; --gold-600:#B58E24;
+    --bg:#060D1A; --card:rgba(11,21,40,0.78); --border:rgba(212,175,55,0.26);
+    --gold:#D4AF37; --emerald:#22C55E; --blue:#60A5FA; --text:#F8FAFC; --muted:#94A3B8;
+  }
+  body {
+    font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif !important;
+    background:radial-gradient(circle at 20% 0%,#11203B 0%,#060D1A 65%) !important;
+    color:#F8FAFC !important;
+  }
+  h1, h2, .brand, .step-title, .tier-card strong, .kpi strong {
+    font-family:'Cormorant Garamond',Georgia,serif !important;
+    letter-spacing:0.015em;
+  }
+  .hero h1 { font-size:clamp(1.75rem,5vw,2.65rem) !important; font-weight:700 !important; }
+  .hero h1 span { color:#F3E5AB !important; }
+  header {
+    background:rgba(6,13,26,0.88) !important;
+    border-bottom:1px solid rgba(212,175,55,0.28) !important;
+  }
+  .brand { color:#F3E5AB !important; font-size:1.25rem !important; }
+  .glass {
+    background:rgba(11,21,40,0.78) !important;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(212,175,55,0.26) !important;
+    box-shadow:0 20px 44px rgba(0,0,0,0.45), inset 0 1px 0 rgba(243,229,171,0.12) !important;
+  }
+  .step-title { color:#F3E5AB !important; font-size:1.2rem !important; }
+  .nav-btn {
+    border:1px solid rgba(212,175,55,0.3) !important;
+    background:rgba(11,21,40,0.75) !important;
+    color:#F3E5AB !important;
+  }
+  .nav-btn-gold, .btn-gold {
+    background:linear-gradient(135deg,#F3E5AB 0%,#D4AF37 55%,#B58E24 100%) !important;
+    color:#060D1A !important;
+    border:none !important;
+    box-shadow:0 8px 22px rgba(212,175,55,0.25);
+  }
+  .btn-emerald, .cta-main {
+    background:linear-gradient(135deg,#34D399 0%,#10B981 55%,#059669 100%) !important;
+    color:#04120C !important;
+  }
+  input, select, textarea {
+    font-family:'Plus Jakarta Sans',sans-serif !important;
+    background:rgba(6,13,26,0.86) !important;
+    border:1px solid rgba(212,175,55,0.25) !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color:#D4AF37 !important;
+    box-shadow:0 0 0 3px rgba(212,175,55,0.15) !important;
+  }
+  .tier-card, .kpi, .perk, .step-item {
+    background:rgba(6,13,26,0.72) !important;
+    border:1px solid rgba(212,175,55,0.22) !important;
+  }
+  .tier-card.featured, .kpi.hi {
+    border:1.5px solid #D4AF37 !important;
+    background:linear-gradient(180deg,rgba(212,175,55,0.14),rgba(6,13,26,0.92)) !important;
+  }
+  .tier-card.featured strong, .kpi.hi strong { color:#F3E5AB !important; }
+  .lead-box, .cta-box {
+    background:linear-gradient(135deg,rgba(212,175,55,0.12),rgba(11,21,40,0.92)) !important;
+    border:1.5px solid rgba(212,175,55,0.48) !important;
+  }
+  .map-box { border:1px solid rgba(212,175,55,0.42) !important; }
+  th { color:#F3E5AB !important; }
+  .bank-best { background:rgba(34,197,94,0.12) !important; }
+  .badge-best { display:inline-block; background:#22C55E; color:#04120C; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:999px; margin-left:4px; vertical-align:middle; }
+
+</style>
+</head><body>
+<header id="finHeader">
+  <a class="brand" href="https://guildimob.com/">
+    <img src="/favicon.png" alt="GUILD IMOB" onerror="this.style.display='none'">
+    <span>GUILD IMOB <small style="display:block;font-size:0.65rem;color:#94a3b8;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;">CRECI J-50143 • Bauru &amp; Piratininga</small></span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-btn" href="https://guildimob.com/">🏠 Imóveis</a>
+    <a class="nav-btn" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Avaliador</a>
+    <a class="nav-btn nav-btn-gold" href="https://guildimob.com/#anunciar">🏛️ Anunciar Grátis</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Simulador Real por <span>Banco &amp; Perfil</span> + ITBI em Bauru</h1>
+    <p>Taxas reais travadas por instituição financeira e perfil de relacionamento (<strong>Caixa MCMV/SBPE, Banco do Brasil, Santander Select/Van Gogh, Itaú Personnalité/Uniclass e Bradesco Prime/Exclusive</strong>) com atualização automática via Banco Central.</p>
+  </section>
+
+  <section class="glass" id="finCard">
+    <div class="step-title">🏦 1. Selecione o Banco, Seu Perfil e o Valor do Imóvel</div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label for="fBanco">Banco &amp; Perfil de Relacionamento (Taxa Automática)</label>
+        <select id="fBanco"></select>
+      </div>
+      <div>
+        <label for="fTaxaAuto">Taxa Anual Oficial Aplicada (+ TR)</label>
+        <input id="fTaxaAuto" readonly style="color:#F3E5AB;font-weight:800;cursor:not-allowed;">
+      </div>
+    </div>
+    <div class="grid-3">
+      <div><label for="fValor">Valor do Imóvel (R$)</label><input id="fValor" type="number" value="450000"></div>
+      <div><label for="fEntrada">Entrada + FGTS (mín. 20% — R$)</label><input id="fEntrada" type="number" value="90000"></div>
+      <div><label for="fAnos">Prazo (Anos)</label><input id="fAnos" type="number" min="5" max="35" value="30"></div>
+    </div>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <label style="display:flex;align-items:center;gap:7px;margin:0;cursor:pointer;font-size:0.78rem;">
+        <input type="checkbox" id="fPrimImov" style="width:16px;height:16px;accent-color:#D4AF37;">
+        <span>1º imóvel financiado pelo SFH/MCMV (50% de desconto no registro em cartório)</span>
+      </label>
+      <span id="bcbSyncBadge" style="font-size:0.72rem;color:#93c5fd;">🏛️ Referência oficial: Nov/2026 + sincronização Banco Central</span>
+    </div>
+    <button type="button" class="btn btn-gold" id="btnCalcFin" style="width:100%;margin-top:12px;">🏦 Simular &amp; Comparar os 5 Bancos Agora</button>
+
+    <div id="finResult" style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(212,175,55,0.22);">
+      <div class="grid-3">
+        <div class="kpi hi"><small>1ª Parcela (SAC)</small><strong id="fResSac">—</strong><span id="fResSacUlt" style="font-size:0.74rem;color:#cbd5e1;">Decresce todo mês</span></div>
+        <div class="kpi"><small>Parcela Fixa (Price)</small><strong id="fResPrice">—</strong><span id="fResBankLbl" style="font-size:0.74rem;color:#94a3b8;">—</span></div>
+        <div class="kpi"><small>ITBI + Cartório Estimado</small><strong id="fResDocs">—</strong><span id="fResRenda" style="font-size:0.74rem;color:#F3E5AB;">Renda rec.</span></div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="step-title" style="font-size:1.05rem;">📊 Comparativo Automático entre os 5 Grandes Bancos (para este imóvel)</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Banco / Melhor Linha Relacionamento</th><th>Taxa (+ TR)</th><th>1ª Parcela SAC</th><th>Parcela Price</th><th>Renda Rec.</th></tr></thead>
+            <tbody id="fCompareBody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:0.72rem;color:#94a3b8;margin:6px 0 0;"><em>Nota: Taxas nominais anuais acrescidas de TR (referência de mercado Nov/2026 + consulta automática à API pública do Banco Central do Brasil). Valores sujeitos à análise de crédito e CET (seguros MIP/DFI + tarifa de administração) de cada instituição.</em></p>
+      </div>
+
+      <div class="cta-box">
+        <h2>Quer usar seu imóvel atual como entrada ou ver opções dentro dessa parcela?</h2>
+        <p>Cadastre seu imóvel gratuitamente no cofre seguro da GUILD IMOB para venda ou permuta, ou explore nosso catálogo curado de Bauru e Piratininga.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="https://guildimob.com/" class="btn btn-gold">🏠 Ver Imóveis no Catálogo</a>
+          <a href="https://guildimob.com/#anunciar" class="btn btn-emerald">🏛️ Cadastrar Meu Imóvel Grátis →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="glass" id="finLinksCard">
+    <div class="step-title">🔗 Ferramentas Gratuitas GUILD IMOB</div>
+    <div class="links-bar">
+      <a class="nav-btn" href="https://guildimob.com/">🏠 Catálogo GUILD IMOB</a>
+      <a class="nav-btn" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Quanto Vale Meu Imóvel</a>
+      <a class="nav-btn" href="https://guildimob.com/anunciar-imovel-gratis-bauru.html">🏛️ Anunciar Imóvel Grátis</a>
+      <a class="nav-btn" href="https://guildimob.com/simulador-permuta-bauru.html">🔄 Simulador de Permuta</a>
+      <a class="nav-btn" href="https://guildimob.com/construir-ou-comprar-bauru.html">🏗️ Construir ou Comprar</a>
+      <a class="nav-btn" href="https://guildimob.com/preco-metro-quadrado-bauru.html">📊 Ranking do m²</a>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  const LS_BCB = 'guild_bcb_tx_imob_v1';
+  // Tabela real verificada Nov/2026 (Caixa MCMV/SBPE, BB, Santander, Itaú, Bradesco por perfil de relacionamento)
+  const BANK_PROFILES = [
+    { id: 'caixa_mcmv1', banco: 'Caixa Econômica', perfil: 'MCMV Faixa 1 (renda até R$ 3.200)', taxa: 4.25, bcbMatch: null, cmpGroup: false },
+    { id: 'caixa_mcmv2', banco: 'Caixa Econômica', perfil: 'MCMV Faixa 2 (renda até R$ 5.000)', taxa: 5.25, bcbMatch: null, cmpGroup: false },
+    { id: 'caixa_mcmv3', banco: 'Caixa Econômica', perfil: 'MCMV Faixa 3 (renda até R$ 9.600 • até R$ 400k)', taxa: 7.66, bcbMatch: null, cmpGroup: false },
+    { id: 'caixa_pro', banco: 'Caixa Econômica', perfil: 'Pró-Cotista FGTS (3+ anos FGTS)', taxa: 9.01, bcbMatch: null, cmpGroup: false },
+    { id: 'caixa_mcmv4', banco: 'Caixa Econômica', perfil: 'MCMV Faixa 4 (renda até R$ 13k • até R$ 600k)', taxa: 10.00, bcbMatch: null, cmpGroup: false },
+    { id: 'caixa_sbpe_rel', banco: 'Caixa Econômica', perfil: 'SBPE Relacionamento (Salário + Déb. Auto)', taxa: 10.26, bcbMatch: 'CAIXA', cmpGroup: true, delta: 0 },
+    { id: 'caixa_sbpe_pad', banco: 'Caixa Econômica', perfil: 'SBPE Padrão / Balcão', taxa: 11.19, bcbMatch: 'CAIXA', cmpGroup: false, delta: 0.93 },
+    { id: 'bb_pro', banco: 'Banco do Brasil', perfil: 'Pró-Cotista FGTS', taxa: 9.00, bcbMatch: null, cmpGroup: false },
+    { id: 'bb_estilo', banco: 'Banco do Brasil', perfil: 'Estilo / Relacionamento', taxa: 11.60, bcbMatch: 'DO BRASIL', cmpGroup: true, delta: 0 },
+    { id: 'bb_varejo', banco: 'Banco do Brasil', perfil: 'Varejo / Padrão', taxa: 12.29, bcbMatch: 'DO BRASIL', cmpGroup: false, delta: 0.69 },
+    { id: 'sant_select', banco: 'Santander', perfil: 'Select (Relacionamento)', taxa: 12.49, bcbMatch: 'SANTANDER', cmpGroup: true, delta: 0 },
+    { id: 'sant_vg', banco: 'Santander', perfil: 'Van Gogh', taxa: 12.89, bcbMatch: 'SANTANDER', cmpGroup: false, delta: 0.40 },
+    { id: 'sant_var', banco: 'Santander', perfil: 'Varejo', taxa: 13.39, bcbMatch: 'SANTANDER', cmpGroup: false, delta: 0.90 },
+    { id: 'itau_pers', banco: 'Itaú', perfil: 'Personnalité (Relacionamento)', taxa: 12.89, bcbMatch: 'ITAU', cmpGroup: true, delta: 0 },
+    { id: 'itau_uni', banco: 'Itaú', perfil: 'Uniclass', taxa: 13.19, bcbMatch: 'ITAU', cmpGroup: false, delta: 0.30 },
+    { id: 'itau_var', banco: 'Itaú', perfil: 'Varejo', taxa: 13.59, bcbMatch: 'ITAU', cmpGroup: false, delta: 0.70 },
+    { id: 'brad_prime', banco: 'Bradesco', perfil: 'Prime (Relacionamento)', taxa: 13.60, bcbMatch: 'BRADESCO', cmpGroup: true, delta: 0 },
+    { id: 'brad_excl', banco: 'Bradesco', perfil: 'Exclusive', taxa: 14.20, bcbMatch: 'BRADESCO', cmpGroup: false, delta: 0.60 },
+    { id: 'brad_var', banco: 'Bradesco', perfil: 'Varejo', taxa: 15.00, bcbMatch: 'BRADESCO', cmpGroup: false, delta: 1.40 }
+  ];
+
+  const brl = v => 'R$ ' + Math.round(Number(v)||0).toLocaleString('pt-BR');
+  const norm = s => String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+  const fillSelect = () => {
+    const sel = document.getElementById('fBanco');
+    const cur = sel.value || 'caixa_sbpe_rel';
+    sel.innerHTML = BANK_PROFILES.map(p =>
+      '<option value="' + p.id + '">' + p.banco + ' — ' + p.perfil + ' (' + p.taxa.toFixed(2).replace('.', ',') + '% a.a.)</option>'
+    ).join('');
+    sel.value = cur;
+  };
+
+  const calcOne = (fin, n, taxaAnual) => {
+    const i = (taxaAnual / 100) / 12;
+    const amort = fin / n;
+    const sac1 = amort + fin * i;
+    const sacUlt = amort + amort * i;
+    const price = fin > 0 ? (fin * (i * Math.pow(1+i, n)) / (Math.pow(1+i, n) - 1)) : 0;
+    return { sac1, sacUlt, price, renda: sac1 / 0.30 };
+  };
+
+  const renderCalc = () => {
+    const selId = document.getElementById('fBanco').value;
+    const prof = BANK_PROFILES.find(p => p.id === selId) || BANK_PROFILES[5];
+    document.getElementById('fTaxaAuto').value = prof.taxa.toFixed(2).replace('.', ',') + '% a.a. + TR (' + prof.banco + ')';
+
+    const val = Math.max(50000, Number(document.getElementById('fValor').value||0));
+    const ent = Math.max(0, Number(document.getElementById('fEntrada').value||0));
+    const anos = Math.max(5, Math.min(35, Number(document.getElementById('fAnos').value||30)));
+    const prim = document.getElementById('fPrimImov').checked;
+    const fin = Math.max(0, val - ent);
+    const n = anos * 12;
+
+    const r = calcOne(fin, n, prof.taxa);
+    const docs = val * (prim ? 0.032 : 0.045);
+
+    document.getElementById('fResSac').textContent = brl(r.sac1) + '/mês';
+    document.getElementById('fResSacUlt').textContent = 'Última parcela: ~' + brl(r.sacUlt);
+    document.getElementById('fResPrice').textContent = brl(r.price) + '/mês';
+    document.getElementById('fResBankLbl').textContent = prof.banco + ' (' + prof.taxa.toFixed(2).replace('.', ',') + '% a.a.)';
+    document.getElementById('fResDocs').textContent = brl(docs);
+    document.getElementById('fResRenda').textContent = 'Renda rec.: ~' + brl(r.renda);
+
+    // Comparativo dos 5 grandes bancos (melhor linha SBPE de cada um)
+    const cmpList = BANK_PROFILES.filter(p => p.cmpGroup).map(p => ({ ...p, res: calcOne(fin, n, p.taxa) })).sort((a,b) => a.res.sac1 - b.res.sac1);
+    document.getElementById('fCompareBody').innerHTML = cmpList.map((c, idx) =>
+      '<tr class="' + (idx === 0 ? 'bank-best' : '') + '"><td><strong>' + c.banco + '</strong>' + (idx === 0 ? '<span class="badge-best">MENOR PARCELA</span>' : '') + '<br><small style="color:#94a3b8;">' + c.perfil + '</small></td>' +
+      '<td><strong>' + c.taxa.toFixed(2).replace('.', ',') + '%</strong></td>' +
+      '<td><strong style="color:#34D399;">' + brl(c.res.sac1) + '</strong></td>' +
+      '<td>' + brl(c.res.price) + '</td>' +
+      '<td>' + brl(c.res.renda) + '</td></tr>'
+    ).join('');
+  };
+
+  // Sincronização automática com a API pública oficial do Banco Central do Brasil (Olinda — cache 24h)
+  const syncBcbRates = async () => {
+    const applyBcbMap = (map, mesRef) => {
+      let updated = 0;
+      BANK_PROFILES.forEach(p => {
+        if (p.bcbMatch && map[p.bcbMatch]) {
+          const baseVal = Number(map[p.bcbMatch]);
+          if (baseVal >= 7 && baseVal <= 18) {
+            p.taxa = Number((baseVal + (p.delta || 0)).toFixed(2));
+            updated++;
+          }
+        }
+      });
+      if (updated > 0) {
+        fillSelect();
+        renderCalc();
+        document.getElementById('bcbSyncBadge').textContent = '🏛️ Taxas sincronizadas ao vivo com o Banco Central (' + (mesRef || 'mês vigente') + ')';
+      }
+    };
+    try {
+      const cached = JSON.parse(localStorage.getItem(LS_BCB) || 'null');
+      if (cached && cached.map && (Date.now() - Number(cached.ts || 0)) < 24 * 3600000) {
+        applyBcbMap(cached.map, cached.mes);
+        return;
+      }
+    } catch (_) {}
+    try {
+      const url = "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?$top=40&$filter=Modalidade%20eq%20'Financiamento%20imobili%C3%A1rio%20com%20taxas%20reguladas%20-%20P%C3%B3s-fixado%20referenciado%20em%20TR'&$orderby=AnoMes%20desc&$format=json";
+      const resp = await fetch(url);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const rows = (data && Array.isArray(data.value)) ? data.value : [];
+      if (!rows.length) return;
+      const latestMes = rows[0].AnoMes;
+      const bMap = {};
+      rows.filter(r => r.AnoMes === latestMes).forEach(r => {
+        const inst = norm(r.InstituicaoFinanceira);
+        const tx = Number(r.TaxaJurosAoAno || 0);
+        if (!tx) return;
+        ['CAIXA', 'DO BRASIL', 'SANTANDER', 'ITAU', 'BRADESCO'].forEach(k => {
+          if (inst.includes(k) && !bMap[k]) bMap[k] = tx;
+        });
+      });
+      if (Object.keys(bMap).length >= 3) {
+        try { localStorage.setItem(LS_BCB, JSON.stringify({ ts: Date.now(), mes: latestMes, map: bMap })); } catch (_) {}
+        applyBcbMap(bMap, latestMes);
+      }
+    } catch (_) {}
+  };
+
+  fillSelect();
+  renderCalc();
+  ['fBanco', 'fPrimImov'].forEach(id => document.getElementById(id).addEventListener('change', renderCalc));
+  ['fValor', 'fEntrada', 'fAnos'].forEach(id => document.getElementById(id).addEventListener('input', renderCalc));
+  document.getElementById('btnCalcFin').onclick = renderCalc;
+  syncBcbRates();
+})();
+</script></body></html>
