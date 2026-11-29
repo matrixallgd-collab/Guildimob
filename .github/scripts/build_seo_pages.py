@@ -172,11 +172,18 @@ def _seo_header():
 def _seo_footer():
     return f"""<footer>
   <a class="nb" href="{SITE_URL}/">🏠 Catálogo GUILD IMOB</a>
+  <a class="nb" href="{SITE_URL}/harmonis-bauru.html">🌿 Harmonis Parque Residencial</a>
+  <a class="nb" href="{SITE_URL}/guestier-3-bauru.html">🏖️ Guestier Boutique III</a>
+  <a class="nb" href="{SITE_URL}/mercadao-gourmet-bauru.html">🍷 Mercadão Gourmet</a>
+  <a class="nb" href="{SITE_URL}/guestier-duplex-bauru.html">🏡 Guestier Casas Duplex</a>
   <a class="nb" href="{SITE_URL}/quanto-vale-meu-imovel-bauru.html">💰 Quanto Vale Meu Imóvel</a>
   <a class="nb" href="{SITE_URL}/construir-ou-comprar-bauru.html">🏗️ Construir ou Comprar</a>
+  <a class="nb" href="{SITE_URL}/carro-como-entrada-imovel-bauru.html">🚗 Carro FIPE na Entrada</a>
+  <a class="nb" href="{SITE_URL}/imovel-ou-renda-fixa-bauru.html">📈 Imóvel vs CDI</a>
   <a class="nb" href="{SITE_URL}/simulador-financiamento-itbi-bauru.html">🏦 Financiamento + ITBI</a>
   <a class="nb" href="{SITE_URL}/simulador-permuta-bauru.html">🔄 Permuta</a>
   <a class="nb" href="{SITE_URL}/preco-metro-quadrado-bauru.html">📊 Ranking m² Bauru</a>
+  <a class="nb" href="{SITE_URL}/anunciar-imovel-gratis-bauru.html">🏛️ Anunciar Grátis</a>
 </footer>"""
 
 def render_static_html(item, slug, bairro_slug=""):
@@ -482,10 +489,12 @@ def main():
         f'  <url><loc>{SITE_URL}/</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>'
     ]
     SKIP_ROOT = {"index.html", "anunciar-imovel-bauru.html", "preco-m2-bauru.html", "simulador-financiamento-bauru.html"}
+    LAUNCH_PAGES = {"harmonis-bauru.html", "guestier-3-bauru.html", "mercadao-gourmet-bauru.html", "guestier-duplex-bauru.html"}
     for root_fn in sorted(os.listdir(".")):
         low = root_fn.lower()
-        if low.endswith(".html") and low not in SKIP_ROOT and not low.startswith("copiar_"):
-            xml_lines.append(f'  <url><loc>{SITE_URL}/{root_fn}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>0.92</priority></url>')
+        if low.endswith(".html") and low not in SKIP_ROOT and not low.startswith(("copiar_", "preview_", "google")):
+            prio_root = "0.96" if low in LAUNCH_PAGES else "0.92"
+            xml_lines.append(f'  <url><loc>{SITE_URL}/{root_fn}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>{prio_root}</priority></url>')
 
     # Gera páginas individuais de imóveis e lotes (SEM cloaking/redirecionamento!)
     for slug, item, lastmod, prio in items:
@@ -513,7 +522,7 @@ def main():
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write("\n".join(xml_lines) + "\n")
 
-    print(f"SUCCESS V3.1: {len(items)} imóveis/lotes + {len(valid_bairros)} páginas de bairros/condomínios + sitemap.xml ({len(xml_lines)-3} URLs) gerados!")
+    print(f"SUCCESS V3.3: {len(items)} imóveis/lotes + {len(valid_bairros)} páginas de bairros/condomínios + sitemap.xml ({len(xml_lines)-3} URLs) gerados!")
 
 if __name__ == "__main__":
     main()
