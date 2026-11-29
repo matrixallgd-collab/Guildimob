@@ -82,6 +82,17 @@
   }
   input[type=search]:focus, input[type=text]:focus { border-color:#D4AF37; box-shadow:0 0 0 3px rgba(212,175,55,0.15); }
 </style>
+
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Use seu Carro (Tabela FIPE) como Entrada de Imóvel ou Lote em Bauru — GUILD IMOB">
+  <meta property="og:description" content="Consulte gratuitamente a Tabela FIPE oficial do seu carro ou moto ao vivo e descubra o valor do imóvel ou lote que você consegue comprar como entrada em Bauru e Piratininga.">
+  <meta property="og:url" content="https://guildimob.com/carro-como-entrada-imovel-bauru.html">
+  <meta property="og:image" content="https://guildimob.com/favicon-96x96.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Use seu Carro (Tabela FIPE) como Entrada de Imóvel ou Lote em Bauru — GUILD IMOB">
+  <meta name="twitter:description" content="Consulte gratuitamente a Tabela FIPE oficial do seu carro ou moto ao vivo e descubra o valor do imóvel ou lote que você consegue comprar como entrada em Bauru e Piratininga.">
+  <meta name="twitter:image" content="https://guildimob.com/favicon-96x96.png">
 </head><body>
 <header>
   <a class="brand" href="https://guildimob.com/"><img src="https://guildimob.com/favicon-48x48.png" alt="GUILD IMOB" onerror="this.style.display='none'"><span>GUILD IMOB <small>CRECI J-50143 • Bauru &amp; Piratininga</small></span></a>
@@ -376,4 +387,31 @@
   loadMarcas();
   calc();
 })();
-</script></body></html>
+</script>
+<script>
+// GUILD IMOB V9.61 — Rastreamento Automático de Conversões GA4 (WhatsApp VIP & Leads)
+(function(){
+  const pageTitle = document.title || location.pathname;
+  document.addEventListener('click', function(e){
+    const a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]') : null;
+    if (a && typeof window.gtag === 'function') {
+      window.gtag('event', 'click_whatsapp_vip', {
+        event_category: 'conversao',
+        event_label: (a.textContent || '').trim().slice(0, 80) || pageTitle,
+        page_path: location.pathname
+      });
+    }
+  }, true);
+  document.addEventListener('submit', function(e){
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'generate_lead', {
+        event_category: 'conversao',
+        event_label: pageTitle,
+        page_path: location.pathname
+      });
+    }
+  }, true);
+})();
+</script>
+
+</body></html>

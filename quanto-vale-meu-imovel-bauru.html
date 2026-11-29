@@ -6,7 +6,7 @@
 <title>Quanto Vale Meu Imóvel em Bauru e Piratininga? | Avaliador Online Grátis — GUILD IMOB</title>
 <meta name="description" content="Descubra gratuitamente quanto vale sua casa, apartamento ou terreno em Bauru e Piratininga com base no preço real por m² monitorado em 81 imobiliárias da região. Mapa interativo + avaliação oficial GUILD IMOB (CRECI J-50143).">
 <link rel="canonical" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.png" type="image/png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Quanto Vale Meu Imóvel em Bauru e Piratininga? | Avaliador Online Grátis">
 <meta property="og:description" content="Simule grátis o valor do seu imóvel em 10 segundos com o mapa interativo de preço por m² de Bauru, Piratininga e condomínios da SP-300.">
@@ -254,6 +254,12 @@
   .rm-btn:active { transform:scale(0.92); background:rgba(212,175,55,0.25); }
   .rm-val { font-size:0.98rem; font-weight:800; color:#fff; min-width:20px; }
 </style>
+
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Quanto Vale Meu Imóvel em Bauru e Piratininga? | Avaliador Online Grátis — GUILD IMOB">
+  <meta name="twitter:description" content="Descubra gratuitamente quanto vale sua casa, apartamento ou terreno em Bauru e Piratininga com base no preço real por m² monitorado em 81 imobiliárias da região. Mapa interativo + avaliação oficial GUILD IMOB (CRECI J-50143).">
+  <meta name="twitter:image" content="https://guildimob.com/favicon-96x96.png">
 </head>
 <body>
 <header id="topHeader">
@@ -847,14 +853,11 @@
     const prompt = `Atue como avaliador imobiliário sênior em Bauru e Piratininga. Classifique este imóvel e dê um parecer curto em 4 tópicos diretos: Bairro/Condomínio: ${e.bairro} (${e.cidade}); Tipo: ${e.tipo}; Área: ${e.area} m²${e.terrenoArea ? '; Terreno: ' + e.terrenoArea + ' m²' : ''}${rmInfo}; Mobília: ${mobTxt}${lzInfo}; Valor médio calculado pela base regional: ${fmtBRL(e.med)} (${fmtBRL(e.med/e.area)}/m², liquidez ${fmtBRL(e.liq)} a superior ${fmtBRL(e.sup)}). Descrição do proprietário: "${desc || 'Sem diferenciais informados além dos dados básicos'}". Responda: 1) Classificação do Padrão (Econômico / Médio / Alto Padrão / Premium ou Precisa Reforma); 2) Impacto dos cômodos, acabamentos e lazer do condomínio no valor; 3) Preço sugerido de anúncio vs. preço provável de fechamento; 4) Principal argumento de venda para anunciar na GUILD IMOB.`;
 
     try {
-      const _aiCtrl = new AbortController(); const _aiTimer = setTimeout(() => _aiCtrl.abort(), 7500);
       const res = await fetch(API_URL, {
         method: 'POST',
-        signal: _aiCtrl.signal,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'iaAvaliadorRadar', pergunta: prompt })
       });
-      clearTimeout(_aiTimer);
       const j = await res.json();
       if (j && j.ok && j.resposta) {
         out.textContent = j.resposta;
@@ -895,5 +898,32 @@
   loadMarket();
 })();
 </script>
+
+<script>
+// GUILD IMOB V9.61 — Rastreamento Automático de Conversões GA4 (WhatsApp VIP & Leads)
+(function(){
+  const pageTitle = document.title || location.pathname;
+  document.addEventListener('click', function(e){
+    const a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]') : null;
+    if (a && typeof window.gtag === 'function') {
+      window.gtag('event', 'click_whatsapp_vip', {
+        event_category: 'conversao',
+        event_label: (a.textContent || '').trim().slice(0, 80) || pageTitle,
+        page_path: location.pathname
+      });
+    }
+  }, true);
+  document.addEventListener('submit', function(e){
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'generate_lead', {
+        event_category: 'conversao',
+        event_label: pageTitle,
+        page_path: location.pathname
+      });
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
