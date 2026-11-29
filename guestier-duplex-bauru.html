@@ -539,6 +539,14 @@
   }
 
 </style>
+
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="keywords" content="Guestier Casas Duplex, casas prontas Bauru, casas em condomínio fechado Bauru, Destino Guestier Duplex, casas 160m2 180m2 200m2 Piratininga, GUILD IMOB">
+  <meta property="og:image" content="https://i.ytimg.com/vi/7i6niMwnvmQ/hqdefault.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Guestier Casas Duplex — 72 Casas Prontas 160 a 200 m² em Bauru | GUILD IMOB">
+  <meta name="twitter:description" content="Guestier Casas Duplex no Destino Guestier, a 7 min da Av. Getúlio Vargas em Bauru. 72 casas prontas de 160, 180 e 200 m² (3 e 4 suítes), Duplex Personnalité e acesso ilimitado ao Guestier Club já pronto.">
+  <meta name="twitter:image" content="https://i.ytimg.com/vi/7i6niMwnvmQ/hqdefault.jpg">
 </head>
 <body>
 
@@ -736,6 +744,20 @@
   </section>
 
 </main>
+
+
+<section style="max-width:1160px;margin:18px auto 0;padding:18px 20px;border-radius:20px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.28);">
+  <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:800;color:#E7CE8A;margin-bottom:10px;">✨ Explore Outros Lançamentos &amp; Ferramentas GUILD IMOB</div>
+  <nav aria-label="Outros Lançamentos e Ferramentas GUILD IMOB" style="display:flex;flex-wrap:wrap;gap:8px;">
+    <a href="https://guildimob.com/harmonis-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🌿 Harmonis Parque Residencial</a>
+    <a href="https://guildimob.com/guestier-3-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🏖️ Guestier Boutique III</a>
+    <a href="https://guildimob.com/mercadao-gourmet-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🍷 Mercadão Gourmet</a>
+    <a href="https://guildimob.com/guestier-duplex-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🏡 Guestier Casas Duplex</a>
+    <a href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">💰 Avaliador IA Bauru</a>
+    <a href="https://guildimob.com/construir-ou-comprar-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🏗️ Simulador de Construção</a>
+    <a href="https://guildimob.com/" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#14100b;background:linear-gradient(135deg,#F3E2B3,#D4AF37);">🏛️ Catálogo GUILD IMOB</a>
+  </nav>
+</section>
 
 <footer class="legal">
   <strong>GUILD IMOB — CRECI J-50143</strong> • Rod. Eng. João Batista Cabral Rennó, km 244 — Destino Guestier (7 min da Av. Getúlio Vargas).<br>
@@ -1052,5 +1074,32 @@
   })();
 })();
 </script>
+
+<script>
+// GUILD IMOB V9.61 — Rastreamento Automático de Conversões GA4 (WhatsApp VIP & Leads)
+(function(){
+  const pageTitle = document.title || location.pathname;
+  document.addEventListener('click', function(e){
+    const a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]') : null;
+    if (a && typeof window.gtag === 'function') {
+      window.gtag('event', 'click_whatsapp_vip', {
+        event_category: 'conversao',
+        event_label: (a.textContent || '').trim().slice(0, 80) || pageTitle,
+        page_path: location.pathname
+      });
+    }
+  }, true);
+  document.addEventListener('submit', function(e){
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'generate_lead', {
+        event_category: 'conversao',
+        event_label: pageTitle,
+        page_path: location.pathname
+      });
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>

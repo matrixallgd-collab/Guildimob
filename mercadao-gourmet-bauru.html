@@ -261,6 +261,13 @@
     font-size: 0.8rem; font-weight: 800; text-decoration: none;
   }
 </style>
+
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="keywords" content="Mercadão Gourmet Bauru, Mercadão Gourmet Destino Guestier, boxes comerciais Bauru, investimento imobiliário Piratininga, loja condomínio Guestier, GUILD IMOB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mercadão Gourmet Bauru &amp; Piratininga (Destino Guestier) | 73 Módulos Comerciais — GUILD IMOB">
+  <meta name="twitter:description" content="Mercadão Gourmet no Destino Guestier (7 min de Bauru): 73 módulos comerciais de 24,80 m² a 206,86 m² com matrícula individualizada e pool de locação. Invista ou abra sua operação gastronômica.">
+  <meta name="twitter:image" content="https://guildimob.com/favicon-96x96.png">
 </head>
 <body>
 
@@ -642,5 +649,46 @@
   };
 })();
 </script>
+
+<section style="max-width:1160px;margin:18px auto 0;padding:18px 20px;border-radius:20px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.28);">
+  <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:800;color:#E7CE8A;margin-bottom:10px;">✨ Explore Outros Lançamentos &amp; Ferramentas GUILD IMOB</div>
+  <nav aria-label="Outros Lançamentos e Ferramentas GUILD IMOB" style="display:flex;flex-wrap:wrap;gap:8px;">
+    <a href="https://guildimob.com/harmonis-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🌿 Harmonis Parque Residencial</a>
+    <a href="https://guildimob.com/guestier-3-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🏖️ Guestier Boutique III</a>
+    <a href="https://guildimob.com/mercadao-gourmet-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🍷 Mercadão Gourmet</a>
+    <a href="https://guildimob.com/guestier-duplex-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🏡 Guestier Casas Duplex</a>
+    <a href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">💰 Avaliador IA Bauru</a>
+    <a href="https://guildimob.com/construir-ou-comprar-bauru.html" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#f5f2eb;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);">🏗️ Simulador de Construção</a>
+    <a href="https://guildimob.com/" style="padding:7px 12px;border-radius:999px;font-size:0.74rem;font-weight:700;text-decoration:none;color:#14100b;background:linear-gradient(135deg,#F3E2B3,#D4AF37);">🏛️ Catálogo GUILD IMOB</a>
+  </nav>
+</section>
+
+
+<script>
+// GUILD IMOB V9.61 — Rastreamento Automático de Conversões GA4 (WhatsApp VIP & Leads)
+(function(){
+  const pageTitle = document.title || location.pathname;
+  document.addEventListener('click', function(e){
+    const a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]') : null;
+    if (a && typeof window.gtag === 'function') {
+      window.gtag('event', 'click_whatsapp_vip', {
+        event_category: 'conversao',
+        event_label: (a.textContent || '').trim().slice(0, 80) || pageTitle,
+        page_path: location.pathname
+      });
+    }
+  }, true);
+  document.addEventListener('submit', function(e){
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'generate_lead', {
+        event_category: 'conversao',
+        event_label: pageTitle,
+        page_path: location.pathname
+      });
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
