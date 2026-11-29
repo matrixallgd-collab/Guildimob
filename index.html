@@ -3752,6 +3752,8 @@
   }, true);
 </script>
 
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 </head>
 <body>
 <div style="text-align:center;padding:8px 12px;background:linear-gradient(90deg,rgba(244,210,106,0.14),rgba(16,185,129,0.16));border-bottom:1px solid rgba(244,210,106,0.32);"><a href="/quanto-vale-meu-imovel-bauru.html" style="color:#f4d26a;font-weight:800;font-size:0.84rem;text-decoration:none;">💰 Quer saber quanto vale seu imóvel em Bauru ou Piratininga? <span style="text-decoration:underline;color:#34d399;">Simule grátis agora →</span></a></div>
@@ -4100,6 +4102,7 @@
           <span class="glass-badge" id="detailViewsBadge">👁️ 0 visualizações</span>
         </div>
       </div>
+      <div class="v948-rich-slot" id="v948RichMediaSlot"></div>
 
       <div class="detail-thumbs" id="detailThumbs"></div>
 
@@ -5005,6 +5008,29 @@
             <div id="cepSuggestionsBox" style="display:none;margin-bottom:10px;" class="chips-wrap"></div>
             <div class="upload-preview-grid" id="uploadPreviewGrid"></div>
             <div style="font-size:0.75rem;color:var(--gold-300);margin-top:8px;">🍌 Dica Nano Banana: toque em <strong>IA</strong> em qualquer foto acima para mobiliar cômodos vazios, apagar objetos/bagunça ou melhorar a iluminação!</div>
+          </div>
+
+          <!-- V9.48 VÍDEO YOUTUBE + TOUR VIRTUAL 360° ILIMITADO -->
+          <div class="glass-soft" style="padding:13px 14px;border-radius:var(--radius-lg);margin-bottom:14px;border-color:rgba(56,189,248,0.38);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <strong style="font-size:0.86rem;color:#7dd3fc;">🎬 Vídeo YouTube &amp; 🌐 Tour 360° (Opcional)</strong>
+              <span style="font-size:0.7rem;color:#94a3b8;">Se vazio, não aparece na vitrine</span>
+            </div>
+
+            <div class="form-group" style="margin-bottom:12px;">
+              <label class="form-label" for="propYoutubeUrl" style="font-size:0.78rem;">🎬 Link do Vídeo no YouTube (Normal ou Shorts — Público ou Não Listado)</label>
+              <input type="url" id="propYoutubeUrl" class="input-field" placeholder="https://youtube.com/watch?v=... ou https://youtube.com/shorts/...">
+              <div id="propYoutubeStatus" style="font-size:0.72rem;color:#34d399;margin-top:4px;display:none;"></div>
+            </div>
+
+            <div style="border-top:1px solid rgba(148,163,184,0.2);padding-top:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <span style="font-size:0.8rem;font-weight:700;color:#e2e8f0;">🌐 Ambientes do Tour 360° (Sem limite de cômodos)</span>
+                <button type="button" class="btn-glass" id="btnAddTour360Room" style="padding:6px 11px;font-size:0.74rem;border-color:rgba(56,189,248,0.55);color:#7dd3fc;">➕ Adicionar Cômodo 360°</button>
+              </div>
+              <div id="tour360RoomsList"></div>
+              <div style="font-size:0.71rem;color:#94a3b8;margin-top:4px;">Dica: suba a foto 360° do celular em cada cômodo e clique em <strong>🎯 Posicionar Setas</strong> para apontar para qual ambiente cada porta leva.</div>
+            </div>
           </div>
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -9050,7 +9076,7 @@
       const grid = document.getElementById("uploadPreviewGrid");
       const exCount = state.existingMidiasEdit.length;
       const all = [
-        ...state.existingMidiasEdit.map((m, i) => ({ isExisting: true, idx: i, globalIdx: i, preview: m.thumb || m.full, label: "Salva", type: m.type })),
+        ...state.existingMidiasEdit.map((m, i) => ({ isExisting: true, idx: i, globalIdx: i, preview: m.thumb || m.full, label: "Salva", type: m.type, _raw: m })).filter(x => x._raw && x._raw.type !== 'youtube' && x._raw.type !== 'tour360_meta' && !String(x._raw.name || '').startsWith('TOUR360__')),
         ...state.pendingUploads.map((u, i) => ({ isExisting: false, idx: i, globalIdx: exCount + i, preview: u.preview, label: Math.round((u.compSize || 0) / 1024) + " KB", type: (u.mimeType || "").startsWith("video/") ? "video" : "image" }))
       ];
       grid.innerHTML = all.map((item, gi) => {
@@ -21800,6 +21826,449 @@
   #captacaoModal .grid-2,
   #captacaoModal .grid-3 { align-items: start !important; }
   #captacaoModal .form-label { white-space: nowrap !important; min-height: 18px !important; }
+
+/* === V9.48 TOUR 360° ILIMITADO + YOUTUBE PRO === */
+.v948-media-badges {
+  position:absolute; left:10px; bottom:10px; z-index:9;
+  display:flex; gap:5px; flex-wrap:wrap; pointer-events:none;
+}
+.v948-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:4px 9px; border-radius:999px; font-size:0.69rem; font-weight:800;
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 4px 12px rgba(0,0,0,0.45); letter-spacing:0.01em;
+}
+.v948-badge-yt { background:rgba(220,38,38,0.88); color:#fff; border:1px solid rgba(254,202,202,0.55); }
+.v948-badge-360 { background:rgba(6,182,212,0.88); color:#041218; border:1px solid rgba(165,243,252,0.7); }
+
+.v948-rich-slot {
+  margin:14px 0; display:none; flex-direction:column; gap:12px;
+}
+.v948-tour-cta {
+  width:100%; border:1.5px solid rgba(56,189,248,0.65); border-radius:16px;
+  padding:14px 16px; cursor:pointer; color:#e0f2fe;
+  background:linear-gradient(135deg,rgba(6,182,212,0.22),rgba(11,21,40,0.94));
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:0.9rem;
+  box-shadow:0 10px 26px rgba(6,182,212,0.2); transition:transform 0.16s;
+}
+.v948-tour-cta:active { transform:scale(0.98); }
+.v948-yt-wrap {
+  border-radius:16px; overflow:hidden; border:1px solid rgba(212,175,55,0.34);
+  background:#020617; position:relative; width:100%; aspect-ratio:16/9;
+}
+.v948-yt-wrap.shorts { max-width:340px; margin:0 auto; aspect-ratio:9/16; }
+.v948-yt-wrap iframe { width:100%; height:100%; border:0; display:block; }
+
+/* Admin Tour 360° Builder */
+.v948-room-card {
+  background:rgba(6,13,26,0.78); border:1px solid rgba(56,189,248,0.32);
+  border-radius:14px; padding:10px 12px; margin-bottom:8px;
+}
+.v948-room-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.v948-room-thumb { width:64px; height:36px; object-fit:cover; border-radius:8px; border:1px solid rgba(212,175,55,0.35); background:#0f172a; flex-shrink:0; }
+
+/* Modal Fullscreen Tour 360° (Visualizador & Editor de Setas) */
+#v948TourModal {
+  position:fixed; inset:0; z-index:99998; background:#030712;
+  display:none; flex-direction:column;
+}
+#v948TourModal.open { display:flex; }
+.v948-tour-top {
+  display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:10px 14px; background:rgba(6,13,26,0.92); border-bottom:1px solid rgba(212,175,55,0.3);
+}
+#v948PanoStage { flex:1; position:relative; width:100%; min-height:300px; background:#020617; }
+.v948-tour-bar {
+  display:flex; gap:6px; overflow-x:auto; padding:10px 12px;
+  background:rgba(6,13,26,0.95); border-top:1px solid rgba(212,175,55,0.28);
+}
+.v948-scene-pill {
+  flex:0 0 auto; border:1px solid rgba(212,175,55,0.35); background:rgba(15,23,42,0.85);
+  color:#e2e8f0; border-radius:999px; padding:7px 13px; font-size:0.78rem; font-weight:700; cursor:pointer;
+}
+.v948-scene-pill.active { background:linear-gradient(135deg,#F3E5AB,#D4AF37); color:#060D1A; border-color:#D4AF37; }
+.pnlm-hotspot-base.v948-arrow-hs {
+  background:rgba(6,13,26,0.92); color:#F3E5AB; border:2px solid #D4AF37;
+  border-radius:999px; padding:5px 11px; font-size:0.74rem; font-weight:800;
+  white-space:nowrap; box-shadow:0 6px 18px rgba(0,0,0,0.6); cursor:pointer;
+}
 </style>
+
+<!-- V9.48 MODAL TOUR VIRTUAL 360° (VISUALIZADOR + EDITOR DE SETAS) -->
+<div id="v948TourModal" role="dialog" aria-modal="true" aria-label="Tour Virtual 360">
+  <div class="v948-tour-top">
+    <div>
+      <strong id="v948TourTitle" style="color:#F3E5AB;font-size:0.95rem;">🌐 Tour Virtual 360°</strong>
+      <div id="v948TourSub" style="font-size:0.72rem;color:#94a3b8;">Arraste para olhar em 360° • Toque nas setas para mudar de cômodo</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button type="button" id="btnV948AddArrowHint" class="btn-glass" style="display:none;padding:6px 10px;font-size:0.74rem;border-color:#34d399;color:#a7f3d0;">🎯 Toque na foto p/ criar seta</button>
+      <button type="button" id="btnV948CloseTour" class="btn-glass" style="padding:6px 12px;font-size:0.78rem;">✕ Fechar</button>
+    </div>
+  </div>
+  <div id="v948PanoStage"></div>
+  <div class="v948-tour-bar" id="v948TourBar"></div>
+</div>
+
+
+<script>
+(function() {
+  if (window.__GUILD_V948_360_YT__) return;
+  window.__GUILD_V948_360_YT__ = true;
+
+  // Extrai ID do YouTube (normal, youtu.be, shorts, embed)
+  window.parseYoutubeUrlV948 = function(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    const isShorts = /\/shorts\//i.test(s);
+    const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (!m) return null;
+    return { url: s, videoId: m[1], isShorts };
+  };
+
+  // Extrai YouTube + Tour 360° resolvido de qualquer imóvel (compatível com Code.gs V7.5 sem reimplantar!)
+  window.extractRichMediaV948 = function(prop) {
+    const mids = Array.isArray(prop && prop.midias) ? prop.midias : [];
+    const ytObj = mids.find(m => m && m.type === 'youtube' && m.videoId) || null;
+    const metaObj = mids.find(m => m && m.type === 'tour360_meta' && Array.isArray(m.scenes)) || null;
+    const driveMap = {};
+    mids.forEach(m => {
+      if (m && String(m.name || '').startsWith('TOUR360__')) {
+        const hiRes = String(m.full || m.thumb || '').replace('=w1200', '=w2400').replace('=w500', '=w2400');
+        driveMap[m.name] = hiRes;
+      }
+    });
+    const scenes = metaObj ? metaObj.scenes.map(sc => ({
+      id: sc.id,
+      name: sc.name || 'Ambiente',
+      fileName: sc.fileName || '',
+      imgUrl: driveMap[sc.fileName] || sc.imgUrl || '',
+      hotspots: Array.isArray(sc.hotspots) ? sc.hotspots : []
+    })).filter(sc => sc.imgUrl) : [];
+    return { youtube: ytObj, tour360: scenes };
+  };
+
+  // Filtra mídias especiais (youtube, tour360_meta, TOUR360__*) para não poluir galeria comum
+  const cleanNormalMidias = (prop) => {
+    if (!prop || !Array.isArray(prop.midias)) return;
+    if (!prop._allMidiasRaw) prop._allMidiasRaw = prop.midias.slice();
+    prop._v948Rich = window.extractRichMediaV948({ midias: prop._allMidiasRaw });
+    prop.midias = prop._allMidiasRaw.filter(m => m && m.type !== 'youtube' && m.type !== 'tour360_meta' && !String(m.name || '').startsWith('TOUR360__'));
+  };
+
+  // Estado do editor Tour 360° no formulário de cadastro/edição
+  let editTourRooms = []; // [{ id, name, fileName, imgUrl, pendingBase64, hotspots: [{ pitch, yaw, targetId, label }] }]
+  let activePanoViewer = null;
+
+  const compress360Image = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 2400;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = cv.toDataURL('image/webp', 0.82);
+        resolve(dataUrl);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+  const renderTour360AdminList = () => {
+    const box = document.getElementById('tour360RoomsList');
+    if (!box) return;
+    if (!editTourRooms.length) {
+      box.innerHTML = '<div style="font-size:0.74rem;color:#64748b;padding:4px 0;">Nenhum cômodo 360° adicionado ainda.</div>';
+      return;
+    }
+    box.innerHTML = editTourRooms.map((r, i) => `
+      <div class="v948-room-card">
+        <div class="v948-room-row">
+          ${r.imgUrl ? `<img class="v948-room-thumb" src="${r.imgUrl}" alt="">` : '<div class="v948-room-thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#64748b;">360°</div>'}
+          <input type="text" class="input-field" data-room-name="${i}" value="${(r.name || '').replace(/"/g, '&quot;')}" placeholder="Nome do cômodo (Ex: Sala, Cozinha, Suíte...)" style="flex:1;min-width:130px;padding:7px 10px;font-size:0.8rem;">
+          <label class="btn-glass" style="padding:6px 10px;font-size:0.72rem;cursor:pointer;margin:0;">
+            📷 Foto 360°
+            <input type="file" accept="image/*" data-room-file="${i}" style="display:none;">
+          </label>
+          ${r.imgUrl ? `<button type="button" class="btn-glass" data-room-edit-hs="${i}" style="padding:6px 10px;font-size:0.72rem;border-color:#34d399;color:#a7f3d0;">🎯 Setas (${(r.hotspots||[]).length})</button>` : ''}
+          <button type="button" class="btn-glass" data-room-del="${i}" style="padding:6px 9px;font-size:0.72rem;border-color:#f87171;color:#fecaca;">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    box.querySelectorAll('[data-room-name]').forEach(inp => {
+      inp.oninput = () => { editTourRooms[Number(inp.dataset.roomName)].name = inp.value; };
+    });
+    box.querySelectorAll('[data-room-file]').forEach(inp => {
+      inp.onchange = async () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        const idxR = Number(inp.dataset.roomFile);
+        try {
+          const dataUrl = await compress360Image(file);
+          const sc = editTourRooms[idxR];
+          sc.fileName = 'TOUR360__' + sc.id + '.webp';
+          sc.imgUrl = dataUrl;
+          sc.pendingBase64 = dataUrl;
+          renderTour360AdminList();
+          if (typeof showToast === 'function') showToast('🌐 Foto 360° carregada e otimizada!');
+        } catch (err) {
+          if (typeof showToast === 'function') showToast('Erro ao processar foto 360°.');
+        }
+      };
+    });
+    box.querySelectorAll('[data-room-edit-hs]').forEach(btn => {
+      btn.onclick = () => openTour360Modal(editTourRooms, Number(btn.dataset.roomEditHs), true);
+    });
+    box.querySelectorAll('[data-room-del]').forEach(btn => {
+      btn.onclick = () => {
+        const delId = editTourRooms[Number(btn.dataset.roomDel)].id;
+        editTourRooms.splice(Number(btn.dataset.roomDel), 1);
+        editTourRooms.forEach(r => { r.hotspots = (r.hotspots || []).filter(h => h.targetId !== delId); });
+        renderTour360AdminList();
+      };
+    });
+  };
+
+  // Visualizador & Editor de Setas 360° (Pannellum WebGL com giroscópio)
+  const openTour360Modal = (scenes, startIdx = 0, editMode = false) => {
+    const valid = scenes.filter(s => s && s.imgUrl);
+    if (!valid.length) return;
+    const modal = document.getElementById('v948TourModal');
+    const stage = document.getElementById('v948PanoStage');
+    const bar = document.getElementById('v948TourBar');
+    const hintBtn = document.getElementById('btnV948AddArrowHint');
+    modal.classList.add('open');
+    document.body.classList.add('modal-open');
+    hintBtn.style.display = editMode ? 'inline-flex' : 'none';
+    document.getElementById('v948TourTitle').textContent = editMode ? '🎯 Editor de Setas 360°' : '🌐 Tour Virtual 360°';
+    document.getElementById('v948TourSub').textContent = editMode
+      ? 'Toque/clique exatamente na porta ou passagem para adicionar uma seta para outro cômodo'
+      : 'Arraste para girar 360° • Toque nas setas douradas para caminhar pela casa';
+
+    let curIdx = Math.max(0, Math.min(valid.length - 1, startIdx));
+
+    const loadScene = (idxS) => {
+      curIdx = idxS;
+      const sc = valid[curIdx];
+      bar.innerHTML = valid.map((s, i) => `<button type="button" class="v948-scene-pill ${i===curIdx?'active':''}" data-sc-idx="${i}">${s.name || ('Ambiente '+(i+1))}</button>`).join('');
+      bar.querySelectorAll('[data-sc-idx]').forEach(b => b.onclick = () => loadScene(Number(b.dataset.scIdx)));
+
+      if (activePanoViewer && typeof activePanoViewer.destroy === 'function') {
+        try { activePanoViewer.destroy(); } catch (_) {}
+        activePanoViewer = null;
+      }
+      stage.innerHTML = '';
+
+      if (window.pannellum) {
+        const hsConfig = (sc.hotspots || []).map((h, hi) => ({
+          pitch: h.pitch, yaw: h.yaw, cssClass: 'v948-arrow-hs',
+          createTooltipFunc: (el) => { el.textContent = (editMode ? '✕ ' : '⬆️ ') + (h.label || 'Ir'); },
+          clickHandlerFunc: () => {
+            if (editMode) {
+              if (confirm('Remover a seta "' + (h.label || '') + '"?')) {
+                sc.hotspots.splice(hi, 1);
+                renderTour360AdminList();
+                loadScene(curIdx);
+              }
+            } else {
+              const tIdx = valid.findIndex(x => x.id === h.targetId);
+              if (tIdx >= 0) loadScene(tIdx);
+            }
+          }
+        }));
+        activePanoViewer = window.pannellum.viewer(stage, {
+          type: 'equirectangular',
+          panorama: sc.imgUrl,
+          autoLoad: true,
+          showZoomCtrl: true,
+          orientationOnByDefault: !editMode,
+          hotSpots: hsConfig
+        });
+
+        if (editMode) {
+          let downX = 0, downY = 0;
+          stage.onpointerdown = (ev) => { downX = ev.clientX; downY = ev.clientY; };
+          stage.onpointerup = (ev) => {
+            if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 6) return; // arraste, não clique
+            if (ev.target.closest('.v948-arrow-hs')) return;
+            const others = valid.filter((_, i) => i !== curIdx);
+            if (!others.length) { alert('Adicione pelo menos 2 cômodos 360° para ligar uma seta de um ambiente ao outro!'); return; }
+            const coords = activePanoViewer.mouseEventToCoords(ev);
+            if (!coords) return;
+            const listTxt = others.map((o, i) => `${i + 1} - ${o.name || ('Ambiente ' + (i + 1))}`).join('\n');
+            const pick = prompt('Para qual cômodo essa seta deve levar?\nDigite o número:\n' + listTxt, '1');
+            const n = Number(pick);
+            if (!n || n < 1 || n > others.length) return;
+            const target = others[n - 1];
+            sc.hotspots = sc.hotspots || [];
+            sc.hotspots.push({ pitch: Number(coords[0].toFixed(1)), yaw: Number(coords[1].toFixed(1)), targetId: target.id, label: target.name || 'Ambiente' });
+            renderTour360AdminList();
+            loadScene(curIdx);
+          };
+        }
+      } else {
+        stage.innerHTML = `<img src="${sc.imgUrl}" style="width:100%;height:100%;object-fit:contain;">`;
+      }
+    };
+    loadScene(curIdx);
+  };
+  window.openTour360ModalV948 = openTour360Modal;
+
+  document.getElementById('btnV948CloseTour').onclick = () => {
+    document.getElementById('v948TourModal').classList.remove('open');
+    if (activePanoViewer && typeof activePanoViewer.destroy === 'function') {
+      try { activePanoViewer.destroy(); } catch (_) {}
+      activePanoViewer = null;
+    }
+  };
+
+  // Eventos do formulário Admin
+  const btnAddRoom = document.getElementById('btnAddTour360Room');
+  if (btnAddRoom) {
+    btnAddRoom.onclick = () => {
+      editTourRooms.push({ id: 'rm_' + Date.now() + '_' + Math.floor(Math.random()*999), name: 'Cômodo ' + (editTourRooms.length + 1), fileName: '', imgUrl: '', pendingBase64: '', hotspots: [] });
+      renderTour360AdminList();
+    };
+  }
+  const ytInp = document.getElementById('propYoutubeUrl');
+  const ytSt = document.getElementById('propYoutubeStatus');
+  if (ytInp) {
+    ytInp.oninput = () => {
+      const p = window.parseYoutubeUrlV948(ytInp.value);
+      if (p) { ytSt.style.display = 'block'; ytSt.textContent = '✅ Vídeo YouTube pronto (' + (p.isShorts ? 'Shorts 9:16' : 'Horizontal 16:9') + ' • ID: ' + p.videoId + ')'; }
+      else if (ytInp.value.trim()) { ytSt.style.display = 'block'; ytSt.style.color = '#fbbf24'; ytSt.textContent = '⚠️ Cole um link válido do YouTube (watch?v=, youtu.be/ ou shorts/).'; }
+      else { ytSt.style.display = 'none'; }
+    };
+  }
+
+  // Hook no submit do formulário de imóvel: injeta YouTube + Tour 360° em state.existingMidiasEdit e state.pendingUploads antes de salvar!
+  const propForm = document.getElementById('propertyForm');
+  if (propForm) {
+    propForm.addEventListener('submit', () => {
+      if (typeof state === 'undefined') return;
+      // Remove antigos registros youtube e tour360_meta de existingMidiasEdit
+      state.existingMidiasEdit = (state.existingMidiasEdit || []).filter(m => m && m.type !== 'youtube' && m.type !== 'tour360_meta');
+      // 1. Salva YouTube se preenchido
+      const yt = window.parseYoutubeUrlV948(ytInp ? ytInp.value : '');
+      if (yt) {
+        state.existingMidiasEdit.push({ id: 'yt_' + yt.videoId, type: 'youtube', url: yt.url, videoId: yt.videoId, isShorts: yt.isShorts });
+      }
+      // 2. Salva Tour 360° (sobe novas fotos para o Drive via pendingUploads + salva mapa de cenas/setas em existingMidiasEdit)
+      const validRooms = editTourRooms.filter(r => r && r.imgUrl);
+      if (validRooms.length) {
+        const scenesMeta = validRooms.map(r => {
+          if (r.pendingBase64) {
+            state.pendingUploads = state.pendingUploads || [];
+            if (!state.pendingUploads.some(u => u.name === r.fileName)) {
+              state.pendingUploads.push({ name: r.fileName, mimeType: 'image/webp', base64: r.pendingBase64, preview: r.pendingBase64 });
+            }
+          }
+          return {
+            id: r.id,
+            name: (r.name || 'Ambiente').trim(),
+            fileName: r.fileName || '',
+            imgUrl: String(r.imgUrl || '').startsWith('http') ? r.imgUrl : '',
+            hotspots: Array.isArray(r.hotspots) ? r.hotspots : []
+          };
+        });
+        state.existingMidiasEdit.push({ id: 'tour360_meta', type: 'tour360_meta', scenes: scenesMeta });
+      }
+    }, true); // capture=true para rodar ANTES do handler original de submit!
+  }
+
+  // Hook em editProperty / resetPropertyForm (quando abrir imóvel para editar, carrega YouTube + Tour 360°!)
+  if (typeof window.editProperty === 'function') {
+    const _origEdit = window.editProperty;
+    window.editProperty = function(propId) {
+      _origEdit.apply(this, arguments);
+      try {
+        const p = (state.adminData.imoveis || []).find(x => x.id === propId) || (state.properties || []).find(x => x.id === propId);
+        const rich = window.extractRichMediaV948({ midias: (p && (p._allMidiasRaw || p.midias)) || [] });
+        if (ytInp) { ytInp.value = rich.youtube ? rich.youtube.url : ''; ytInp.dispatchEvent(new Event('input')); }
+        editTourRooms = rich.tour360.map(s => ({ ...s, pendingBase64: '' }));
+        renderTour360AdminList();
+      } catch (_) {}
+    };
+  }
+  if (typeof window.resetPropertyForm === 'function') {
+    const _origReset = window.resetPropertyForm;
+    window.resetPropertyForm = function() {
+      _origReset.apply(this, arguments);
+      if (ytInp) { ytInp.value = ''; if (ytSt) ytSt.style.display = 'none'; }
+      editTourRooms = [];
+      renderTour360AdminList();
+    };
+  }
+
+  // Injeta selos 🎬 Vídeo e 🌐 Tour 360° nos cards da vitrine (SOMENTE quando o imóvel tiver!)
+  const decorateCardsAndState = () => {
+    if (typeof state === 'undefined' || !Array.isArray(state.properties)) return;
+    state.properties.forEach(cleanNormalMidias);
+    document.querySelectorAll('.prop-card[data-prop-id]').forEach(card => {
+      const pid = card.getAttribute('data-prop-id');
+      const prop = state.properties.find(p => p.id === pid);
+      if (!prop || !prop._v948Rich) return;
+      const { youtube, tour360 } = prop._v948Rich;
+      const car = card.querySelector('.card-carousel');
+      if (!car) return;
+      let wrap = car.querySelector('.v948-media-badges');
+      if (!youtube && !tour360.length) { if (wrap) wrap.remove(); return; }
+      if (!wrap) { wrap = document.createElement('div'); wrap.className = 'v948-media-badges'; car.appendChild(wrap); }
+      wrap.innerHTML =
+        (tour360.length ? '<span class="v948-badge v948-badge-360">🌐 Tour 360°</span>' : '') +
+        (youtube ? '<span class="v948-badge v948-badge-yt">🎬 Vídeo</span>' : '');
+    });
+  };
+
+  // Renderiza Vídeo YouTube + Botão Tour 360° dentro de #propertyModal quando o imóvel tiver
+  const syncDetailRichMedia = () => {
+    const slot = document.getElementById('v948RichMediaSlot');
+    if (!slot || typeof state === 'undefined' || !state.selectedProperty) return;
+    cleanNormalMidias(state.selectedProperty);
+    const { youtube, tour360 } = state.selectedProperty._v948Rich || { youtube: null, tour360: [] };
+    if (!youtube && !tour360.length) { slot.style.display = 'none'; slot.innerHTML = ''; return; }
+    slot.style.display = 'flex';
+    let h = '';
+    if (tour360.length) {
+      h += `<button type="button" class="v948-tour-cta" id="btnLaunchPropTour360"><span>🌐 Abrir Tour Virtual 360° Interativo (${tour360.length} ${tour360.length===1?'ambiente':'ambientes'})</span><span>Explorar →</span></button>`;
+    }
+    if (youtube) {
+      h += `<div class="v948-yt-wrap ${youtube.isShorts ? 'shorts' : ''}"><iframe src="https://www.youtube-nocookie.com/embed/${youtube.videoId}?rel=0" title="Vídeo do Imóvel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+    }
+    slot.innerHTML = h;
+    const btnT = document.getElementById('btnLaunchPropTour360');
+    if (btnT) btnT.onclick = () => openTour360Modal(tour360, 0, false);
+  };
+
+  // Observa vitrine e modal de detalhes automaticamente
+  const obs = new MutationObserver(() => {
+    decorateCardsAndState();
+    const pm = document.getElementById('propertyModal');
+    if (pm && pm.classList.contains('open')) {
+      const pid = state && state.selectedProperty && state.selectedProperty.id;
+      if (pid && pm.dataset.v948LastPid !== pid) {
+        pm.dataset.v948LastPid = pid;
+        syncDetailRichMedia();
+      }
+    } else if (pm) {
+      pm.dataset.v948LastPid = '';
+      const slot = document.getElementById('v948RichMediaSlot');
+      if (slot && slot.innerHTML) slot.innerHTML = ''; // pausa vídeo ao fechar modal
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  setTimeout(decorateCardsAndState, 1200);
+})();
+</script>
+
 </body>
 </html>
