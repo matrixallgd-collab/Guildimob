@@ -4235,7 +4235,7 @@
           <div id="detailMapa3dCtaWrap" style="display:none;margin:10px 0 14px;">
             <a id="btnDetailOpenMapa3d" class="btn-mapa3d-glow" href="#" target="_blank" rel="noopener">
               <span class="mapa3d-live-dot"></span>
-              <span>🗺️ VEJA O MAPA 3D INTERATIVO DO CONDOMÍNIO ✨</span>
+              <span id="btnDetailMapa3dLabel">🗺️ VEJA O MAPA 3D INTERATIVO DO CONDOMÍNIO ✨</span>
             </a>
           </div>
           <div class="spec-boxes" id="detailSpecs"></div>
@@ -8597,6 +8597,13 @@
         const m3dUrl = resolveMapa3dUrlForProperty(prop, condoKeyDet);
         if (m3dUrl) {
           mapa3dBtn.href = m3dUrl;
+          const lblEl = document.getElementById("btnDetailMapa3dLabel");
+          if (lblEl) {
+            const isReal3D = /(terracota-3d|harmonis\.guildimob|guestier\.guildimob|3d\.html)/i.test(m3dUrl);
+            lblEl.textContent = isReal3D
+              ? "🗺️ VEJA O MAPA 3D INTERATIVO DO CONDOMÍNIO ✨"
+              : "✨ MAIS INFORMAÇÕES DO EMPREENDIMENTO";
+          }
           mapa3dWrap.style.display = "block";
         } else {
           mapa3dWrap.style.display = "none";
@@ -24502,6 +24509,262 @@
   };
 
   // =========================================================================
+  // V9.83 — SIMULADOR INLINE NEW VALLEY (AIRBNB RESIDENCE + LOCAÇÃO OFFICE/MALL)
+  // =========================================================================
+  let nvSimModalEl = null;
+
+  const isNewValleyProp = (p) => {
+    if (!p) return false;
+    const hay = normS([p.codigo, p.titulo, p.condominio, p.descricao, p.bairro].join(" "));
+    return hay.includes("new valley") || /^nv[-_\s]?\d/i.test(String(p.codigo || ""));
+  };
+
+  const isNewValleyCommercial = (p) => {
+    const hay = normS([p.tipo, p.titulo, p.descricao, p.condominio].join(" "));
+    return /(sala\s*comercial|torre\s*b|office|loja|mall|comercial|corporativ)/.test(hay);
+  };
+
+  const openNewValleyAirbnbModal = (prop) => {
+    const preco = Number(prop.valor || 0);
+    const area = Number(prop.areaConstruida || prop.areaTerreno || 0);
+    const titleStr = String(prop.titulo || "New Valley Bild");
+    const hay = normS(titleStr + " " + (prop.descricao || ""));
+
+    let initType = "Studio 35,25 m²", initRate = 220, initOcc = 68;
+    if (hay.includes("duplex") || hay.includes("loft") || (area >= 48 && area <= 60)) {
+      initType = "Loft Duplex 54,69 m²"; initRate = 295; initOcc = 65;
+    } else if (hay.includes("68") || hay.includes("2 dorm") || hay.includes("living") || area > 60) {
+      initType = "Living 2 Dorms 68,78 m²"; initRate = 330; initOcc = 60;
+    }
+
+    if (!nvSimModalEl) {
+      nvSimModalEl = document.createElement("div");
+      nvSimModalEl.id = "v983NvSimModal";
+      nvSimModalEl.style.cssText = "position:fixed;inset:0;z-index:99996;background:rgba(4,9,20,0.92);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:12px;";
+      document.body.appendChild(nvSimModalEl);
+      nvSimModalEl.addEventListener("click", (e) => { if (e.target === nvSimModalEl) nvSimModalEl.style.display = "none"; });
+    }
+    nvSimModalEl.style.display = "flex";
+
+    const fmt = (v) => "R$ " + Math.round(v).toLocaleString("pt-BR");
+    nvSimModalEl.innerHTML =
+      '<div style="width:100%;max-width:640px;max-height:92vh;background:#0a1628;border:1px solid rgba(249,115,22,0.5);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#f8fafc;box-shadow:0 20px 55px rgba(0,0,0,0.75);">' +
+        '<div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+          '<div>' +
+            '<strong style="font-size:1.05rem;color:#fdba74;">🏡 Simulador Airbnb / Short-Stay — New Valley</strong>' +
+            '<div style="font-size:0.74rem;color:#94a3b8;margin-top:2px;">' + titleStr + (preco ? ' • Base ' + fmt(preco) : '') + '</div>' +
+          '</div>' +
+          '<button type="button" id="v983CloseSim" class="btn-glass" style="padding:6px 11px;">✕</button>' +
+        '</div>' +
+        '<div style="padding:14px 16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px;">' +
+          '<div>' +
+            '<div style="font-size:0.72rem;color:#94a3b8;margin-bottom:6px;font-weight:700;">Tipologia de Referência:</div>' +
+            '<div id="v983NvChips" style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="v983-chip" data-type="Studio 35,25 m²" data-rate="220" data-occ="68" style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#e2e8f0;font-size:0.72rem;font-weight:700;cursor:pointer;">Studio 35,25 m²</button>' +
+              '<button type="button" class="v983-chip" data-type="Loft Duplex 54,69 m²" data-rate="295" data-occ="65" style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#e2e8f0;font-size:0.72rem;font-weight:700;cursor:pointer;">Loft Duplex 54,69 m²</button>' +
+              '<button type="button" class="v983-chip" data-type="Living 2 Dorms 68,78 m²" data-rate="330" data-occ="60" style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#e2e8f0;font-size:0.72rem;font-weight:700;cursor:pointer;">Living 68,78 m² (2 Dorms)</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:4px;"><span>Diária Média (Airbnb / Booking)</span><strong id="v983LblRate" style="color:#fdba74;"></strong></div>' +
+            '<input type="range" id="v983RngRate" min="160" max="440" step="10" value="' + initRate + '" style="width:100%;accent-color:#f97316;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.76rem;margin:10px 0 4px;"><span>Taxa Média de Ocupação Mensal</span><strong id="v983LblOcc" style="color:#6ee7b7;"></strong></div>' +
+            '<input type="range" id="v983RngOcc" min="45" max="85" step="1" value="' + initOcc + '" style="width:100%;accent-color:#10b981;">' +
+            '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:0.75rem;color:#cbd5e1;cursor:pointer;">' +
+              '<span>🅿️ Incluir Vaga Inteligente Valley Park (assinatura flexível)</span>' +
+              '<input type="checkbox" id="v983ChkPark" style="width:17px;height:17px;accent-color:#3b82f6;">' +
+            '</label>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">' +
+            '<div style="padding:12px;border-radius:14px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.4);">' +
+              '<div style="font-size:0.66rem;text-transform:uppercase;color:#a7f3d0;font-weight:800;">Renda Líquida Estimada</div>' +
+              '<div id="v983NetMonth" style="font-size:1.35rem;font-weight:900;color:#6ee7b7;margin-top:2px;"></div>' +
+              '<div id="v983NetYear" style="font-size:0.72rem;color:#cbd5e1;margin-top:2px;"></div>' +
+            '</div>' +
+            '<div style="padding:12px;border-radius:14px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.38);">' +
+              '<div style="font-size:0.66rem;text-transform:uppercase;color:#fde68a;font-weight:800;">Rentabilidade Anual (Yield)</div>' +
+              '<div id="v983Yield" style="font-size:1.35rem;font-weight:900;color:#f4d26a;margin-top:2px;"></div>' +
+              '<div style="font-size:0.72rem;color:#cbd5e1;margin-top:2px;">+ Valorização ref. Bild: 0,85%/mês</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 12px;font-size:0.76rem;display:flex;flex-direction:column;gap:5px;">' +
+            '<div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Receita Bruta Mensal</span><strong id="v983Gross"></strong></div>' +
+            '<div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Custos Operacionais / Gestão (ref. 30%)</span><strong id="v983Costs" style="color:#fca5a5;"></strong></div>' +
+          '</div>' +
+          '<button type="button" id="v983BtnWa" class="btn-gold" style="width:100%;padding:11px;font-size:0.82rem;font-weight:800;">💬 Receber Estudo Airbnb + Tabela desta Unidade no WhatsApp</button>' +
+          '<div style="font-size:0.65rem;color:#94a3b8;line-height:1.4;">*Estimativa ilustrativa com base nos parâmetros de referência do New Valley Bild ao lado do novo Hospital Santa Lúcia (diária, ocupação e 30% de custos operacionais), sem promessa de rentabilidade.</div>' +
+        '</div>' +
+      '</div>';
+
+    let activeType = initType;
+    const rngRate = document.getElementById("v983RngRate");
+    const rngOcc = document.getElementById("v983RngOcc");
+    const chkPark = document.getElementById("v983ChkPark");
+
+    const syncChips = () => {
+      nvSimModalEl.querySelectorAll(".v983-chip").forEach(c => {
+        const on = c.getAttribute("data-type") === activeType;
+        c.style.borderColor = on ? "#f97316" : "rgba(255,255,255,0.2)";
+        c.style.background = on ? "rgba(249,115,22,0.28)" : "transparent";
+        c.style.color = on ? "#fff" : "#cbd5e1";
+      });
+    };
+
+    const recalc = () => {
+      const rate = Number(rngRate.value);
+      const occ = Number(rngOcc.value);
+      const nights = Math.round(30 * (occ / 100));
+      const gross = rate * 30 * (occ / 100);
+      const costs = gross * 0.30;
+      const net = gross - costs;
+      const ann = net * 12;
+      document.getElementById("v983LblRate").textContent = fmt(rate) + "/noite";
+      document.getElementById("v983LblOcc").textContent = occ + "% (" + nights + " noites/mês)";
+      document.getElementById("v983Gross").textContent = fmt(gross);
+      document.getElementById("v983Costs").textContent = "- " + fmt(costs);
+      document.getElementById("v983NetMonth").textContent = fmt(net) + "/mês";
+      document.getElementById("v983NetYear").textContent = "Anual líquido: " + fmt(ann) + "/ano";
+      document.getElementById("v983Yield").textContent = preco > 0 ? ((ann / preco) * 100).toFixed(1) + "% a.a." : "Ref. Short-Stay";
+    };
+
+    nvSimModalEl.querySelectorAll(".v983-chip").forEach(c => {
+      c.onclick = () => {
+        activeType = c.getAttribute("data-type");
+        rngRate.value = c.getAttribute("data-rate");
+        rngOcc.value = c.getAttribute("data-occ");
+        syncChips();
+        recalc();
+      };
+    });
+    rngRate.oninput = recalc;
+    rngOcc.oninput = recalc;
+    document.getElementById("v983CloseSim").onclick = () => { nvSimModalEl.style.display = "none"; };
+    document.getElementById("v983BtnWa").onclick = () => {
+      const parkTxt = chkPark.checked ? "com vaga Valley Park por assinatura" : "sem vaga fixa (flexibilidade Valley Park)";
+      const msg = encodeURIComponent("Olá Guilherme! Simulei renda Airbnb na unidade " + titleStr + " (" + activeType + ", diária R$ " + rngRate.value + ", ocupação " + rngOcc.value + "%, " + parkTxt + ") e quero receber o estudo completo.");
+      window.open("https://wa.me/5514988002390?text=" + msg, "_blank", "noopener");
+    };
+    syncChips();
+    recalc();
+  };
+
+  const openNewValleyCommercialModal = (prop) => {
+    const preco = Number(prop.valor || 0);
+    const area = Number(prop.areaConstruida || prop.areaTerreno || 35);
+    const titleStr = String(prop.titulo || "New Valley Office / Mall");
+    const isLoja = /loja|mall/i.test(titleStr + " " + (prop.tipo || ""));
+    const initM2 = isLoja ? 110 : 85;
+
+    if (!nvSimModalEl) {
+      nvSimModalEl = document.createElement("div");
+      nvSimModalEl.id = "v983NvSimModal";
+      nvSimModalEl.style.cssText = "position:fixed;inset:0;z-index:99996;background:rgba(4,9,20,0.92);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:12px;";
+      document.body.appendChild(nvSimModalEl);
+      nvSimModalEl.addEventListener("click", (e) => { if (e.target === nvSimModalEl) nvSimModalEl.style.display = "none"; });
+    }
+    nvSimModalEl.style.display = "flex";
+
+    const fmt = (v) => "R$ " + Math.round(v).toLocaleString("pt-BR");
+    nvSimModalEl.innerHTML =
+      '<div style="width:100%;max-width:620px;max-height:92vh;background:#0a1628;border:1px solid rgba(56,189,248,0.5);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#f8fafc;box-shadow:0 20px 55px rgba(0,0,0,0.75);">' +
+        '<div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+          '<div>' +
+            '<strong style="font-size:1.05rem;color:#7dd3fc;">🏢 Potencial de Locação Comercial — New Valley</strong>' +
+            '<div style="font-size:0.74rem;color:#94a3b8;margin-top:2px;">' + titleStr + ' • ' + area.toFixed(1) + ' m²' + (preco ? ' • Base ' + fmt(preco) : '') + '</div>' +
+          '</div>' +
+          '<button type="button" id="v983CloseSim" class="btn-glass" style="padding:6px 11px;">✕</button>' +
+        '</div>' +
+        '<div style="padding:14px 16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px;">' +
+          '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:4px;"><span>Aluguel Estimado por m² (Vila Aviação / Santa Lúcia)</span><strong id="v983ComLblM2" style="color:#7dd3fc;"></strong></div>' +
+            '<input type="range" id="v983ComM2" min="55" max="150" step="5" value="' + initM2 + '" style="width:100%;accent-color:#38bdf8;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.76rem;margin:10px 0 4px;"><span>Taxa de Ocupação Anual Estimada</span><strong id="v983ComLblOcc" style="color:#6ee7b7;"></strong></div>' +
+            '<input type="range" id="v983ComOcc" min="70" max="100" step="5" value="90" style="width:100%;accent-color:#10b981;">' +
+            '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:0.75rem;color:#cbd5e1;cursor:pointer;">' +
+              '<span>Descontar taxa de administração imobiliária (8%)</span>' +
+              '<input type="checkbox" id="v983ComAdm" checked style="width:17px;height:17px;accent-color:#38bdf8;">' +
+            '</label>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">' +
+            '<div style="padding:12px;border-radius:14px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.4);">' +
+              '<div style="font-size:0.66rem;text-transform:uppercase;color:#a7f3d0;font-weight:800;">Aluguel Líquido Mensal</div>' +
+              '<div id="v983ComNetMonth" style="font-size:1.35rem;font-weight:900;color:#6ee7b7;margin-top:2px;"></div>' +
+              '<div id="v983ComNetYear" style="font-size:0.72rem;color:#cbd5e1;margin-top:2px;"></div>' +
+            '</div>' +
+            '<div style="padding:12px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);">' +
+              '<div style="font-size:0.66rem;text-transform:uppercase;color:#bae6fd;font-weight:800;">Cap Rate / Yield Anual</div>' +
+              '<div id="v983ComYield" style="font-size:1.35rem;font-weight:900;color:#7dd3fc;margin-top:2px;"></div>' +
+              '<div style="font-size:0.72rem;color:#cbd5e1;margin-top:2px;">+ Valorização patrimonial do ponto</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" id="v983ComWa" class="btn-gold" style="width:100%;padding:11px;font-size:0.82rem;font-weight:800;">💬 Receber Estudo de Locação Comercial no WhatsApp</button>' +
+          '<div style="font-size:0.65rem;color:#94a3b8;line-height:1.4;">*Estimativa de referência corporativa para salas Office e lojas Mall na Av. Getúlio Vargas / Hospital Santa Lúcia, sem promessa de rentabilidade.</div>' +
+        '</div>' +
+      '</div>';
+
+    const rngM2 = document.getElementById("v983ComM2");
+    const rngOcc = document.getElementById("v983ComOcc");
+    const chkAdm = document.getElementById("v983ComAdm");
+
+    const recalc = () => {
+      const m2Val = Number(rngM2.value);
+      const occ = Number(rngOcc.value) / 100;
+      const grossMonth = area * m2Val;
+      const adm = chkAdm.checked ? grossMonth * 0.08 : 0;
+      const netMonth = grossMonth - adm;
+      const netYear = netMonth * 12 * occ;
+      document.getElementById("v983ComLblM2").textContent = fmt(m2Val) + "/m² (" + fmt(grossMonth) + "/mês bruto)";
+      document.getElementById("v983ComLblOcc").textContent = Math.round(occ * 100) + "% ao ano";
+      document.getElementById("v983ComNetMonth").textContent = fmt(netMonth) + "/mês";
+      document.getElementById("v983ComNetYear").textContent = "Líquido anual: " + fmt(netYear) + "/ano";
+      document.getElementById("v983ComYield").textContent = preco > 0 ? ((netYear / preco) * 100).toFixed(1) + "% a.a." : "Ref. Corporativa";
+    };
+
+    rngM2.oninput = recalc;
+    rngOcc.oninput = recalc;
+    chkAdm.onchange = recalc;
+    document.getElementById("v983CloseSim").onclick = () => { nvSimModalEl.style.display = "none"; };
+    document.getElementById("v983ComWa").onclick = () => {
+      const msg = encodeURIComponent("Olá Guilherme! Simulei o potencial de locação comercial na unidade " + titleStr + " (ref. R$ " + rngM2.value + "/m², ocupação " + rngOcc.value + "%) e quero receber a tabela e condições.");
+      window.open("https://wa.me/5514988002390?text=" + msg, "_blank", "noopener");
+    };
+    recalc();
+  };
+
+  const injectNewValleySimButton = () => {
+    const existing = document.getElementById("v983BtnNvSim");
+    const titleEl = document.getElementById("detailTitle");
+    const curTitle = titleEl ? titleEl.textContent.trim() : "";
+    const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
+    const prop = props.find(p => p.titulo === curTitle || normS(p.titulo) === normS(curTitle)) || null;
+
+    if (!prop || !isNewValleyProp(prop)) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    const isCom = isNewValleyCommercial(prop);
+    const anchor = document.getElementById("v974BtnOpenVal") || document.getElementById("detailTags");
+    if (!anchor) return;
+
+    let btn = existing;
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "v983BtnNvSim";
+      btn.className = "btn-glass";
+      anchor.insertAdjacentElement("afterend", btn);
+    }
+    btn.style.cssText = isCom
+      ? "margin-top:8px;width:100%;padding:11px 14px;border-color:rgba(56,189,248,0.65);background:linear-gradient(135deg,rgba(14,165,233,0.22),rgba(16,185,129,0.16));color:#bae6fd;font-weight:800;font-size:0.84rem;"
+      : "margin-top:8px;width:100%;padding:11px 14px;border-color:rgba(249,115,22,0.68);background:linear-gradient(135deg,rgba(249,115,22,0.24),rgba(212,175,55,0.18));color:#ffedd5;font-weight:800;font-size:0.84rem;";
+    btn.textContent = isCom
+      ? "🏢 Simular Potencial de Locação Comercial (na hora)"
+      : "🏡 Simular Renda Airbnb / Short-Stay (na hora)";
+    btn.onclick = () => isCom ? openNewValleyCommercialModal(prop) : openNewValleyAirbnbModal(prop);
+  };
+
+  // =========================================================================
   // CMD 4 (V9.80) — MAPA DE TEMPERATURA INDEPENDENTE (100% DESVINCULADO DO MAPA m²)
   // =========================================================================
   const GROWTH_VECTORS = [
@@ -24857,6 +25120,7 @@
   const bootV974 = () => {
     injectRadarButtonInEntorno();
     injectValorizacaoButton();
+    injectNewValleySimButton();
     injectHomeDirectButtons();
   };
   document.addEventListener("DOMContentLoaded", bootV974);
@@ -24944,63 +25208,66 @@
     .feed-meta > div:last-child > span { display: none !important; }
   }
 
-  /* 3) 2º Nível de Destaque (Empreendimentos / Lançamentos — mesmo padrão visual do Spotlight de Imóveis) */
+  /* 3) 2º Nível de Destaque (Empreendimentos / Lançamentos — limpo, foto nítida em cima, texto enxuto embaixo) */
   #v977LaunchSpotlight {
     position: relative;
     width: 100%;
-    border-radius: 22px;
-    overflow: hidden;
-    margin: 18px 0 22px;
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    background: linear-gradient(135deg, rgba(11, 21, 40, 0.94), rgba(6, 13, 26, 0.98));
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+    margin: 14px 0 22px;
   }
-  .v977-ls-header {
+  .v977-ls-card {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(212, 175, 55, 0.32);
+    background: linear-gradient(180deg, rgba(11, 21, 40, 0.94), rgba(6, 13, 26, 0.98));
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+  .v977-ls-topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 10px 16px; border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    padding: 8px 14px; border-bottom: 1px solid rgba(212, 175, 55, 0.16);
     background: rgba(6, 13, 26, 0.85);
   }
-  .v977-ls-stage {
-    position: relative; min-height: 360px; display: flex; align-items: flex-end;
-    background-size: cover; background-position: center; transition: background-image 0.45s ease;
+  .v977-ls-photo-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 250px;
+    overflow: hidden; background: #071224;
   }
-  .v977-ls-scrim {
-    position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(6,13,26,0.18) 0%, rgba(6,13,26,0.72) 55%, rgba(6,13,26,0.96) 100%);
+  .v977-ls-photo-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    image-rendering: auto;
   }
-  .v977-ls-content {
-    position: relative; z-index: 2; width: 100%; padding: 20px 18px 18px;
+  .v977-ls-body {
+    padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 7px;
   }
-  .v977-ls-badge {
-    display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
-    background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #a7f3d0;
-    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
+  .v977-ls-kicker {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #6ee7b7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .v977-ls-title {
-    font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.55rem, 4.2vw, 2.15rem);
-    font-weight: 700; color: #fff; line-height: 1.12; margin: 0 0 6px;
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.18rem;
+    font-weight: 700; color: #fff; line-height: 1.18; margin: 0;
   }
-  .v977-ls-sub {
-    font-size: 0.84rem; color: #cbd5e1; margin: 0 0 14px; max-width: 680px; line-height: 1.45;
+  .v977-ls-pills {
+    display: flex; gap: 6px; flex-wrap: wrap;
   }
-  .v977-ls-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .v977-ls-pill {
+    font-size: 0.7rem; color: #cbd5e1; padding: 3px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    white-space: nowrap;
+  }
+  .v977-ls-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+  .v977-ls-controls {
+    display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px;
+  }
   .v977-ls-nav {
-    position: absolute; top: 44%; transform: translateY(-50%); z-index: 5;
-    width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(6,13,26,0.72); color: #fff; font-size: 20px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(11,21,40,0.85); color: #e2e8f0; font-size: 16px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; line-height: 1;
   }
-  .v977-ls-nav.prev { left: 10px; }
-  .v977-ls-nav.next { right: 10px; }
-  .v977-ls-dots { display: flex; gap: 6px; align-items: center; }
+  .v977-ls-dots { display: flex; gap: 5px; align-items: center; }
   .v977-ls-dot {
-    width: 8px; height: 8px; border-radius: 999px; border: none; padding: 0; cursor: pointer;
-    background: rgba(255,255,255,0.28); transition: width 0.2s ease, background 0.2s ease;
+    width: 7px; height: 7px; border-radius: 999px; border: none; padding: 0; cursor: pointer;
+    background: rgba(255,255,255,0.26); transition: width 0.2s ease, background 0.2s ease;
   }
-  .v977-ls-dot.active { width: 22px; background: #d4af37; }
-  @media (max-width: 640px) {
-    .v977-ls-stage { min-height: 310px; }
-  }
+  .v977-ls-dot.active { width: 20px; background: #d4af37; }
 </style>
 <script id="guildimob-v977-ux-suite" data-cfasync="false">
 (function() {
@@ -25010,130 +25277,164 @@
   const LAUNCH_SPOTLIGHT_ITEMS = [
     {
       key: "terracota",
-      badge: "Condomínio Fechado • 155 Lotes",
+      kicker: "📍 Divisa Agudos • Rod. Marechal Rondon",
       title: "Terracota Ecoliving Residence",
-      sub: "Lotes de 275 a 500 m² na Rod. Marechal Rondon Km 333 (3 min do Alameda), 15 itens de lazer, Market 24h, Food Truck, 135 mil m² de área verde e Maquete 3D.",
+      pills: ["155 Lotes", "275 a 500 m²", "135 mil m² Verde"],
       filterTerm: "Terracota",
       lpUrl: "terracota-bauru.html",
-      m3dUrl: "terracota-3d.html",
-      imgIdx: 1
+      m3dUrl: "terracota-3d.html"
     },
     {
       key: "guestierduplex",
-      badge: "Condomínio de Casas • 41 Ativas",
+      kicker: "📍 Destino Guestier • Piratininga",
       title: "Guestier Casas Duplex",
-      sub: "Casas duplex de 126, 160, 180 e 200 m² (3 e 4 suítes) no Destino Guestier com lazer interno privativo + acesso ilimitado ao Resort Guestier Club 5 estrelas.",
+      pills: ["41 Casas Ativas", "3 e 4 Suítes", "126 a 200 m²"],
       filterTerm: "Guestier Casas Duplex",
       lpUrl: "guestier-duplex-bauru.html",
-      m3dUrl: "",
-      imgIdx: 0
+      m3dUrl: ""
     },
     {
       key: "newvalley",
-      badge: "Apartamentos, Studios & Office • 80 Un.",
-      title: "New Valley Bild — Vila Aviação",
-      sub: "Complexo mixed-use na entrada da Zona Sul de Bauru: Aptos 68,78 m², Studios 35,25 m², Lofts Duplex 54,69 m², Salas Office e Mall no térreo.",
+      kicker: "📍 Vila Aviação • Zona Sul Bauru",
+      title: "New Valley Bild",
+      pills: ["Aptos & Studios", "Lofts Duplex", "Mall & Office"],
       filterTerm: "New Valley",
       lpUrl: "new-valley-bild-bauru.html",
-      m3dUrl: "",
-      imgIdx: 0
+      m3dUrl: ""
     },
     {
       key: "harmonis",
-      badge: "Loteamento Fechado • Alto Padrão",
+      kicker: "📍 Piratininga • Alto Padrão",
       title: "Harmonis Parque Residencial",
-      sub: "5 Clubes Completos, Clube de Golfe, Parque Urbano de +244 mil m², lago contemplativo, energia subterrânea e Maquete 3D interativa.",
+      pills: ["5 Clubes", "Clube de Golfe", "Energia Subterrânea"],
       filterTerm: "Harmonis",
       lpUrl: "harmonis-bauru.html",
-      m3dUrl: "https://harmonis.guildimob.com/",
-      imgIdx: 0
+      m3dUrl: "https://harmonis.guildimob.com/"
     },
     {
       key: "guestier3",
-      badge: "Condomínio Resort • Piratininga",
+      kicker: "📍 Piratininga • 7 min Getúlio Vargas",
       title: "Guestier Residencial Boutique III",
-      sub: "Lotes em condomínio fechado a 7 min da Av. Getúlio Vargas com Praia Privativa, Piscina Borda Infinita 50m, Buddha Spa e Cinema ao Ar Livre.",
+      pills: ["Praia Privativa", "Piscina 50m", "Buddha Spa"],
       filterTerm: "Guestier",
       lpUrl: "guestier-3-bauru.html",
-      m3dUrl: "",
-      imgIdx: 0
+      m3dUrl: ""
     },
     {
       key: "vittaazure",
-      badge: "Apartamentos • Zona Sul Bauru",
+      kicker: "📍 Zona Sul • Bauru",
       title: "Vitta Azure Residencial",
-      sub: "Apartamentos de 2 dormitórios com varanda, elevador e área de lazer completa no eixo de valorização da Zona Sul de Bauru.",
+      pills: ["2 Dormitórios", "Varanda & Elevador", "Lazer Completo"],
       filterTerm: "Azure",
       lpUrl: "vitta-azure-bauru.html",
-      m3dUrl: "",
-      imgIdx: 0
+      m3dUrl: ""
     },
     {
       key: "mercadaogourmet",
-      badge: "Polo Gastronômico • 73 Operações",
+      kicker: "📍 Eixo Piratininga • Rodovia",
       title: "Mercadão Gourmet Bauru",
-      sub: "Centro gastronômico e comercial âncora no eixo Piratininga / Rodovia com 73 restaurantes, empórios e alto fluxo qualificado.",
+      pills: ["Polo Gastronômico", "73 Operações", "Comercial"],
       filterTerm: "Mercadão",
       lpUrl: "mercadao-gourmet-bauru.html",
-      m3dUrl: "",
-      imgIdx: 0
+      m3dUrl: ""
     }
   ];
 
   let curSlide = 0;
   let autoTimer = null;
 
+  const normKey = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
   const resolveProjectCover = (item) => {
     try {
-      const pool = (typeof CONDO_LAZER_B64 !== "undefined" && CONDO_LAZER_B64[item.key]) ? CONDO_LAZER_B64[item.key] : null;
-      if (Array.isArray(pool) && pool.length) return pool[Math.min(item.imgIdx || 0, pool.length - 1)];
+      // 1) Bancos oficiais de renders HD embutidos no próprio index.html (carregamento instantâneo e 100% nítido)
+      if (item.key === "terracota" && typeof __TC_IMG__ !== "undefined") {
+        return __TC_IMG__.f01 || __TC_IMG__.f00 || Object.values(__TC_IMG__)[0] || "";
+      }
+      if (item.key === "guestierduplex" && typeof __GDX_IMG__ !== "undefined") {
+        return __GDX_IMG__.fachada_casa || __GDX_IMG__.entrada_cond || Object.values(__GDX_IMG__)[0] || "";
+      }
+      if (item.key === "newvalley" && typeof __NV_IMG__ !== "undefined") {
+        return __NV_IMG__.fachada || __NV_IMG__.fachada_dia || Object.values(__NV_IMG__)[0] || "";
+      }
+      if (item.key === "harmonis" && typeof CONDO_LAZER_B64 !== "undefined" && Array.isArray(CONDO_LAZER_B64.harmonis)) {
+        return CONDO_LAZER_B64.harmonis[0] || "";
+      }
+      if (item.key === "guestier3" && typeof CONDO_LAZER_B64 !== "undefined" && Array.isArray(CONDO_LAZER_B64.guestier)) {
+        return CONDO_LAZER_B64.guestier[0] || "";
+      }
+      // 2) Busca foto real de alta resolução nas unidades carregadas da planilha (Vitta Azure, Mercadão Gourmet, etc.)
+      const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
+      const needle = normKey(item.filterTerm);
+      for (let i = 0; i < props.length; i++) {
+        const p = props[i];
+        const hay = normKey([p.titulo, p.condominio, p.bairro, p.descricao].join(" "));
+        if (!hay.includes(needle)) continue;
+        if (Array.isArray(p.midias) && p.midias.length) {
+          for (let j = 0; j < p.midias.length; j++) {
+            const m = p.midias[j];
+            const src = (m && (m.full || m.thumb)) ? String(m.full || m.thumb) : "";
+            if (src && !src.startsWith("data:image/svg")) return src;
+          }
+        }
+      }
     } catch (e) {}
     return "";
+  };
+
+  const getActiveLaunchSlides = () => {
+    // Exibe apenas empreendimentos que têm foto real carregada (evita qualquer card vazio/borrado!)
+    const ready = LAUNCH_SPOTLIGHT_ITEMS.map(it => ({ it, cover: resolveProjectCover(it) })).filter(x => !!x.cover);
+    return ready.length ? ready : LAUNCH_SPOTLIGHT_ITEMS.slice(0, 5).map(it => ({ it, cover: resolveProjectCover(it) }));
   };
 
   const mountLaunchSpotlight = () => {
     const stream = document.getElementById("streamingContainer");
     if (!stream || !stream.children.length) return;
-    if (document.getElementById("v977LaunchSpotlight")) return;
-
-    const box = document.createElement("section");
-    box.id = "v977LaunchSpotlight";
-    box.setAttribute("aria-label", "Empreendimentos em Destaque");
-
-    // Insere LOGO ABAIXO do 1º bloco (Destaque de Imóveis dos Proprietários/Parcerias) — mantendo a prioridade no topo!
-    const firstHero = stream.firstElementChild;
-    if (firstHero) firstHero.insertAdjacentElement("afterend", box);
-    else stream.appendChild(box);
+    let box = document.getElementById("v977LaunchSpotlight");
+    if (!box) {
+      box = document.createElement("section");
+      box.id = "v977LaunchSpotlight";
+      box.setAttribute("aria-label", "Empreendimentos em Destaque");
+      const firstHero = stream.firstElementChild;
+      if (firstHero) firstHero.insertAdjacentElement("afterend", box);
+      else stream.appendChild(box);
+    }
 
     const renderSlide = (idx) => {
-      curSlide = (idx + LAUNCH_SPOTLIGHT_ITEMS.length) % LAUNCH_SPOTLIGHT_ITEMS.length;
-      const it = LAUNCH_SPOTLIGHT_ITEMS[curSlide];
-      const cover = resolveProjectCover(it);
-      const bgStyle = cover
-        ? `background-image:url('${cover}');`
-        : `background:radial-gradient(circle at 75% 20%, rgba(212,175,55,0.28), #07172c 70%);`;
+      const slides = getActiveLaunchSlides();
+      if (!slides.length) return;
+      curSlide = (idx + slides.length) % slides.length;
+      const { it, cover } = slides[curSlide];
 
       box.innerHTML =
-        '<div class="v977-ls-header">' +
-          '<div style="display:flex;align-items:center;gap:8px;"><strong class="serif gold-text" style="font-size:1.02rem;">🚀 Empreendimentos em Destaque</strong><span style="font-size:0.72rem;color:#94a3b8;">(' + (curSlide + 1) + '/' + LAUNCH_SPOTLIGHT_ITEMS.length + ')</span></div>' +
-          '<div class="v977-ls-dots">' +
-            LAUNCH_SPOTLIGHT_ITEMS.map((_, di) => `<button type="button" class="v977-ls-dot ${di===curSlide?'active':''}" data-di="${di}" aria-label="Slide ${di+1}"></button>`).join("") +
+        '<div class="v977-ls-card">' +
+          '<div class="v977-ls-topbar">' +
+            '<strong class="serif gold-text" style="font-size:0.94rem;">🚀 Empreendimentos em Destaque</strong>' +
+            '<span style="font-size:0.7rem;color:#94a3b8;">' + (curSlide + 1) + '/' + slides.length + '</span>' +
           '</div>' +
-        '</div>' +
-        '<div class="v977-ls-stage" style="' + bgStyle + '">' +
-          '<div class="v977-ls-scrim"></div>' +
-          '<button type="button" class="v977-ls-nav prev" id="v977LsPrev" aria-label="Anterior">‹</button>' +
-          '<button type="button" class="v977-ls-nav next" id="v977LsNext" aria-label="Próximo">›</button>' +
-          '<div class="v977-ls-content">' +
-            '<span class="v977-ls-badge">' + it.badge + '</span>' +
+          '<div class="v977-ls-photo-wrap">' +
+            '<img src="' + cover + '" alt="' + it.title + '" loading="eager" decoding="async">' +
+          '</div>' +
+          '<div class="v977-ls-body">' +
+            '<div class="v977-ls-kicker">' + it.kicker + '</div>' +
             '<h3 class="v977-ls-title">' + it.title + '</h3>' +
-            '<p class="v977-ls-sub">' + it.sub + '</p>' +
+            '<div class="v977-ls-pills">' +
+              it.pills.map(p => `<span class="v977-ls-pill">${p}</span>`).join("") +
+            '</div>' +
             '<div class="v977-ls-actions">' +
-              '<button type="button" class="btn-gold" id="v977LsUnits" style="padding:9px 15px;font-size:0.8rem;">🏠 Ver Unidades</button>' +
-              '<a class="btn-glass" href="' + it.lpUrl + '" style="padding:9px 14px;font-size:0.8rem;text-decoration:none;border-color:rgba(212,175,55,0.5);color:#fef3c7;">✨ Página Oficial</a>' +
-              (it.m3dUrl ? '<a class="btn-glass" href="' + it.m3dUrl + '" style="padding:9px 14px;font-size:0.8rem;text-decoration:none;border-color:rgba(52,211,153,0.55);color:#a7f3d0;">🎮 Maquete 3D</a>' : '') +
+              '<button type="button" class="btn-gold" id="v977LsUnits" style="padding:7px 13px;font-size:0.76rem;">🏠 Ver Unidades</button>' +
+              '<a class="btn-glass" href="' + it.lpUrl + '" style="padding:7px 12px;font-size:0.76rem;text-decoration:none;border-color:rgba(212,175,55,0.45);color:#fef3c7;">✨ Página Oficial</a>' +
+              (it.m3dUrl ? '<a class="btn-glass" href="' + it.m3dUrl + '" style="padding:7px 11px;font-size:0.76rem;text-decoration:none;border-color:rgba(52,211,153,0.5);color:#a7f3d0;">🎮 3D</a>' : '') +
             '</div>' +
           '</div>' +
+        '</div>' +
+        '<div class="v977-ls-controls">' +
+          '<button type="button" class="v977-ls-nav" id="v977LsPrev" aria-label="Anterior">‹</button>' +
+          '<div class="v977-ls-dots">' +
+            slides.map((_, di) => `<button type="button" class="v977-ls-dot ${di===curSlide?'active':''}" data-di="${di}" aria-label="Slide ${di+1}"></button>`).join("") +
+          '</div>' +
+          '<button type="button" class="v977-ls-nav" id="v977LsNext" aria-label="Próximo">›</button>' +
         '</div>';
 
       document.getElementById("v977LsPrev").onclick = () => { renderSlide(curSlide - 1); resetAuto(); };
@@ -25160,22 +25461,24 @@
       }, 5500);
     };
 
-    // Suporte a deslize (swipe) no celular
-    let touchX = 0;
-    box.addEventListener("touchstart", e => { if (e.touches[0]) touchX = e.touches[0].clientX; }, { passive: true });
-    box.addEventListener("touchend", e => {
-      if (!e.changedTouches[0]) return;
-      const dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 45) { renderSlide(dx < 0 ? curSlide + 1 : curSlide - 1); resetAuto(); }
-    }, { passive: true });
+    if (!box.__v982TouchBound) {
+      box.__v982TouchBound = true;
+      let touchX = 0;
+      box.addEventListener("touchstart", e => { if (e.touches[0]) touchX = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener("touchend", e => {
+        if (!e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 45) { renderSlide(dx < 0 ? curSlide + 1 : curSlide - 1); resetAuto(); }
+      }, { passive: true });
+    }
 
-    renderSlide(0);
+    renderSlide(curSlide);
     resetAuto();
   };
 
   // Observa renderização da vitrine (com debounce leve) para manter o 2º Destaque sempre posicionado após o 1º Destaque
   let mTimer = null;
-  const scheduleMount = () => { clearTimeout(mTimer); mTimer = setTimeout(mountLaunchSpotlight, 220); };
+  const scheduleMount = () => { clearTimeout(mTimer); mTimer = setTimeout(mountLaunchSpotlight, 260); };
   const streamEl = document.getElementById("streamingContainer");
   if (streamEl && typeof MutationObserver !== "undefined") {
     new MutationObserver(scheduleMount).observe(streamEl, { childList: true });
