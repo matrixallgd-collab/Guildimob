@@ -1,3 +1,4 @@
+import math, hashlib
 #!/usr/bin/env python3
 """
 Gerador Automatico de Paginas SEO Estaticas + Sitemap XML — GUILD IMOB
@@ -19,9 +20,296 @@ DEFAULT_LAUNCH_LOTS['terracota'] = [{"q":"A","l":"02","t":"LOTE RESIDENCIAL • 
 DEFAULT_LAUNCH_LOTS['newvalley'] = [{"q":"TA-17A","l":"1701","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":17,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":768159,"va":768159,"e":61453,"p":"Entrada 8% (R$ 61.453) + 47x R$ 4.249 + 3 anuais R$ 15.363 + Financiamento ago/30 (R$ 460.895)"},{"q":"TA-17A","l":"1702","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":17,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":768159,"va":768159,"e":61453,"p":"Entrada 8% (R$ 61.453) + 47x R$ 4.249 + 3 anuais R$ 15.363 + Financiamento ago/30 (R$ 460.895)"},{"q":"TA-16A","l":"1601","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":16,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":768159,"va":768159,"e":61453,"p":"Entrada 8% (R$ 61.453) + 47x R$ 4.249 + 3 anuais R$ 15.363 + Financiamento ago/30 (R$ 460.895)"},{"q":"TA-16A","l":"1602","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":16,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":768159,"va":768159,"e":61453,"p":"Entrada 8% (R$ 61.453) + 47x R$ 4.249 + 3 anuais R$ 15.363 + Financiamento ago/30 (R$ 460.895)"},{"q":"TA-15A","l":"1501","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":15,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":768159,"va":768159,"e":61453,"p":"Entrada 8% (R$ 61.453) + 47x R$ 4.249 + 3 anuais R$ 15.363 + Financiamento ago/30 (R$ 460.895)"},{"q":"TA-14A","l":"1402","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":14,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":768159,"va":768159,"e":61453,"p":"Entrada 8% (R$ 61.453) + 47x R$ 4.249 + 3 anuais R$ 15.363 + Financiamento ago/30 (R$ 460.895)"},{"q":"TA-14A","l":"1406","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":14,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":804355,"va":804355,"e":64348,"p":"Entrada 8% (R$ 64.348) + 47x R$ 4.450 + 3 anuais R$ 16.087 + Financiamento ago/30 (R$ 482.613)"},{"q":"TA-14A","l":"1407","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":14,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":804355,"va":804355,"e":64348,"p":"Entrada 8% (R$ 64.348) + 47x R$ 4.450 + 3 anuais R$ 16.087 + Financiamento ago/30 (R$ 482.613)"},{"q":"TA-13A","l":"1301","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":13,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":707832,"va":707832,"e":62418,"p":"Entrada 8% (R$ 62.418) + 47x R$ 4.316 + 3 anuais R$ 15.604 + Financiamento ago/30 (R$ 395.743)"},{"q":"TA-13A","l":"1307","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":13,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":756094,"va":756094,"e":64348,"p":"Entrada 8% (R$ 64.348) + 47x R$ 4.450 + 3 anuais R$ 16.087 + Financiamento ago/30 (R$ 434.352)"},{"q":"TA-12A","l":"1201","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":12,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":707832,"va":707832,"e":62418,"p":"Entrada 8% (R$ 62.418) + 47x R$ 4.316 + 3 anuais R$ 15.604 + Financiamento ago/30 (R$ 395.743)"},{"q":"TA-12A","l":"1202","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":12,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":707832,"va":707832,"e":62418,"p":"Entrada 8% (R$ 62.418) + 47x R$ 4.316 + 3 anuais R$ 15.604 + Financiamento ago/30 (R$ 395.743)"},{"q":"TA-12A","l":"1207","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":12,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":756094,"va":756094,"e":64348,"p":"Entrada 8% (R$ 64.348) + 47x R$ 4.450 + 3 anuais R$ 16.087 + Financiamento ago/30 (R$ 434.352)"},{"q":"TA-11A","l":"1101","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":11,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":2,"v":707832,"va":707832,"e":62418,"p":"Entrada 8% (R$ 62.418) + 47x R$ 4.316 + 3 anuais R$ 15.604 + Financiamento ago/30 (R$ 395.743)"},{"q":"TA-10A","l":"1002","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":10,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":659571,"va":659571,"e":52766,"p":"Entrada 8% (R$ 52.766) + 47x R$ 3.649 + 3 anuais R$ 13.191 + Financiamento ago/30 (R$ 395.743)"},{"q":"TA-9A","l":"901","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":9,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":659571,"va":659571,"e":52766,"p":"Entrada 8% (R$ 52.766) + 47x R$ 3.649 + 3 anuais R$ 13.191 + Financiamento ago/30 (R$ 395.743)"},{"q":"TA-9A","l":"902","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":9,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":659571,"va":659571,"e":52766,"p":"Entrada 8% (R$ 52.766) + 47x R$ 3.649 + 3 anuais R$ 13.191 + Financiamento ago/30 (R$ 395.743)"},{"q":"TA-9A","l":"906","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":9,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":723919,"va":723919,"e":57914,"p":"Entrada 8% (R$ 57.914) + 47x R$ 4.005 + 3 anuais R$ 14.478 + Financiamento ago/30 (R$ 434.352)"},{"q":"TA-8A","l":"801","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":8,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":659571,"va":659571,"e":52766,"p":"Entrada 8% (R$ 52.766) + 47x R$ 3.649 + 3 anuais R$ 13.191 + Financiamento ago/30 (R$ 395.743)"},{"q":"TA-8A","l":"802","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":8,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":659571,"va":659571,"e":52766,"p":"Entrada 8% (R$ 52.766) + 47x R$ 3.649 + 3 anuais R$ 13.191 + Financiamento ago/30 (R$ 395.743)"},{"q":"TA-8A","l":"806","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":8,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":723919,"va":723919,"e":57914,"p":"Entrada 8% (R$ 57.914) + 47x R$ 4.005 + 3 anuais R$ 14.478 + Financiamento ago/30 (R$ 434.352)"},{"q":"TA-8A","l":"807","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":8,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":723919,"va":723919,"e":57914,"p":"Entrada 8% (R$ 57.914) + 47x R$ 4.005 + 3 anuais R$ 14.478 + Financiamento ago/30 (R$ 434.352)"},{"q":"TA-6A","l":"602","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":6,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":643484,"va":643484,"e":51479,"p":"Entrada 8% (R$ 51.479) + 47x R$ 3.560 + 3 anuais R$ 12.870 + Financiamento ago/30 (R$ 386.090)"},{"q":"TA-6A","l":"607","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":6,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":706545,"va":706545,"e":55340,"p":"Entrada 8% (R$ 55.340) + 47x R$ 3.916 + 3 anuais R$ 14.157 + Financiamento ago/30 (R$ 424.699)"},{"q":"TA-5A","l":"502","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":5,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":643484,"va":643484,"e":51479,"p":"Entrada 8% (R$ 51.479) + 47x R$ 3.560 + 3 anuais R$ 12.870 + Financiamento ago/30 (R$ 386.090)"},{"q":"TA-5A","l":"506","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":5,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":706545,"va":706545,"e":55340,"p":"Entrada 8% (R$ 55.340) + 47x R$ 3.916 + 3 anuais R$ 14.157 + Financiamento ago/30 (R$ 424.699)"},{"q":"TA-4A","l":"407","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":4,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":691745,"va":691745,"e":55340,"p":"Entrada 8% (R$ 55.340) + 47x R$ 3.827 + 3 anuais R$ 13.835 + Financiamento ago/30 (R$ 415.047)"},{"q":"TA-3A","l":"301","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":3,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":627397,"va":627397,"e":50192,"p":"Entrada 8% (R$ 50.192) + 47x R$ 3.471 + 3 anuais R$ 12.548 + Financiamento ago/30 (R$ 376.438)"},{"q":"TA-3A","l":"306","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":3,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":691745,"va":691745,"e":55340,"p":"Entrada 8% (R$ 55.340) + 47x R$ 3.827 + 3 anuais R$ 13.835 + Financiamento ago/30 (R$ 415.047)"},{"q":"TA-3A","l":"307","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":3,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":691745,"va":691745,"e":55340,"p":"Entrada 8% (R$ 55.340) + 47x R$ 3.827 + 3 anuais R$ 13.835 + Financiamento ago/30 (R$ 415.047)"},{"q":"TA-2A","l":"201","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":2,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":627397,"va":627397,"e":50192,"p":"Entrada 8% (R$ 50.192) + 47x R$ 3.471 + 3 anuais R$ 12.548 + Financiamento ago/30 (R$ 376.438)"},{"q":"TA-2A","l":"202","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":2,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":627397,"va":627397,"e":50192,"p":"Entrada 8% (R$ 50.192) + 47x R$ 3.471 + 3 anuais R$ 12.548 + Financiamento ago/30 (R$ 376.438)"},{"q":"TA-2A","l":"206","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":2,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":691745,"va":691745,"e":55340,"p":"Entrada 8% (R$ 55.340) + 47x R$ 3.827 + 3 anuais R$ 13.835 + Financiamento ago/30 (R$ 415.047)"},{"q":"TA-2A","l":"207","m":68.78,"t":"Apto 2 Dorms (1 Suíte)","prod":"apto68","torre":"Torre A Residence","andar":2,"tipo":"Apartamento","quartos":2,"suites":1,"banheiros":2,"vagas":1,"v":691745,"va":691745,"e":55340,"p":"Entrada 8% (R$ 55.340) + 47x R$ 3.827 + 3 anuais R$ 13.835 + Financiamento ago/30 (R$ 415.047)"},{"q":"TA-17A","l":"1710","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":17,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-16A","l":"1608","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":16,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-16A","l":"1609","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":16,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-16A","l":"1610","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":16,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-15A","l":"1509","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":15,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-15A","l":"1510","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":15,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-14A","l":"1409","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":14,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-13A","l":"1309","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":13,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-13A","l":"1310","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":13,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-12A","l":"1209","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":12,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-12A","l":"1210","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":12,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":456502,"va":456502,"e":36520,"p":"Entrada 8% (R$ 36.520) + 47x R$ 2.525 + 3 anuais R$ 9.130 + Financiamento ago/30 (R$ 273.901)"},{"q":"TA-10A","l":"1009","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":10,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":440625,"va":440625,"e":35250,"p":"Entrada 8% (R$ 35.250) + 47x R$ 2.437 + 3 anuais R$ 8.812 + Financiamento ago/30 (R$ 264.375)"},{"q":"TA-8A","l":"810","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":8,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":440625,"va":440625,"e":35250,"p":"Entrada 8% (R$ 35.250) + 47x R$ 2.437 + 3 anuais R$ 8.812 + Financiamento ago/30 (R$ 264.375)"},{"q":"TA-5A","l":"509","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":5,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":437093,"va":437093,"e":34967,"p":"Entrada 8% (R$ 34.967) + 47x R$ 2.418 + 3 anuais R$ 8.742 + Financiamento ago/30 (R$ 262.256)"},{"q":"TA-4A","l":"408","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":4,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":437093,"va":437093,"e":34967,"p":"Entrada 8% (R$ 34.967) + 47x R$ 2.418 + 3 anuais R$ 8.742 + Financiamento ago/30 (R$ 262.256)"},{"q":"TA-4A","l":"409","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":4,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":437093,"va":437093,"e":34967,"p":"Entrada 8% (R$ 34.967) + 47x R$ 2.418 + 3 anuais R$ 8.742 + Financiamento ago/30 (R$ 262.256)"},{"q":"TA-3A","l":"309","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":3,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":437093,"va":437093,"e":34967,"p":"Entrada 8% (R$ 34.967) + 47x R$ 2.418 + 3 anuais R$ 8.742 + Financiamento ago/30 (R$ 262.256)"},{"q":"TA-3A","l":"310","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":3,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":437093,"va":437093,"e":34967,"p":"Entrada 8% (R$ 34.967) + 47x R$ 2.418 + 3 anuais R$ 8.742 + Financiamento ago/30 (R$ 262.256)"},{"q":"TA-2A","l":"210","m":35.25,"t":"Studio com Varanda","prod":"studio35","torre":"Torre A Residence","andar":2,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":1,"vagas":0,"v":437093,"va":437093,"e":34967,"p":"Entrada 8% (R$ 34.967) + 47x R$ 2.418 + 3 anuais R$ 8.742 + Financiamento ago/30 (R$ 262.256)"},{"q":"TA-13A","l":"1305","m":54.69,"t":"Loft Duplex com Lavabo","prod":"duplex54","torre":"Torre A Residence","andar":13,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":2,"vagas":0,"v":788054,"va":788054,"e":63044,"p":"Entrada 8% (R$ 63.044) + 47x R$ 4.359 + 3 anuais R$ 15.761 + Financiamento ago/30 (R$ 472.832)"},{"q":"TA-13A","l":"1308","m":54.69,"t":"Loft Duplex com Lavabo","prod":"duplex54","torre":"Torre A Residence","andar":13,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":2,"vagas":0,"v":788054,"va":788054,"e":63044,"p":"Entrada 8% (R$ 63.044) + 47x R$ 4.359 + 3 anuais R$ 15.761 + Financiamento ago/30 (R$ 472.832)"},{"q":"TA-11A","l":"1105","m":54.69,"t":"Loft Duplex com Lavabo","prod":"duplex54","torre":"Torre A Residence","andar":11,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":2,"vagas":0,"v":743054,"va":743054,"e":59444,"p":"Entrada 8% (R$ 59.444) + 47x R$ 4.111 + 3 anuais R$ 14.861 + Financiamento ago/30 (R$ 445.832)"},{"q":"TA-9A","l":"905","m":54.69,"t":"Loft Duplex com Lavabo","prod":"duplex54","torre":"Torre A Residence","andar":9,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":2,"vagas":0,"v":743054,"va":743054,"e":59444,"p":"Entrada 8% (R$ 59.444) + 47x R$ 4.111 + 3 anuais R$ 14.861 + Financiamento ago/30 (R$ 445.832)"},{"q":"TA-9A","l":"908","m":54.69,"t":"Loft Duplex com Lavabo","prod":"duplex54","torre":"Torre A Residence","andar":9,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":2,"vagas":0,"v":743054,"va":743054,"e":59444,"p":"Entrada 8% (R$ 59.444) + 47x R$ 4.111 + 3 anuais R$ 14.861 + Financiamento ago/30 (R$ 445.832)"},{"q":"TA-7A","l":"708","m":54.69,"t":"Loft Duplex com Lavabo","prod":"duplex54","torre":"Torre A Residence","andar":7,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":2,"vagas":0,"v":690249,"va":690249,"e":55220,"p":"Entrada 8% (R$ 55.220) + 47x R$ 3.818 + 3 anuais R$ 13.805 + Financiamento ago/30 (R$ 414.150)"},{"q":"TA-5A","l":"508","m":54.69,"t":"Loft Duplex com Lavabo","prod":"duplex54","torre":"Torre A Residence","andar":5,"tipo":"Apartamento","quartos":1,"suites":1,"banheiros":2,"vagas":0,"v":690249,"va":690249,"e":55220,"p":"Entrada 8% (R$ 55.220) + 47x R$ 3.818 + 3 anuais R$ 13.805 + Financiamento ago/30 (R$ 414.150)"},{"q":"TB-8A","l":"S807","m":36.63,"t":"Sala Comercial (8º Andar)","prod":"sala","torre":"Torre B Office","andar":8,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":489264,"va":489264,"e":39141,"p":"Entrada 8% (R$ 39.141) + 47x R$ 2.707 + 3 anuais R$ 9.785 + Financiamento ago/30 (R$ 293.558)"},{"q":"TB-8A","l":"S808","m":36.63,"t":"Sala Comercial (8º Andar)","prod":"sala","torre":"Torre B Office","andar":8,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":489264,"va":489264,"e":39141,"p":"Entrada 8% (R$ 39.141) + 47x R$ 2.707 + 3 anuais R$ 9.785 + Financiamento ago/30 (R$ 293.558)"},{"q":"TB-8A","l":"S809","m":36.63,"t":"Sala Comercial (8º Andar)","prod":"sala","torre":"Torre B Office","andar":8,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":489264,"va":489264,"e":39141,"p":"Entrada 8% (R$ 39.141) + 47x R$ 2.707 + 3 anuais R$ 9.785 + Financiamento ago/30 (R$ 293.558)"},{"q":"TB-8A","l":"S810","m":36.63,"t":"Sala Comercial (8º Andar)","prod":"sala","torre":"Torre B Office","andar":8,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":489264,"va":489264,"e":39141,"p":"Entrada 8% (R$ 39.141) + 47x R$ 2.707 + 3 anuais R$ 9.785 + Financiamento ago/30 (R$ 293.558)"},{"q":"TB-6A","l":"S610","m":36.63,"t":"Sala Comercial (6º Andar)","prod":"sala","torre":"Torre B Office","andar":6,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":489264,"va":489264,"e":39141,"p":"Entrada 8% (R$ 39.141) + 47x R$ 2.707 + 3 anuais R$ 9.785 + Financiamento ago/30 (R$ 293.558)"},{"q":"TB-6A","l":"S611","m":38.09,"t":"Sala Comercial (6º Andar)","prod":"sala","torre":"Torre B Office","andar":6,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":503462,"va":503462,"e":40277,"p":"Entrada 8% (R$ 40.277) + 47x R$ 2.785 + 3 anuais R$ 10.069 + Financiamento ago/30 (R$ 302.077)"},{"q":"TB-4A","l":"S409","m":36.63,"t":"Sala Comercial (4º Andar)","prod":"sala","torre":"Torre B Office","andar":4,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":479064,"va":479064,"e":38325,"p":"Entrada 8% (R$ 38.325) + 47x R$ 2.650 + 3 anuais R$ 9.581 + Financiamento ago/30 (R$ 287.439)"},{"q":"TB-4A","l":"S410","m":36.63,"t":"Sala Comercial (4º Andar)","prod":"sala","torre":"Torre B Office","andar":4,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":479064,"va":479064,"e":38325,"p":"Entrada 8% (R$ 38.325) + 47x R$ 2.650 + 3 anuais R$ 9.581 + Financiamento ago/30 (R$ 287.439)"},{"q":"TB-4A","l":"S411","m":38.09,"t":"Sala Comercial (4º Andar)","prod":"sala","torre":"Torre B Office","andar":4,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":492856,"va":492856,"e":39428,"p":"Entrada 8% (R$ 39.428) + 47x R$ 2.726 + 3 anuais R$ 9.857 + Financiamento ago/30 (R$ 295.713)"},{"q":"TB-3A","l":"S311","m":38.09,"t":"Sala Comercial (3º Andar)","prod":"sala","torre":"Torre B Office","andar":3,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":482250,"va":482250,"e":38580,"p":"Entrada 8% (R$ 38.580) + 47x R$ 2.668 + 3 anuais R$ 9.645 + Financiamento ago/30 (R$ 289.350)"},{"q":"TB-2A","l":"S208","m":36.63,"t":"Sala Comercial (2º Andar)","prod":"sala","torre":"Torre B Office","andar":2,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":468865,"va":468865,"e":37509,"p":"Entrada 8% (R$ 37.509) + 47x R$ 2.594 + 3 anuais R$ 9.377 + Financiamento ago/30 (R$ 281.319)"},{"q":"TB-2A","l":"S209","m":36.63,"t":"Sala Comercial (2º Andar)","prod":"sala","torre":"Torre B Office","andar":2,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":468865,"va":468865,"e":37509,"p":"Entrada 8% (R$ 37.509) + 47x R$ 2.594 + 3 anuais R$ 9.377 + Financiamento ago/30 (R$ 281.319)"},{"q":"TB-2A","l":"S210","m":36.63,"t":"Sala Comercial (2º Andar)","prod":"sala","torre":"Torre B Office","andar":2,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":468865,"va":468865,"e":37509,"p":"Entrada 8% (R$ 37.509) + 47x R$ 2.594 + 3 anuais R$ 9.377 + Financiamento ago/30 (R$ 281.319)"},{"q":"TB-2A","l":"S211","m":38.09,"t":"Sala Comercial (2º Andar)","prod":"sala","torre":"Torre B Office","andar":2,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":482250,"va":482250,"e":38580,"p":"Entrada 8% (R$ 38.580) + 47x R$ 2.668 + 3 anuais R$ 9.645 + Financiamento ago/30 (R$ 289.350)"},{"q":"MALL","l":"L07","m":82.88,"t":"Loja Comercial Térreo","prod":"loja","torre":"Mall Térreo","andar":0,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":1299328,"va":1299328,"e":103946,"p":"Entrada 8% (R$ 103.946) + 47x R$ 7.188 + 3 anuais R$ 25.987 + Financiamento ago/30 (R$ 779.597)"},{"q":"MALL","l":"L08","m":126.99,"t":"Loja Comercial Térreo","prod":"loja","torre":"Mall Térreo","andar":0,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":1990850,"va":1990850,"e":159268,"p":"Entrada 8% (R$ 159.268) + 47x R$ 11.013 + 3 anuais R$ 39.817 + Financiamento ago/30 (R$ 1.194.510)"},{"q":"MALL","l":"L10","m":102.31,"t":"Loja Comercial Térreo","prod":"loja","torre":"Mall Térreo","andar":0,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":1424489,"va":1424489,"e":113959,"p":"Entrada 8% (R$ 113.959) + 47x R$ 7.880 + 3 anuais R$ 28.490 + Financiamento ago/30 (R$ 854.693)"},{"q":"MALL","l":"L11","m":72.31,"t":"Loja Comercial Térreo","prod":"loja","torre":"Mall Térreo","andar":0,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":1006791,"va":1006791,"e":80543,"p":"Entrada 8% (R$ 80.543) + 47x R$ 5.569 + 3 anuais R$ 20.136 + Financiamento ago/30 (R$ 604.075)"},{"q":"MALL","l":"L12","m":185.91,"t":"Loja Comercial Térreo","prod":"loja","torre":"Mall Térreo","andar":0,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":2588474,"va":2588474,"e":207078,"p":"Entrada 8% (R$ 207.078) + 47x R$ 14.319 + 3 anuais R$ 51.769 + Financiamento ago/30 (R$ 1.553.084)"},{"q":"MALL","l":"L13","m":110.3,"t":"Loja Comercial Térreo","prod":"loja","torre":"Mall Térreo","andar":0,"tipo":"Comercial","quartos":0,"suites":0,"banheiros":1,"vagas":0,"v":1535736,"va":1535736,"e":122859,"p":"Entrada 8% (R$ 122.859) + 47x R$ 8.496 + 3 anuais R$ 30.715 + Financiamento ago/30 (R$ 921.441)"}]
 
 CONDO_META = {
-    "harmonis": {"nome": "Harmonis Parque Residencial", "cidade": "Bauru - SP", "desc": "Condominio fechado de alto padrao em Bauru com 5 clubes, parque urbano, lago e seguranca 24h."},
-    "guestier3": {"nome": "Guestier Residencial Boutique III", "cidade": "Piratininga - SP", "desc": "Condominio boutique com lazer estilo resort, praia artificial, piscina borda infinita e portaria 24h."}
+    "harmonis": {
+        "nome": "Harmonis Parque Residencial", "cidade": "Bauru - SP", "categoria": "LOTEAMENTO_FECHADO",
+        "lp": "/harmonis-bauru.html", "mapa3d": "https://harmonis.guildimob.com/",
+        "regiao": "Zona Sul / Eixo de Expansão Bauru",
+        "desc": "Condomínio fechado de altíssimo padrão com +244 mil m² de Parque Urbano, 5 Clubes Completos (Golfe, Lagos, Reserve, Social e Sports) e rede elétrica subterrânea.",
+        "lazer": ["5 Clubes Exclusivos", "Clube de Golfe", "Clube dos Lagos", "Parque Urbano 244 mil m²", "Rede Subterrânea", "Portaria 24h"],
+        "pois": [("Portaria Principal", -22.3695, -49.0410), ("Clube Social & Piscinas", -22.3712, -49.0388), ("Parque Urbano & Lagos", -22.3730, -49.0425)]
+    },
+    "guestier3": {
+        "nome": "Guestier Residencial Boutique III", "cidade": "Piratininga - SP", "categoria": "CONDOMINIO_FECHADO",
+        "lp": "/guestier-3-bauru.html", "mapa3d": "https://guildimob.com/guestier-3-bauru.html",
+        "regiao": "Destino Guestier — 7 min da Av. Getúlio Vargas",
+        "desc": "Condomínio boutique fechado integrado ao Resort Guestier Club 5 estrelas com praia privativa, piscina borda infinita de 50m, Buddha Spa e segurança 24h.",
+        "lazer": ["Resort Guestier Club", "Praia Privativa", "Piscina Borda Infinita 50m", "Buddha Spa", "Beach Tennis", "Cinema ao Ar Livre"],
+        "pois": [("Portaria Guestier III", -22.4041, -49.1245), ("Resort Guestier Club", -22.4018, -49.1220), ("Praia & Lago", -22.4025, -49.1235)]
+    },
+    "guestierduplex": {
+        "nome": "Guestier Casas Duplex", "cidade": "Piratininga - SP", "categoria": "CONDOMINIO_CASAS",
+        "lp": "/guestier-duplex-bauru.html", "mapa3d": "/guestier-duplex-bauru.html#mapa",
+        "regiao": "Destino Guestier — 7 min da Av. Getúlio Vargas",
+        "desc": "Condomínio fechado de 72 casas duplex (126, 160, 180 e 200 m², 3 ou 4 suítes, 2 vagas cobertas) com lazer interno privativo e acesso ilimitado ao Resort Guestier Club já pronto.",
+        "lazer": ["Resort Guestier Club Pronto", "Piscina Privativa do Condomínio", "Academia", "Beach Tennis", "Salão Gourmet", "Portaria 24h"],
+        "pois": [("Portaria Casas Duplex", -22.4032, -49.1218), ("Resort Guestier Club", -22.4018, -49.1220), ("Praça Central", -22.4029, -49.1211)]
+    },
+    "terracota": {
+        "nome": "Terracota Ecoliving Residence", "cidade": "Bauru / Agudos - SP", "categoria": "CONDOMINIO_FECHADO",
+        "lp": "/terracota-bauru.html", "mapa3d": "/terracota-3d.html",
+        "regiao": "Zona Sul — Rod. Marechal Rondon Km 333 (3 min do Alameda)",
+        "desc": "Condomínio fechado de lotes de 275 a 500 m² realizado por Almus, 283 Capital e OW Empreendimentos, com 15 itens de lazer, piscinas climatizadas, Market 24h, Food Truck e 135 mil m² de área verde.",
+        "lazer": ["Piscinas Climatizadas", "Market Autônomo 24h", "Espaço Food Truck", "Quadra de Tênis Oficial", "Beach Tennis", "Academia Panorâmica", "Pet Place", "Pista de Cooper 3 km"],
+        "pois": [("Portaria Principal", -22.39566, -49.02966), ("Clube & Piscinas", -22.39821, -49.02815), ("Área Verde 69 mil m²", -22.39790, -49.03320)]
+    },
+    "newvalley": {
+        "nome": "New Valley Bild", "cidade": "Bauru - SP", "categoria": "APARTAMENTO",
+        "lp": "/new-valley-bild-bauru.html", "mapa3d": "/new-valley-bild-bauru.html#espelho",
+        "regiao": "Vila Aviação — Zona Sul de Bauru",
+        "desc": "Empreendimento mixed-use da Bild Desenvolvimento na Vila Aviação combinando Torre Residencial (Aptos 68,78 m², Studios 35,25 m² e Lofts Duplex 54,69 m²), Torre Office e Mall comercial no térreo.",
+        "lazer": ["Piscina Rooftop", "Coworking", "Academia Completa", "Lavanderia Compartilhada", "Espaço Gourmet", "Mall de Conveniência"],
+        "pois": []
+    },
+    "vittaazure": {
+        "nome": "Vitta Azure", "cidade": "Bauru - SP", "categoria": "APARTAMENTO",
+        "lp": "/vitta-azure-bauru.html", "mapa3d": "/vitta-azure-bauru.html",
+        "regiao": "Zona Sul de Bauru",
+        "desc": "Condomínio vertical da Vitta Residencial com apartamentos de 2 dormitórios, varanda, elevador e área de lazer completa na Zona Sul de Bauru.",
+        "lazer": ["Piscina Adulto e Infantil", "Salão de Festas", "Churrasqueiras", "Playground", "Portaria 24h"],
+        "pois": []
+    },
+    "mercadaogourmet": {
+        "nome": "Mercadão Gourmet Bauru", "cidade": "Bauru - SP", "categoria": "COMERCIAL",
+        "lp": "/mercadao-gourmet-bauru.html", "mapa3d": "/mercadao-gourmet-bauru.html",
+        "regiao": "Polo Gastronômico e Comercial de Bauru",
+        "desc": "Centro gastronômico e comercial planejado para operações de alimentação, empórios, cafés e serviços com alto fluxo de visitantes.",
+        "lazer": ["Praça Gastronômica", "Estacionamento Amplo", "Segurança 24h", "Fluxo Qualificado"],
+        "pois": []
+    }
 }
+
+def auto_meta_for_launch(k, lots):
+    """Fallback automático zero-config para qualquer novo empreendimento adicionado no futuro."""
+    if k in CONDO_META:
+        return CONDO_META[k]
+    sample = lots[0] if lots else {}
+    has_andar = any(x.get("andar") for x in lots[:10])
+    has_prod = any(str(x.get("prod") or "").lower() in ("apto68", "studio35", "duplex54", "sala", "loja", "apto", "studio") for x in lots[:10])
+    tipo_raw = str(sample.get("tipo") or "").lower()
+    if "sobrado" in tipo_raw or "casa" in tipo_raw or "duplex" in k.lower():
+        cat = "CONDOMINIO_CASAS"
+        desc = f"Condomínio residencial de casas em Bauru e região com infraestrutura completa de lazer e segurança 24h."
+    elif has_andar or has_prod or "apto" in tipo_raw or "apartamento" in tipo_raw:
+        cat = "APARTAMENTO"
+        desc = f"Empreendimento vertical moderno em Bauru com plantas inteligentes, lazer completo e localização estratégica."
+    elif "sala" in tipo_raw or "loja" in tipo_raw or "comercial" in k.lower() or "mercadao" in k.lower():
+        cat = "COMERCIAL"
+        desc = f"Empreendimento comercial planejado em Bauru com alta visibilidade e potencial de rentabilidade."
+    else:
+        cat = "CONDOMINIO_FECHADO"
+        desc = f"Condomínio fechado de lotes em Bauru e região com portaria 24h, área verde e lazer completo."
+    nome = _title_pt(k.replace("_", " ").replace("-", " "))
+    return {
+        "nome": nome, "cidade": "Bauru - SP", "categoria": cat,
+        "lp": f"/{safe_slug(k)}-bauru.html", "mapa3d": "",
+        "regiao": "Bauru e Região - SP", "desc": desc,
+        "lazer": ["Portaria 24h", "Área de Lazer Completa", "Segurança Planejada"], "pois": []
+    }
+
+def _haversine_m(lat1, lon1, lat2, lon2):
+    r = 6371000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp/2)**2 + math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+    return int(round(2 * r * math.asin(min(1.0, math.sqrt(a)))))
+
+def _stable_idx(key_str, mod):
+    h = int(hashlib.md5(key_str.encode("utf-8")).hexdigest()[:8], 16)
+    return h % max(1, mod)
+
+INTENT_ANGLES = [
+    ("familia", "Ideal para Moradia Familiar", "Projeto pensado para famílias que priorizam segurança 24h, convívio ao ar livre e rotina tranquila com acesso rápido aos principais serviços."),
+    ("investimento", "Oportunidade de Valorização", "Unidade estratégica no eixo de expansão imobiliária de Bauru, combinando condição direta de tabela e forte potencial de liquidez na entrega."),
+    ("arquitetura", "Potencial Arquitetônico & Planta", "Dimensões equilibradas que permitem ótimo aproveitamento solar, ventilação cruzada e layout funcional com excelente relação custo-benefício."),
+    ("lazer", "Estilo de Vida & Bem-Estar", "Acesso facilitado à estrutura completa de lazer, esportes e áreas verdes, elevando a qualidade de vida no dia a dia."),
+    ("mobilidade", "Localização & Acesso Rápido", "Inserido em região de mobilidade ágil, conectando tranquilidade residencial aos principais centros comerciais e avenidas de Bauru."),
+    ("liquidez", "Condição Comercial & Patrimônio", "Excelente relação entre valor do metro quadrado, fluxo de pagamento facilitado e solidez patrimonial a médio e longo prazo."),
+]
+
+def build_unique_launch_item(k, meta, lot, idx_in_condo, cohort_stats, neighbor_links):
+    q = str(lot.get("q") or "").strip().upper()
+    l_raw = str(lot.get("l") or "").strip()
+    l_num_str = re.sub(r"\D", "", l_raw)
+    l_pad = l_num_str.zfill(2) if l_num_str else l_raw
+    cat = meta.get("categoria") or "CONDOMINIO_FECHADO"
+    prod = str(lot.get("prod") or "").lower()
+    andar = int(lot.get("andar") or 0)
+    fase = lot.get("fase")
+    entrega = str(lot.get("entrega") or "")
+    area = float(lot.get("m") or 0)
+    val = float(lot.get("v") or 0)
+    va = float(lot.get("va") or val)
+    ent = float(lot.get("e") or 0)
+    plano = str(lot.get("p") or "")
+    sub_t = str(lot.get("t") or "").strip()
+    quartos = int(lot.get("quartos") or 0)
+    suites = int(lot.get("suites") or 0)
+    vagas = int(lot.get("vagas") or 0)
+    slug = safe_slug(f"{k}-q{q}-l{l_pad}")
+
+    # 1. Classify unit type automatically (never call an apartment or house a "Lote"!)
+    if cat == "APARTAMENTO" or andar > 0 or prod in ("apto68", "studio35", "duplex54", "sala", "loja"):
+        if prod == "loja" or "loja" in sub_t.lower():
+            tipo = "Loja Comercial"
+            unit_short = f"Loja {l_raw.replace('L', '').lstrip('0') or l_raw} (Térreo Mall)"
+        elif prod == "sala" or "sala" in sub_t.lower():
+            tipo = "Sala Comercial"
+            unit_short = f"Sala {l_raw.replace('S', '')} ({andar}º Andar)" if andar else f"Sala {l_raw}"
+        elif prod == "studio35" or "studio" in sub_t.lower():
+            tipo = "Studio"
+            unit_short = f"Studio {l_raw} ({andar}º Andar)" if andar else f"Studio {l_raw}"
+        elif prod == "duplex54" or "duplex" in sub_t.lower():
+            tipo = "Loft Duplex"
+            unit_short = f"Loft Duplex {l_raw} ({andar}º Andar)" if andar else f"Loft Duplex {l_raw}"
+        else:
+            tipo = "Apartamento"
+            unit_short = f"Apto {l_raw} ({andar}º Andar)" if andar else f"Apto {l_raw}"
+    elif cat == "CONDOMINIO_CASAS":
+        tipo = "Casa Duplex"
+        unit_short = f"Casa {l_pad}" + (f" (Fase {fase} • {entrega})" if fase else "")
+    elif cat == "COMERCIAL":
+        tipo = "Ponto Comercial"
+        unit_short = f"Unidade {q}-{l_pad}"
+    else:
+        tipo = "Terreno"
+        unit_short = f"Quadra {q} Lote {l_pad}"
+
+    # 2. Cohort price/m2 comparison (unique quantitative insight!)
+    pm2 = round(val / area, 2) if (val > 0 and area > 0) else 0
+    avg_pm2 = cohort_stats.get("avg_pm2", 0)
+    q_avg_pm2 = cohort_stats.get("by_q", {}).get(q, avg_pm2)
+    pm2_note = ""
+    if pm2 > 0 and avg_pm2 > 0:
+        diff_pct = (pm2 - avg_pm2) / avg_pm2 * 100.0
+        if diff_pct <= -2.0:
+            pm2_note = f"R$ {int(round(pm2)):,}/m² ({abs(diff_pct):.1f}% abaixo da média de R$ {int(round(avg_pm2)):,}/m² do empreendimento)".replace(",", ".")
+        elif diff_pct >= 2.0:
+            pm2_note = f"R$ {int(round(pm2)):,}/m² (posição diferenciada na {q}, +{diff_pct:.1f}% sobre a média geral)".replace(",", ".")
+        else:
+            pm2_note = f"R$ {int(round(pm2)):,}/m² (alinhado à média da tabela oficial de R$ {int(round(avg_pm2)):,}/m²)".replace(",", ".")
+
+    # 3. Spatial / Floor / Position Fingerprint (unique per unit!)
+    pos_facts = []
+    lat, lng = lot.get("lat"), lot.get("lng")
+    if lat and lng and meta.get("pois"):
+        dists = []
+        for pname, plat, plng in meta["pois"]:
+            dm = _haversine_m(float(lat), float(lng), plat, plng)
+            if 10 <= dm <= 3500:
+                dists.append(f"{dm}m da {pname}" if pname.startswith(("Portaria", "Praia", "Praça", "Área")) else f"{dm}m do {pname}")
+        if dists:
+            pos_facts.append("Distâncias reais por GPS: " + " • ".join(dists) + ".")
+    if andar > 0:
+        if andar <= 4:
+            pos_facts.append(f"Localizado no {andar}º andar (pavimento baixo: acesso rápido de elevador/escada e praticidade diária).")
+        elif andar <= 10:
+            pos_facts.append(f"Localizado no {andar}º andar (altura intermediária: equilíbrio ideal entre silêncio, luminosidade e conforto térmico).")
+        else:
+            pos_facts.append(f"Localizado no {andar}º andar (andar alto: vista livre, ventilação privilegiada e maior privacidade).")
+    elif cat in ("CONDOMINIO_FECHADO", "LOTEAMENTO_FECHADO"):
+        l_int = int(l_num_str) if l_num_str.isdigit() else 1
+        q_count = cohort_stats.get("count_q", {}).get(q, 1)
+        if area >= 360:
+            pos_facts.append(f"Terreno amplo de {area:g} m² na Quadra {q} — ideal para residência térrea espaçosa com área gourmet e piscina.")
+        elif area >= 300:
+            pos_facts.append(f"Terreno acima do padrão ({area:g} m²) na Quadra {q} — excelente frente e recuos para projetos modernos térreos ou sobrados.")
+        else:
+            pos_facts.append(f"Terreno de {area:g} m² na Quadra {q} (posição {l_pad} entre {q_count} unidades ativas na quadra) — medida inteligente com menor custo de construção e condomínio.")
+    elif cat == "CONDOMINIO_CASAS":
+        pos_facts.append(f"Planta de {area:g} m² ({sub_t}) com entrega prevista em {entrega or 'etapa programada'} e acesso imediato ao Resort Guestier Club.")
+
+    # 4. Deterministic Search-Intent Angle Rotation (avoids duplicate titles/H1/descriptions across identical lots!)
+    angle_key, angle_label, angle_copy = INTENT_ANGLES[_stable_idx(slug, len(INTENT_ANGLES))]
+    lazer_list = meta.get("lazer") or []
+    # Pick 3 distinct leisure highlights rotated per unit
+    l_shift = _stable_idx(slug + "_lz", max(1, len(lazer_list)))
+    lazer_pick = [lazer_list[(l_shift + i) % len(lazer_list)] for i in range(min(3, len(lazer_list)))]
+
+    # Build distinct, zero-truncation SEO Title (<= 62 chars) & H1
+    area_txt = f"{int(round(area))}m²" if area else ""
+    short_condo = meta["nome"].replace(" Ecoliving Residence", "").replace(" Parque Residencial", "").replace(" Residencial Boutique", "").replace(" Casas Duplex", " Duplex")
+    u_tiny = unit_short.split("(")[0].strip().replace("Quadra ", "Q").replace(" Lote ", "-L")
+    if angle_key == "familia":
+        cand = f"{u_tiny} {area_txt} no {short_condo} • Moradia"
+    elif angle_key == "investimento":
+        cand = f"{u_tiny} ({area_txt}) {short_condo} • Investir"
+    elif angle_key == "arquitetura":
+        cand = f"{u_tiny} {area_txt} • {short_condo} | Planta"
+    elif angle_key == "lazer":
+        cand = f"{u_tiny} no {short_condo} ({area_txt}) | Lazer"
+    elif angle_key == "mobilidade":
+        cand = f"{u_tiny} ({area_txt}) {short_condo} — Bauru"
+    else:
+        cand = f"{short_condo} {u_tiny} ({area_txt}) | Guild"
+    cand = re.sub(r"\s+", " ", cand).strip()
+    if len(cand) > 62:
+        cand = cand[:62].rsplit(" ", 1)[0].rstrip("•-|— ")
+    seo_title = cand
+
+    h1 = f"{meta['nome']} — {unit_short} ({area:g} m²)" if area else f"{meta['nome']} — {unit_short}"
+
+    # Distinct Meta Description (<= 160 chars)
+    desc_bits = [f"{unit_short} ({area:g} m²) no {meta['nome']} ({meta['cidade']})."]
+    if val > 0:
+        desc_bits.append(f"Tabela {brl(val)}" + (f" ou à vista {brl(va)}." if va and va < val else "."))
+    if pos_facts:
+        desc_bits.append(pos_facts[0])
+    else:
+        desc_bits.append(angle_copy)
+    seo_desc = " ".join(desc_bits)
+    if len(seo_desc) > 160:
+        seo_desc = seo_desc[:157].rstrip() + "..."
+
+    # Rich Multi-Paragraph Unique Body Description
+    body_parts = [
+        f"{angle_label}: {unit_short} com {area:g} m² no {meta['nome']}, localizado em {meta['regiao']} ({meta['cidade']}).",
+        " ".join(pos_facts) if pos_facts else angle_copy,
+        f"Análise de valor: tabela oficial de {brl(val)}" + (f" (à vista {brl(va)})" if va and va < val else "") + (f" — {pm2_note}." if pm2_note else ".") + (f" {plano}" if plano else ""),
+        f"Destaques de infraestrutura próximos: {', '.join(lazer_pick)}. {meta['desc']}" if lazer_pick else meta["desc"],
+    ]
+
+    # Unit-specific FAQs (rendered visibly + FAQPage JSON-LD!)
+    faqs = [
+        (
+            f"Qual o valor e condição do {unit_short} no {meta['nome']}?",
+            f"Na tabela vigente, o {unit_short} ({area:g} m²) tem valor de {brl(val)}" + (f" com opção à vista de {brl(va)}" if va and va < val else "") + (f" e entrada de referência a partir de {brl(ent)}" if ent > 0 else "") + ". Consulte a GUILD IMOB para simulação personalizada."
+        ),
+        (
+            f"Qual o diferencial de posição do {unit_short}?",
+            (" ".join(pos_facts) + " " + angle_copy).strip()
+        ),
+        (
+            f"Quais itens de lazer o {meta['nome']} oferece em {meta['cidade']}?",
+            f"O empreendimento conta com {', '.join(lazer_list[:6])}, além de localização estratégica em {meta['regiao']}."
+        ),
+    ]
+
+    return {
+        "tipo": tipo,
+        "titulo": h1,
+        "seoTitle": seo_title,
+        "seoDesc": seo_desc,
+        "bairro": meta["nome"],
+        "cidade": meta["cidade"],
+        "valor": val,
+        "valorAVista": va,
+        "areaTerreno": area if cat in ("CONDOMINIO_FECHADO", "LOTEAMENTO_FECHADO") else 0,
+        "areaConstruida": area if cat not in ("CONDOMINIO_FECHADO", "LOTEAMENTO_FECHADO") else 0,
+        "quartos": quartos,
+        "suites": suites,
+        "vagas": vagas,
+        "descricao": "\n\n".join([p for p in body_parts if p.strip()]),
+        "angleLabel": angle_label,
+        "pm2Note": pm2_note,
+        "posFacts": pos_facts,
+        "faqs": faqs,
+        "lpUrl": meta.get("lp") or "",
+        "mapa3dUrl": meta.get("mapa3d") or "",
+        "neighbors": neighbor_links,
+        "lat": lat,
+        "lng": lng,
+    }
 
 def brl(val):
     try:
@@ -50,7 +338,6 @@ def make_seo_title(item):
     tipo = clean_mojibake(item.get("tipo") or "Imóvel")
     raw_b = clean_mojibake(item.get("bairro") or "Bauru")
     b_parts = [p.strip() for p in raw_b.split("—") if p.strip()]
-    # Evita "no Em Condomínio" escolhendo o nome real do bairro/condomínio
     bairro = next((p for p in b_parts if p.lower() not in ("em condomínio", "em condominio", "condomínio", "condominio")), b_parts[0] if b_parts else "Bauru")
     is_land = any(w in tipo.lower() for w in ("terreno", "lote", "área", "area", "gleba"))
     area = int(float(item.get("areaConstruida") or item.get("areaTerreno") or 0))
@@ -103,7 +390,9 @@ CONDO_LAZER_SEO = {
     "villaggio": ["Portaria 24h", "Salão de Festas", "Quadra Poliesportiva", "Quadra de Tênis", "Playground", "Pista de Caminhada", "Área Verde"],
     "terre di toscana": ["Portaria 24h", "Piscinas", "Sauna", "Academia", "Salão de Festas", "Beach Tennis", "Quadra de Tênis", "Coworking", "Área Verde 40 mil m²"],
     "spazio verde": ["Portaria 24h", "Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Quadra de Tênis", "Playground"],
-    "terracota": ["Portaria 24h", "Piscinas Climatizadas", "Academia Completa", "Salão de Festas", "Beach Tennis", "Quadra de Tênis", "Pista de Caminhada 3 km"],
+    "terracota": ["Portaria 24h", "Piscinas Climatizadas", "Market 24h", "Espaço Food Truck", "Academia Completa", "Salão de Festas", "Beach Tennis", "Quadra de Tênis", "Pet Place", "Pista de Caminhada 3 km"],
+    "new valley": ["Piscina Rooftop", "Coworking", "Academia Completa", "Lavanderia", "Espaço Gourmet", "Mall Térreo", "Portaria 24h"],
+    "vitta azure": ["Piscina", "Salão de Festas", "Churrasqueiras", "Playground", "Elevador", "Portaria 24h"],
     "recanto dos nobres": ["Portaria 24h", "Ronda Noturna", "Poço Artesiano", "Área de Lazer", "Área Verde Preservada"],
     "villa de leon": ["Portaria 24h", "Área de Lazer Completa", "Piscina", "Salão de Festas", "Quadras Esportivas", "Área Verde"],
     "vale do igapo": ["Portaria 24h", "Lagos", "Clube Social", "Quadras Esportivas", "Área Verde Preservada"],
@@ -139,9 +428,12 @@ BASE_SEO_CSS = """
   .btn-g{background:linear-gradient(135deg,#F3E5AB,#D4AF37,#B58E24);color:#060D1A}.btn-e{background:linear-gradient(135deg,#34D399,#10B981,#059669);color:#04120C}
   .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin:12px 0}
   .kpi{background:rgba(6,13,26,.82);border:1px solid var(--bd);border-radius:13px;padding:11px;text-align:center}
-  .kpi small{display:block;font-size:.68rem;color:var(--mut);text-transform:uppercase;font-weight:700}.kpi strong{font-size:1.15rem;color:var(--gold2)}
+  .kpi small{display:block;font-size:.68rem;color:var(--mut);text-transform:uppercase;font-weight:700}.kpi strong{font-size:1.05rem;color:var(--gold2)}
   .faq h3{margin:10px 0 4px;font-size:.92rem;color:#fff}.faq p{margin:0 0 8px;font-size:.82rem;color:#cbd5e1}
   .bc{font-size:.74rem;color:var(--mut);margin-bottom:10px}.bc a{color:var(--gold2);text-decoration:none}
+  .rel-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+  .rel-item{background:rgba(6,13,26,.78);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--txt);font-size:.82rem}
+  .rel-item strong{display:block;color:var(--gold2);margin-bottom:2px}
   footer{max-width:920px;margin:0 auto;padding:0 14px 36px;display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
 """
 
@@ -177,9 +469,11 @@ def _seo_footer():
   <a class="nb" href="{SITE_URL}/">🏠 Catálogo GUILD IMOB</a>
   <a class="nb" href="{SITE_URL}/harmonis-bauru.html">🌿 Harmonis Parque Residencial</a>
   <a class="nb" href="{SITE_URL}/guestier-3-bauru.html">🏖️ Guestier Boutique III</a>
-  <a class="nb" href="{SITE_URL}/mercadao-gourmet-bauru.html">🍷 Mercadão Gourmet</a>
   <a class="nb" href="{SITE_URL}/guestier-duplex-bauru.html">🏡 Guestier Casas Duplex</a>
   <a class="nb" href="{SITE_URL}/terracota-bauru.html">🌿 Terracota Ecoliving</a>
+  <a class="nb" href="{SITE_URL}/new-valley-bild-bauru.html">🏢 New Valley Bild</a>
+  <a class="nb" href="{SITE_URL}/vitta-azure-bauru.html">🏙️ Vitta Azure</a>
+  <a class="nb" href="{SITE_URL}/mercadao-gourmet-bauru.html">🍷 Mercadão Gourmet</a>
   <a class="nb" href="{SITE_URL}/quanto-vale-meu-imovel-bauru.html">💰 Quanto Vale Meu Imóvel</a>
   <a class="nb" href="{SITE_URL}/construir-ou-comprar-bauru.html">🏗️ Construir ou Comprar</a>
   <a class="nb" href="{SITE_URL}/carro-como-entrada-imovel-bauru.html">🚗 Carro FIPE na Entrada</a>
@@ -211,8 +505,9 @@ def render_static_html(item, slug, bairro_slug=""):
     suites = int(float(item.get("suites") or 0))
     vagas = int(float(item.get("vagas") or 0))
     pills = []
-    if area > 0: pills.append(f"📐 {int(area)} m² construídos")
-    if terreno > 0: pills.append(f"🗺️ {int(terreno)} m² terreno")
+    if item.get("angleLabel"): pills.append(f"✨ {item['angleLabel']}")
+    if area > 0: pills.append(f"📐 {area:g} m² privativos")
+    if terreno > 0: pills.append(f"🗺️ {terreno:g} m² terreno")
     if quartos > 0: pills.append(f"🛏️ {quartos} {'quarto' if quartos==1 else 'quartos'}")
     if suites > 0: pills.append(f"👑 {suites} {'suíte' if suites==1 else 'suítes'}")
     if vagas > 0: pills.append(f"🚗 {vagas} {'vaga' if vagas==1 else 'vagas'}")
@@ -226,15 +521,29 @@ def render_static_html(item, slug, bairro_slug=""):
         "image": img,
         "address": {"@type": "PostalAddress", "addressLocality": cidade, "addressRegion": "SP", "addressCountry": "BR"}
     }
+    if item.get("lat") and item.get("lng"):
+        ld["geo"] = {"@type": "GeoCoordinates", "latitude": float(item["lat"]), "longitude": float(item["lng"])}
     if val > 0:
         ld["offers"] = {"@type": "Offer", "price": int(round(val)), "priceCurrency": "BRL", "availability": "https://schema.org/InStock"}
+
+    extra_ld_tags = ""
+    faqs = item.get("faqs") or []
+    if faqs:
+        faq_ld = {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in faqs
+            ]
+        }
+        extra_ld_tags += f'\n  <script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>'
 
     yt_id = str(item.get("youtubeId") or "").strip()
     yt_shorts = bool(item.get("youtubeShorts"))
     has_360 = bool(item.get("hasTour360"))
     if has_360: pills.append("🌐 Tour Virtual 360°")
     if yt_id: pills.append("🎬 Vídeo do Imóvel")
-    video_ld_tag = ""
     yt_embed_html = ""
     if yt_id:
         v_ld = {
@@ -247,12 +556,35 @@ def render_static_html(item, slug, bairro_slug=""):
             "embedUrl": f"https://www.youtube.com/embed/{yt_id}",
             "contentUrl": f"https://www.youtube.com/watch?v={yt_id}"
         }
-        video_ld_tag = f'\n  <script type="application/ld+json">{json.dumps(v_ld, ensure_ascii=False)}</script>'
+        extra_ld_tags += f'\n  <script type="application/ld+json">{json.dumps(v_ld, ensure_ascii=False)}</script>'
         ar = "aspect-ratio:9/16;max-width:340px;margin:12px auto;" if yt_shorts else "aspect-ratio:16/9;margin:12px 0;"
         yt_embed_html = f'<div style="width:100%;{ar}border-radius:14px;overflow:hidden;border:1px solid rgba(212,175,55,.35);"><iframe src="https://www.youtube-nocookie.com/embed/{yt_id}?rel=0" style="width:100%;height:100%;border:0;" allowfullscreen loading="lazy"></iframe></div>'
 
     bc_mid = f'<a href="{SITE_URL}/bairros/{bairro_slug}.html">{html.escape(bairro)}</a> › ' if bairro_slug else ""
-    bairro_btn = f'<a class="btn btn-e" href="{SITE_URL}/bairros/{bairro_slug}.html">📍 Ver Preço/m² e Mais Imóveis em {html.escape(bairro)}</a>' if bairro_slug else ""
+    bairro_btn = f'<a class="btn btn-e" href="{SITE_URL}/bairros/{bairro_slug}.html">📍 Preço/m² em {html.escape(bairro)}</a>' if bairro_slug else ""
+    lp_url = item.get("lpUrl") or ""
+    lp_btn = f'<a class="btn btn-e" href="{SITE_URL}{lp_url}">🌿 Página Oficial do Empreendimento</a>' if lp_url.startswith("/") else ""
+    m3d_url = item.get("mapa3dUrl") or ""
+    m3d_href = (SITE_URL + m3d_url) if m3d_url.startswith("/") else m3d_url
+    m3d_btn = f'<a class="btn btn-g" href="{html.escape(m3d_href)}">🎮 Ver na Maquete 3D</a>' if m3d_href else ""
+
+    pm2_box = f'<div class="kpi"><small>Valor / m² da Unidade</small><strong>{html.escape(item["pm2Note"])}</strong></div>' if item.get("pm2Note") else ""
+    pos_box = f'<div class="kpi"><small>Posição &amp; Perfil</small><strong>{html.escape(item["posFacts"][0])}</strong></div>' if item.get("posFacts") else ""
+    kpi_html = f'<div class="kpi-row">{pm2_box}{pos_box}</div>' if (pm2_box or pos_box) else ""
+
+    faq_html = ""
+    if faqs:
+        faq_items = "".join(f'<h3>{html.escape(q)}</h3><p>{html.escape(a)}</p>' for q, a in faqs)
+        faq_html = f'<section class="card faq"><h2>Perguntas Frequentes sobre esta Unidade</h2>{faq_items}</section>'
+
+    neighbors = item.get("neighbors") or []
+    rel_html = ""
+    if neighbors:
+        rel_cards = "".join(
+            f'<a class="rel-item" href="{SITE_URL}/imovel/{ns}/"><strong>{html.escape(nt)}</strong><span>{html.escape(nd)}</span></a>'
+            for ns, nt, nd in neighbors[:4]
+        )
+        rel_html = f'<section class="card"><h2>Unidades Próximas e Alternativas no {html.escape(bairro)}</h2><div class="rel-list">{rel_cards}</div></section>'
 
     return f"""<!DOCTYPE html>
 <html lang="pt-BR"><head>
@@ -266,27 +598,32 @@ def render_static_html(item, slug, bairro_slug=""):
   <meta property="og:url" content="{html.escape(page_url)}"><meta property="og:image" content="{html.escape(img)}">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{video_ld_tag}
+  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{extra_ld_tags}
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
   <style>{BASE_SEO_CSS}</style>
 </head><body>
 {_seo_header()}
 <main>
-  <div class="bc"><a href="{SITE_URL}/">GUILD IMOB</a> › {bc_mid}{html.escape(h1[:48])}</div>
+  <div class="bc"><a href="{SITE_URL}/">GUILD IMOB</a> › {bc_mid}{html.escape(h1[:56])}</div>
   <article class="card">
     <h1>{html.escape(h1)}</h1>
     <div style="font-size:.86rem;color:#cbd5e1;">📍 {html.escape(bairro)} — {html.escape(cidade)}</div>
     {f'<div class="price">{html.escape(val_str)}</div>' if val_str else ''}
     {f'<img class="hero-img" src="{html.escape(img)}" alt="{html.escape(h1)}" loading="eager">' if img and not img.endswith('favicon.png') else ''}
     <div class="pills">{''.join(f'<span class="pill">{html.escape(p)}</span>' for p in pills)}</div>
+    {kpi_html}
     {yt_embed_html}
-    <p style="font-size:.9rem;color:#e2e8f0;white-space:pre-line;">{html.escape(body_desc[:1400])}</p>
+    <p style="font-size:.9rem;color:#e2e8f0;white-space:pre-line;">{html.escape(body_desc[:1800])}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-      <a class="btn btn-g" href="{html.escape(target_url)}">🏛️ Abrir Galeria Completa, Mapa e Simulador →</a>
+      <a class="btn btn-g" href="{html.escape(target_url)}">🏛️ Abrir Galeria Completa e Simulador →</a>
+      {m3d_btn}
+      {lp_btn}
       {bairro_btn}
     </div>
   </article>
+  {faq_html}
+  {rel_html}
 </main>
 {_seo_footer()}
 </body></html>"""
@@ -388,13 +725,15 @@ def render_bairro_page(b_obj, b_slug, props_here, neighbor_links):
 {_seo_footer()}
 </body></html>"""
 
-def main():
-    req = urllib.request.Request(f"{API_URL}?action=getImoveis", headers={"User-Agent": "GUILD-IMOB-SEO-V3.1"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
-
-    if not payload.get("ok"):
-        raise RuntimeError("API getImoveis retornou erro")
+def main(offline_test=False):
+    if offline_test:
+        payload = {"ok": True, "imoveis": [], "lancamentosLive": {}, "mercadoRegional": {"bairros": {}}}
+    else:
+        req = urllib.request.Request(f"{API_URL}?action=getImoveis", headers={"User-Agent": "GUILD-IMOB-SEO-V3.7"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        if not payload.get("ok"):
+            raise RuntimeError("API getImoveis retornou erro")
 
     today = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d")
     items = []
@@ -434,38 +773,62 @@ def main():
         b_key = _norm_txt(str(p.get("bairro") or "").split("—")[0].strip())
         if b_key: by_bairro.setdefault(b_key, []).append((p, slug))
 
-    # 2. TODOS os lotes disponíveis dos lançamentos (Harmonis, Guestier, Drive live ou tabela padrão)
+    # 2. TODOS os lançamentos (atuais e futuros) com Motor Anti-Duplicação V3.7 automático!
     live = payload.get("lancamentosLive") or {}
     all_keys = list(dict.fromkeys(list(DEFAULT_LAUNCH_LOTS.keys()) + list(live.keys())))
     for k in all_keys:
         entry = live.get(k) or {}
         lots = entry.get("activeLots") if isinstance(entry.get("activeLots"), list) and entry.get("activeLots") else DEFAULT_LAUNCH_LOTS.get(k, [])
-        meta = CONDO_META.get(k, {"nome": k.title(), "cidade": "Bauru - SP", "desc": "Loteamento fechado com infraestrutura completa."})
+        if not lots:
+            continue
+        meta = auto_meta_for_launch(k, lots)
+
+        # Precompute cohort stats (avg price/m2 overall and per quadra/tower + unit index for neighbor cross-linking)
+        pm2_all = []
+        pm2_by_q = {}
+        count_q = {}
+        unit_refs = []
         for lot in lots:
             q = str(lot.get("q") or "").strip().upper()
-            l = re.sub(r"\D", "", str(lot.get("l") or "")).zfill(2)
-            if not q or not l:
+            l_raw = str(lot.get("l") or "").strip()
+            l_num_str = re.sub(r"\D", "", l_raw)
+            l_pad = l_num_str.zfill(2) if l_num_str else l_raw
+            if not q or not l_pad:
                 continue
-            slug = safe_slug(f"{k}-q{q}-l{l}")
-            if slug in seen:
+            u_slug = safe_slug(f"{k}-q{q}-l{l_pad}")
+            a = float(lot.get("m") or 0)
+            v = float(lot.get("v") or 0)
+            if a > 0 and v > 0:
+                pm2_all.append(v / a)
+                pm2_by_q.setdefault(q, []).append(v / a)
+            count_q[q] = count_q.get(q, 0) + 1
+            unit_refs.append((u_slug, q, l_pad, a, v, lot))
+
+        cohort_stats = {
+            "avg_pm2": (sum(pm2_all) / len(pm2_all)) if pm2_all else 0,
+            "by_q": {qk: sum(vs)/len(vs) for qk, vs in pm2_by_q.items() if vs},
+            "count_q": count_q
+        }
+
+        for idx_u, (u_slug, q, l_pad, a, v, lot) in enumerate(unit_refs):
+            if u_slug in seen:
                 continue
-            seen.add(slug)
-            area = lot.get("m") or 0
-            val = lot.get("v") or 0
-            va = lot.get("va") or val
-            item = {
-                "tipo": "Terreno",
-                "titulo": f"{meta['nome']} — Quadra {q} Lote {l} ({lot.get('t') or 'Lote'})",
-                "seoTitle": f"Lote {q}-{l} ({area}m²) no {meta['nome']} | Guild Imob",
-                "bairro": meta["nome"],
-                "cidade": meta["cidade"],
-                "valor": val,
-                "areaTerreno": area,
-                "descricao": f"Lote Quadra {q} Lote {l} com {area}m² no {meta['nome']}. Tabela {brl(val)} (à vista {brl(va)}). {meta['desc']}"
-            }
-            items.append((slug, item, today, "0.80"))
+            seen.add(u_slug)
+            # Pick up to 3 smart neighbor links (next unit, previous unit, and a different area/price option)
+            nbrs = []
+            cand_indices = [(idx_u + 1) % len(unit_refs), (idx_u - 1) % len(unit_refs), (idx_u + max(2, len(unit_refs)//3)) % len(unit_refs)]
+            used_s = {u_slug}
+            for ci in cand_indices:
+                ns, nq, nl, na, nv, _ = unit_refs[ci]
+                if ns not in used_s:
+                    used_s.add(ns)
+                    lbl = f"Quadra {nq} • Lote {nl}" if meta["categoria"] in ("CONDOMINIO_FECHADO", "LOTEAMENTO_FECHADO") else f"Unidade {nq}-{nl}"
+                    sub = f"{na:g} m²" + (f" • {brl(nv)}" if nv > 0 else "")
+                    nbrs.append((ns, lbl, sub))
+            item = build_unique_launch_item(k, meta, lot, idx_u, cohort_stats, nbrs)
+            items.append((u_slug, item, today, "0.82"))
             b_key = _norm_txt(meta["nome"].split("—")[0].strip())
-            if b_key: by_bairro.setdefault(b_key, []).append((item, slug))
+            if b_key: by_bairro.setdefault(b_key, []).append((item, u_slug))
 
     # 3. Mapeia bairros/condomínios reais do Radar (81 imobiliárias)
     mkt = payload.get("mercadoRegional") or {}
@@ -526,7 +889,8 @@ def main():
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write("\n".join(xml_lines) + "\n")
 
-    print(f"SUCCESS V3.3: {len(items)} imóveis/lotes + {len(valid_bairros)} páginas de bairros/condomínios + sitemap.xml ({len(xml_lines)-3} URLs) gerados!")
+    print(f"SUCCESS V3.7: {len(items)} imóveis/lotes (Anti-Duplicação 5 camadas) + {len(valid_bairros)} páginas de bairros + sitemap.xml ({len(xml_lines)-3} URLs) gerados!")
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(offline_test=("--offline-test" in sys.argv))
