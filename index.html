@@ -24515,7 +24515,7 @@
     {
       id: "nacoes", shortName: "Nações / Vila Aviação", tempLabel: "🔥 Muito Quente",
       nome: "Eixo Nações Unidas / Vila Aviação (Zona Sul)",
-      lat: -22.346, lng: -49.054, radiusM: 2500, color: "#f97316", filterTerm: "Vila Aviação",
+      lat: -22.352, lng: -49.046, radiusM: 2500, color: "#f97316", filterTerm: "Vila Aviação",
       maturacao: "12 a 36 meses (aceleração rápida)", appr12: "+18% a +32%", appr36: "+48% a +62%", appr72: "+85% a +110%",
       gatilhos: "Efeito alavancagem de vizinhança (raio 5 km): New Valley Bild, Vitta Azure, Inside/Bild, Timburi/Franzolin e Campo Belo."
     },
@@ -24529,14 +24529,14 @@
     {
       id: "zonasul", shortName: "Zona Sul / Estoril", tempLabel: "🟡 Consolidada",
       nome: "Zona Sul Consolidada (Estoril / Altos / América)",
-      lat: -22.336, lng: -49.064, radiusM: 1800, color: "#22c55e", filterTerm: "Estoril",
+      lat: -22.332, lng: -49.086, radiusM: 1800, color: "#22c55e", filterTerm: "Estoril",
       maturacao: "Liquidez imediata (contínua)", appr12: "+9% a +12%", appr36: "+28% a +38%", appr72: "+58% a +72%",
       gatilhos: "Alta demanda orgânica, grandes âncoras (Tauste, Confiança Max, Bauru Shopping) e escassez de terrenos."
     },
     {
       id: "norte", shortName: "Boulevard / Norte", tempLabel: "🔵 Em Expansão",
       nome: "Eixo Boulevard / Nações Norte",
-      lat: -22.313, lng: -49.060, radiusM: 2000, color: "#38bdf8", filterTerm: "Nações",
+      lat: -22.305, lng: -49.060, radiusM: 2000, color: "#38bdf8", filterTerm: "Nações",
       maturacao: "24 a 48 meses", appr12: "+8% a +13%", appr36: "+26% a +40%", appr72: "+55% a +75%",
       gatilhos: "Boulevard Shopping Nações, Tenda Atacado, CEAGESP e expansão de serviços."
     }
@@ -24570,14 +24570,14 @@
 
   const applyThermalTiles = () => {
     if (!thermalMap || !window.L) return;
-    if (thermalTileLayer) { try { thermalMap.removeLayer(thermalTileLayer); } catch (e) {} }
-    const url = thermalDarkMode
-      ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-      : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-    thermalTileLayer = window.L.tileLayer(url, {
-      maxZoom: 18,
-      attribution: thermalDarkMode ? "&copy; CARTO &copy; OpenStreetMap" : "&copy; OpenStreetMap"
-    }).addTo(thermalMap);
+    const box = document.getElementById("v980ThermalLeafletBox");
+    if (box) box.classList.toggle("v980-dark-tiles", !!thermalDarkMode);
+    if (!thermalTileLayer) {
+      thermalTileLayer = window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(thermalMap);
+    }
   };
 
   const renderThermalVectorDetail = (vec) => {
@@ -24649,7 +24649,7 @@
     thermalSpots.forEach((sp) => {
       const cols = palettes[sp.temp] || palettes.mid;
       const radii = [sp.r * 1.25, sp.r * 0.96, sp.r * 0.68, sp.r * 0.44, sp.r * 0.22];
-      const ops   = [0.10, 0.16, 0.23, 0.31, 0.42];
+      const ops   = [0.22, 0.32, 0.42, 0.54, 0.68];
       for (let i = 0; i < 5; i++) {
         window.L.circle([sp.lat, sp.lng], {
           radius: radii[i], stroke: false,
@@ -24663,8 +24663,8 @@
       const appr = thermalHorizon === "12" ? vec.appr12 : (thermalHorizon === "72" ? vec.appr72 : vec.appr36);
       const icon = window.L.divIcon({
         className: "v980-thermal-pin",
-        html: `<div style="background:rgba(6,13,26,0.94);border:2px solid ${vec.color};color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.7);display:inline-flex;align-items:center;gap:4px;">🔥 ${appr}</div>`,
-        iconSize: [132, 28], iconAnchor: [66, 14]
+        html: `<div style="background:rgba(6,13,26,0.94);border:1.8px solid ${vec.color};color:#fff;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,0.75);display:inline-flex;align-items:center;gap:3px;">🔥 ${appr}</div>`,
+        iconSize: [116, 24], iconAnchor: [58, 12]
       });
       const mk = window.L.marker([vec.lat, vec.lng], { icon }).addTo(thermalDataLayer);
       mk.on("click", () => {
@@ -24872,6 +24872,13 @@
 
 <style id="guildimob-v977-carrossel-css">
   .v980-thermal-pin { background: transparent !important; border: none !important; }
+  #v980ThermalLeafletBox.v980-dark-tiles .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(195deg) brightness(86%) contrast(94%) saturate(65%);
+  }
+  #v980ThermalLeafletBox .leaflet-overlay-pane svg {
+    filter: blur(15px) saturate(135%);
+    opacity: 0.88;
+  }
   /* 1) Carrossel horizontal limpo em linha única para TODOS os botões redondos (incluindo Páginas) */
   .quick-orbs-row, .quick-orb-bar, .quick-orbs-track {
     display: flex !important;
