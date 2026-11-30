@@ -24508,7 +24508,7 @@
     {
       id: "piratininga", nome: "Eixo Piratininga / Destino Guestier & Harmonis",
       lat: -22.392, lng: -49.110, radiusM: 3200, color: "#10b981", filterTerm: "Guestier",
-      maturacao: "18 a 72 meses (em degraus)", appr12: "+16% a +24%", appr36: "+45% a +65%", appr72: "Projeção ~R$ 1.300/m²",
+      maturacao: "18 a 72 meses (em degraus)", appr12: "+16% a +24%", appr36: "+45% a +65%", appr72: "+90% a +125%",
       gatilhos: "Mercadão Gourmet (73 restaurantes), Street Mall beira de rodovia, Guestier Casas Duplex, Guestier III e Harmonis (fator escassez Rio Batalha/Golfe)."
     },
     {
@@ -24665,7 +24665,7 @@
     bar.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;background:rgba(11,21,40,0.9);border-bottom:1px solid rgba(212,175,55,0.25);";
     bar.innerHTML =
       '<button type="button" id="v974ModeM2" style="padding:5px 10px;border-radius:999px;border:1px solid #d4af37;background:rgba(212,175,55,0.22);color:#fef3c7;font-size:0.72rem;font-weight:800;cursor:pointer;">📊 Preço m² Atual</button>' +
-      '<button type="button" id="v974ModeHeat" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:transparent;color:#cbd5e1;font-size:0.72rem;font-weight:800;cursor:pointer;">🔥 Tendência Futura (Calor)</button>' +
+      '<button type="button" id="v974ModeHeat" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:transparent;color:#cbd5e1;font-size:0.72rem;font-weight:800;cursor:pointer;">🌡️ Mapa de Temperatura</button>' +
       '<span id="v974HeatHorizons" style="display:none;gap:4px;margin-left:auto;">' +
         '<button type="button" class="v974-hz" data-h="12" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.68rem;cursor:pointer;">12–24m</button>' +
         '<button type="button" class="v974-hz" data-h="36" style="padding:4px 8px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.25);color:#ecfdf5;font-size:0.68rem;font-weight:700;cursor:pointer;">36–48m</button>' +
@@ -24675,12 +24675,22 @@
 
     document.getElementById("v974ModeM2").onclick = () => {
       heatModeOn = false;
+      modal.classList.remove("v979-thermal-clean");
+      document.getElementById("v974ModeM2").style.background = "rgba(212,175,55,0.22)";
+      document.getElementById("v974ModeM2").style.borderColor = "#d4af37";
+      document.getElementById("v974ModeHeat").style.background = "transparent";
+      document.getElementById("v974ModeHeat").style.borderColor = "rgba(255,255,255,0.22)";
       document.getElementById("v974HeatHorizons").style.display = "none";
       const vc = document.getElementById("v974VectorCard"); if (vc) vc.style.display = "none";
       renderHeatmapLayer();
     };
     document.getElementById("v974ModeHeat").onclick = () => {
       heatModeOn = true;
+      modal.classList.add("v979-thermal-clean");
+      document.getElementById("v974ModeHeat").style.background = "rgba(239,68,68,0.28)";
+      document.getElementById("v974ModeHeat").style.borderColor = "#f87171";
+      document.getElementById("v974ModeM2").style.background = "transparent";
+      document.getElementById("v974ModeM2").style.borderColor = "rgba(255,255,255,0.22)";
       document.getElementById("v974HeatHorizons").style.display = "inline-flex";
       renderHeatmapLayer();
     };
@@ -24788,8 +24798,11 @@
     btnBolsa.textContent = "📈 Bolsa Imob";
     btnBolsa.onclick = openBolsaImobiliariaModal;
 
-    gradeBtn.insertAdjacentElement("afterend", btnBolsa);
-    gradeBtn.insertAdjacentElement("afterend", btnCalor);
+    const toolsBtn = document.getElementById("btnOpenToolsHub") || gradeBtn;
+    btnCalor.style.background = "linear-gradient(135deg, rgba(239,68,68,0.26), rgba(249,115,22,0.22))";
+    btnBolsa.style.background = "linear-gradient(135deg, rgba(212,175,55,0.24), rgba(16,185,129,0.18))";
+    toolsBtn.insertAdjacentElement("afterend", btnBolsa);
+    toolsBtn.insertAdjacentElement("afterend", btnCalor);
   };
 
   const bootV974 = () => {
@@ -24810,6 +24823,18 @@
 
 
 <style id="guildimob-v977-carrossel-css">
+  /* V9.79: Modo Mapa Térmico 100% LIMPO — oculta todos os balões de preço R$ enquanto a temperatura está ativa */
+  #v8MapaRegionModal.v979-thermal-clean .leaflet-marker-icon:not(.v974-heat-pin),
+  #v8MapaRegionModal.v979-thermal-clean .leaflet-marker-shadow,
+  #v8MapaRegionModal.v979-thermal-clean .v95-mapa-mode-tabs {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  #v8MapaRegionModal.v979-thermal-clean .v974-heat-pin {
+    z-index: 900 !important;
+  }
+
   /* 1) Carrossel horizontal limpo em linha única para TODOS os botões redondos (incluindo Páginas) */
   .quick-orbs-row, .quick-orb-bar, .quick-orbs-track {
     display: flex !important;
@@ -24826,8 +24851,31 @@
   }
   .quick-orbs-row::-webkit-scrollbar, .feed-meta > div:last-child::-webkit-scrollbar { display: none; }
   .quick-orbs-row .quick-orb-item {
-    flex: 0 0 auto !important;
+    flex: 0 0 60px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 66px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
     scroll-snap-align: start;
+  }
+  .quick-orbs-row .quick-orb-circle {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+  .quick-orbs-row .quick-orb-label {
+    font-size: 0.66rem !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 64px !important;
+    text-align: center !important;
   }
 
   /* 2) Carrossel horizontal limpo para a barra de ferramentas (Ferramentas, Grade, Mapa de Calor, Bolsa Imob) */
