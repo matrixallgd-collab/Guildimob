@@ -275,6 +275,75 @@ section.glass:first-of-type { content-visibility: visible; }
   <meta name="twitter:description" content="Descubra gratuitamente quanto vale sua casa, apartamento ou terreno em Bauru e Piratininga com base no preço real por m² monitorado em 81 imobiliárias da região. Mapa interativo + avaliação oficial GUILD IMOB (CRECI J-50143).">
   <meta name="twitter:image" content="https://guildimob.com/favicon-96x96.png">
   <link rel="preconnect" href="https://script.google.com" crossorigin>
+<script>
+/* === GUILD IMOB V9.65 — MODO HÍBRIDO ANTI-DUPLICAÇÃO (GitHub mercado_bauru.json + Code.gs) === */
+(function(){
+  if (window.__GUILD_TOOL_HYBRID_V965) return;
+  window.__GUILD_TOOL_HYBRID_V965 = true;
+  const origFetch = window.fetch ? window.fetch.bind(window) : null;
+  if (!origFetch) return;
+  const ghPromise = origFetch('./mercado_bauru.json?t=' + Math.floor(Date.now() / 600000))
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  const fixCase = (s) => String(s || '').replace(/([áàâãéêíóôõúç])([A-Z])/g, (_, a, b) => a + b.toLowerCase());
+  const mergeDictNoDup = (baseDict, ghDict) => {
+    const out = {};
+    Object.keys(baseDict || {}).forEach((k) => {
+      const it = baseDict[k];
+      out[k] = it && it.nome ? Object.assign({}, it, { nome: fixCase(it.nome) }) : it;
+    });
+    if (!ghDict || typeof ghDict !== 'object') return out;
+    Object.keys(ghDict).forEach((k) => {
+      const gh = ghDict[k];
+      if (!gh) return;
+      if (!out[k]) {
+        out[k] = Object.assign({}, gh, { nome: fixCase(gh.nome || k) });
+      } else {
+        const cur = Object.assign({}, out[k]);
+        const aCur = Number(cur.amostras || 0);
+        const aGh = Number(gh.amostras || 0);
+        cur.amostras = Math.max(aCur, aGh);
+        ['casaProntaM2','terrenoInteiroM2','terrenoCondM2','casaCondM2','aptoM2','chacaraM2','aptoAvaliados'].forEach((f) => {
+          if (!Number(cur[f] || 0) && Number(gh[f] || 0)) cur[f] = gh[f];
+          else if (aGh > aCur && Number(gh[f] || 0)) cur[f] = gh[f];
+        });
+        if (gh.aptoPorAndar && Object.keys(gh.aptoPorAndar).length && (!cur.aptoPorAndar || !Object.keys(cur.aptoPorAndar).length)) {
+          cur.aptoPorAndar = gh.aptoPorAndar;
+        }
+        out[k] = cur;
+      }
+    });
+    return out;
+  };
+  window.fetch = async function(input, init) {
+    const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    if (!urlStr.includes('script.google.com')) return origFetch(input, init);
+    const isMarketCall = !init || !init.method || String(init.method).toUpperCase() === 'GET';
+    if (!isMarketCall) return origFetch(input, init);
+    try {
+      const [resp, gh] = await Promise.all([origFetch(input, init), ghPromise]);
+      if (!gh || !gh.ok) return resp;
+      const data = await resp.clone().json().catch(() => null);
+      if (!data) return resp;
+      if (data.mercadoRegional && (data.mercadoRegional.bairros || data.mercadoRegional.condominios)) {
+        data.mercadoRegional.bairros = mergeDictNoDup(data.mercadoRegional.bairros, gh.bairros);
+        data.mercadoRegional.condominios = mergeDictNoDup(data.mercadoRegional.condominios, gh.condominios);
+      } else if (data.bairros || data.condominios) {
+        data.bairros = mergeDictNoDup(data.bairros, gh.bairros);
+        data.condominios = mergeDictNoDup(data.condominios, gh.condominios);
+      } else if (!data.ok && urlStr.includes('getMercadoRegional')) {
+        return new Response(JSON.stringify({ ok: true, mercadoRegional: { bairros: gh.bairros || {}, condominios: gh.condominios || {} }, updatedAt: gh.updatedAt }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify(data), { status: resp.status, headers: { 'Content-Type': 'application/json' } });
+    } catch (err) {
+      const gh = await ghPromise;
+      if (gh && gh.ok) {
+        return new Response(JSON.stringify({ ok: true, mercadoRegional: { bairros: gh.bairros || {}, condominios: gh.condominios || {} }, updatedAt: gh.updatedAt }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      throw err;
+    }
+  };
+})();
+</script>
 </head>
 <body>
 <header id="topHeader">
