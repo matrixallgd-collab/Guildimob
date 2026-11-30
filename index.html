@@ -24758,17 +24758,26 @@
     btnCalor.style.cssText = "font-size:0.76rem;padding:7px 12px;border-color:rgba(239,68,68,0.55);color:#fca5a5;font-weight:800;";
     btnCalor.textContent = "🔥 Mapa de Calor";
     btnCalor.onclick = () => {
-      const orbMap = document.querySelector('[data-orb="mapa"], #btnOpenMapaM2, [onclick*="v8MapaRegionModal"]');
-      if (orbMap) orbMap.click();
-      else {
+      const allOrbs = Array.from(document.querySelectorAll(".quick-orb-item, button"));
+      const orbMap = allOrbs.find(el => /mapa\s*m²|mapa\s*m2/i.test(el.textContent || ""));
+      if (orbMap) {
+        orbMap.click();
+      } else {
         const m = document.getElementById("v8MapaRegionModal");
         if (m) m.classList.add("open");
       }
-      setTimeout(() => {
-        injectHeatmapToggleBar();
-        const hmBtn = document.getElementById("v974ModeHeat");
-        if (hmBtn) hmBtn.click();
-      }, 450);
+      // Garante ativação da camada térmica assim que o Leaflet/MapLibre terminar de montar
+      [350, 750, 1200].forEach((ms) => {
+        setTimeout(() => {
+          injectHeatmapToggleBar();
+          if (!heatModeOn) {
+            const hmBtn = document.getElementById("v974ModeHeat");
+            if (hmBtn) hmBtn.click();
+          } else {
+            renderHeatmapLayer();
+          }
+        }, ms);
+      });
     };
 
     const btnBolsa = document.createElement("button");
@@ -24796,6 +24805,337 @@
       setTimeout(bootV974, 250);
     }
   }, { passive: true });
+})();
+</script>
+
+
+<style id="guildimob-v977-carrossel-css">
+  /* 1) Carrossel horizontal limpo em linha única para TODOS os botões redondos (incluindo Páginas) */
+  .quick-orbs-row, .quick-orb-bar, .quick-orbs-track {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    gap: 12px !important;
+    padding: 6px 8px 10px !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .quick-orbs-row::-webkit-scrollbar, .feed-meta > div:last-child::-webkit-scrollbar { display: none; }
+  .quick-orbs-row .quick-orb-item {
+    flex: 0 0 auto !important;
+    scroll-snap-align: start;
+  }
+
+  /* 2) Carrossel horizontal limpo para a barra de ferramentas (Ferramentas, Grade, Mapa de Calor, Bolsa Imob) */
+  .feed-meta > div:last-child {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    max-width: 100% !important;
+    gap: 8px !important;
+    padding: 4px 2px 6px !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .feed-meta > div:last-child > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    scroll-snap-align: start;
+  }
+  @media (max-width: 640px) {
+    .feed-meta > div:last-child > span { display: none !important; }
+  }
+
+  /* 3) 2º Nível de Destaque (Empreendimentos / Lançamentos — mesmo padrão visual do Spotlight de Imóveis) */
+  #v977LaunchSpotlight {
+    position: relative;
+    width: 100%;
+    border-radius: 22px;
+    overflow: hidden;
+    margin: 18px 0 22px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: linear-gradient(135deg, rgba(11, 21, 40, 0.94), rgba(6, 13, 26, 0.98));
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+  }
+  .v977-ls-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 16px; border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    background: rgba(6, 13, 26, 0.85);
+  }
+  .v977-ls-stage {
+    position: relative; min-height: 360px; display: flex; align-items: flex-end;
+    background-size: cover; background-position: center; transition: background-image 0.45s ease;
+  }
+  .v977-ls-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(6,13,26,0.18) 0%, rgba(6,13,26,0.72) 55%, rgba(6,13,26,0.96) 100%);
+  }
+  .v977-ls-content {
+    position: relative; z-index: 2; width: 100%; padding: 20px 18px 18px;
+  }
+  .v977-ls-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+    background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #a7f3d0;
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
+  }
+  .v977-ls-title {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.55rem, 4.2vw, 2.15rem);
+    font-weight: 700; color: #fff; line-height: 1.12; margin: 0 0 6px;
+  }
+  .v977-ls-sub {
+    font-size: 0.84rem; color: #cbd5e1; margin: 0 0 14px; max-width: 680px; line-height: 1.45;
+  }
+  .v977-ls-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .v977-ls-nav {
+    position: absolute; top: 44%; transform: translateY(-50%); z-index: 5;
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(6,13,26,0.72); color: #fff; font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .v977-ls-nav.prev { left: 10px; }
+  .v977-ls-nav.next { right: 10px; }
+  .v977-ls-dots { display: flex; gap: 6px; align-items: center; }
+  .v977-ls-dot {
+    width: 8px; height: 8px; border-radius: 999px; border: none; padding: 0; cursor: pointer;
+    background: rgba(255,255,255,0.28); transition: width 0.2s ease, background 0.2s ease;
+  }
+  .v977-ls-dot.active { width: 22px; background: #d4af37; }
+  @media (max-width: 640px) {
+    .v977-ls-stage { min-height: 310px; }
+  }
+</style>
+<script id="guildimob-v977-ux-suite" data-cfasync="false">
+(function() {
+  if (window.__GUILD_V977_UX_INIT__) return;
+  window.__GUILD_V977_UX_INIT__ = true;
+
+  const LAUNCH_SPOTLIGHT_ITEMS = [
+    {
+      key: "terracota",
+      badge: "Condomínio Fechado • 155 Lotes",
+      title: "Terracota Ecoliving Residence",
+      sub: "Lotes de 275 a 500 m² na Rod. Marechal Rondon Km 333 (3 min do Alameda), 15 itens de lazer, Market 24h, Food Truck, 135 mil m² de área verde e Maquete 3D.",
+      filterTerm: "Terracota",
+      lpUrl: "terracota-bauru.html",
+      m3dUrl: "terracota-3d.html",
+      imgIdx: 1
+    },
+    {
+      key: "guestierduplex",
+      badge: "Condomínio de Casas • 41 Ativas",
+      title: "Guestier Casas Duplex",
+      sub: "Casas duplex de 126, 160, 180 e 200 m² (3 e 4 suítes) no Destino Guestier com lazer interno privativo + acesso ilimitado ao Resort Guestier Club 5 estrelas.",
+      filterTerm: "Guestier Casas Duplex",
+      lpUrl: "guestier-duplex-bauru.html",
+      m3dUrl: "",
+      imgIdx: 0
+    },
+    {
+      key: "newvalley",
+      badge: "Apartamentos, Studios & Office • 80 Un.",
+      title: "New Valley Bild — Vila Aviação",
+      sub: "Complexo mixed-use na entrada da Zona Sul de Bauru: Aptos 68,78 m², Studios 35,25 m², Lofts Duplex 54,69 m², Salas Office e Mall no térreo.",
+      filterTerm: "New Valley",
+      lpUrl: "new-valley-bild-bauru.html",
+      m3dUrl: "",
+      imgIdx: 0
+    },
+    {
+      key: "harmonis",
+      badge: "Loteamento Fechado • Alto Padrão",
+      title: "Harmonis Parque Residencial",
+      sub: "5 Clubes Completos, Clube de Golfe, Parque Urbano de +244 mil m², lago contemplativo, energia subterrânea e Maquete 3D interativa.",
+      filterTerm: "Harmonis",
+      lpUrl: "harmonis-bauru.html",
+      m3dUrl: "https://harmonis.guildimob.com/",
+      imgIdx: 0
+    },
+    {
+      key: "guestier3",
+      badge: "Condomínio Resort • Piratininga",
+      title: "Guestier Residencial Boutique III",
+      sub: "Lotes em condomínio fechado a 7 min da Av. Getúlio Vargas com Praia Privativa, Piscina Borda Infinita 50m, Buddha Spa e Cinema ao Ar Livre.",
+      filterTerm: "Guestier",
+      lpUrl: "guestier-3-bauru.html",
+      m3dUrl: "",
+      imgIdx: 0
+    },
+    {
+      key: "vittaazure",
+      badge: "Apartamentos • Zona Sul Bauru",
+      title: "Vitta Azure Residencial",
+      sub: "Apartamentos de 2 dormitórios com varanda, elevador e área de lazer completa no eixo de valorização da Zona Sul de Bauru.",
+      filterTerm: "Azure",
+      lpUrl: "vitta-azure-bauru.html",
+      m3dUrl: "",
+      imgIdx: 0
+    },
+    {
+      key: "mercadaogourmet",
+      badge: "Polo Gastronômico • 73 Operações",
+      title: "Mercadão Gourmet Bauru",
+      sub: "Centro gastronômico e comercial âncora no eixo Piratininga / Rodovia com 73 restaurantes, empórios e alto fluxo qualificado.",
+      filterTerm: "Mercadão",
+      lpUrl: "mercadao-gourmet-bauru.html",
+      m3dUrl: "",
+      imgIdx: 0
+    }
+  ];
+
+  let curSlide = 0;
+  let autoTimer = null;
+
+  const resolveProjectCover = (item) => {
+    try {
+      const pool = (typeof CONDO_LAZER_B64 !== "undefined" && CONDO_LAZER_B64[item.key]) ? CONDO_LAZER_B64[item.key] : null;
+      if (Array.isArray(pool) && pool.length) return pool[Math.min(item.imgIdx || 0, pool.length - 1)];
+    } catch (e) {}
+    return "";
+  };
+
+  const mountLaunchSpotlight = () => {
+    const stream = document.getElementById("streamingContainer");
+    if (!stream || !stream.children.length) return;
+    if (document.getElementById("v977LaunchSpotlight")) return;
+
+    const box = document.createElement("section");
+    box.id = "v977LaunchSpotlight";
+    box.setAttribute("aria-label", "Empreendimentos em Destaque");
+
+    // Insere LOGO ABAIXO do 1º bloco (Destaque de Imóveis dos Proprietários/Parcerias) — mantendo a prioridade no topo!
+    const firstHero = stream.firstElementChild;
+    if (firstHero) firstHero.insertAdjacentElement("afterend", box);
+    else stream.appendChild(box);
+
+    const renderSlide = (idx) => {
+      curSlide = (idx + LAUNCH_SPOTLIGHT_ITEMS.length) % LAUNCH_SPOTLIGHT_ITEMS.length;
+      const it = LAUNCH_SPOTLIGHT_ITEMS[curSlide];
+      const cover = resolveProjectCover(it);
+      const bgStyle = cover
+        ? `background-image:url('${cover}');`
+        : `background:radial-gradient(circle at 75% 20%, rgba(212,175,55,0.28), #07172c 70%);`;
+
+      box.innerHTML =
+        '<div class="v977-ls-header">' +
+          '<div style="display:flex;align-items:center;gap:8px;"><strong class="serif gold-text" style="font-size:1.02rem;">🚀 Empreendimentos em Destaque</strong><span style="font-size:0.72rem;color:#94a3b8;">(' + (curSlide + 1) + '/' + LAUNCH_SPOTLIGHT_ITEMS.length + ')</span></div>' +
+          '<div class="v977-ls-dots">' +
+            LAUNCH_SPOTLIGHT_ITEMS.map((_, di) => `<button type="button" class="v977-ls-dot ${di===curSlide?'active':''}" data-di="${di}" aria-label="Slide ${di+1}"></button>`).join("") +
+          '</div>' +
+        '</div>' +
+        '<div class="v977-ls-stage" style="' + bgStyle + '">' +
+          '<div class="v977-ls-scrim"></div>' +
+          '<button type="button" class="v977-ls-nav prev" id="v977LsPrev" aria-label="Anterior">‹</button>' +
+          '<button type="button" class="v977-ls-nav next" id="v977LsNext" aria-label="Próximo">›</button>' +
+          '<div class="v977-ls-content">' +
+            '<span class="v977-ls-badge">' + it.badge + '</span>' +
+            '<h3 class="v977-ls-title">' + it.title + '</h3>' +
+            '<p class="v977-ls-sub">' + it.sub + '</p>' +
+            '<div class="v977-ls-actions">' +
+              '<button type="button" class="btn-gold" id="v977LsUnits" style="padding:9px 15px;font-size:0.8rem;">🏠 Ver Unidades</button>' +
+              '<a class="btn-glass" href="' + it.lpUrl + '" style="padding:9px 14px;font-size:0.8rem;text-decoration:none;border-color:rgba(212,175,55,0.5);color:#fef3c7;">✨ Página Oficial</a>' +
+              (it.m3dUrl ? '<a class="btn-glass" href="' + it.m3dUrl + '" style="padding:9px 14px;font-size:0.8rem;text-decoration:none;border-color:rgba(52,211,153,0.55);color:#a7f3d0;">🎮 Maquete 3D</a>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById("v977LsPrev").onclick = () => { renderSlide(curSlide - 1); resetAuto(); };
+      document.getElementById("v977LsNext").onclick = () => { renderSlide(curSlide + 1); resetAuto(); };
+      document.getElementById("v977LsUnits").onclick = () => {
+        const inp = document.getElementById("searchInput");
+        if (inp) {
+          inp.value = it.filterTerm;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+          window.scrollTo({ top: 320, behavior: "smooth" });
+        }
+      };
+      box.querySelectorAll(".v977-ls-dot").forEach(d => {
+        d.onclick = () => { renderSlide(Number(d.getAttribute("data-di"))); resetAuto(); };
+      });
+    };
+
+    const resetAuto = () => {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        if (!document.getElementById("v977LaunchSpotlight")) { clearInterval(autoTimer); return; }
+        renderSlide(curSlide + 1);
+      }, 5500);
+    };
+
+    // Suporte a deslize (swipe) no celular
+    let touchX = 0;
+    box.addEventListener("touchstart", e => { if (e.touches[0]) touchX = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", e => {
+      if (!e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 45) { renderSlide(dx < 0 ? curSlide + 1 : curSlide - 1); resetAuto(); }
+    }, { passive: true });
+
+    renderSlide(0);
+    resetAuto();
+  };
+
+  // Observa renderização da vitrine (com debounce leve) para manter o 2º Destaque sempre posicionado após o 1º Destaque
+  let mTimer = null;
+  const scheduleMount = () => { clearTimeout(mTimer); mTimer = setTimeout(mountLaunchSpotlight, 220); };
+  const streamEl = document.getElementById("streamingContainer");
+  if (streamEl && typeof MutationObserver !== "undefined") {
+    new MutationObserver(scheduleMount).observe(streamEl, { childList: true });
+  }
+
+  // 4) Auto-ocultar suavemente a faixa superior ("Quer saber quanto vale...") após 6s + adicionar Orbe "💰 Avaliar" no carrossel
+  const polishTopBannerAndAvaliarOrb = () => {
+    // 4a. Encontra e recolhe suavemente a faixa superior após 6 segundos
+    const allDivs = Array.from(document.querySelectorAll("div, a, section"));
+    const topBanner = allDivs.find(el => {
+      const txt = (el.textContent || "").trim();
+      return txt.includes("Quer saber quanto vale seu imóvel") && txt.length < 180 && el.offsetHeight > 0 && el.offsetHeight < 120;
+    });
+    if (topBanner && !topBanner.__v977AutoHide) {
+      topBanner.__v977AutoHide = true;
+      topBanner.style.transition = "max-height 0.45s ease, opacity 0.4s ease, padding 0.45s ease, margin 0.45s ease";
+      topBanner.style.overflow = "hidden";
+      topBanner.style.maxHeight = (topBanner.scrollHeight + 20) + "px";
+      setTimeout(() => {
+        topBanner.style.opacity = "0";
+        topBanner.style.maxHeight = "0px";
+        topBanner.style.paddingTop = "0px";
+        topBanner.style.paddingBottom = "0px";
+        topBanner.style.marginTop = "0px";
+        topBanner.style.marginBottom = "0px";
+        topBanner.style.borderWidth = "0px";
+        setTimeout(() => { topBanner.style.display = "none"; }, 480);
+      }, 6000);
+    }
+
+    // 4b. Adiciona orbe redondo "Avaliar" (Quanto Vale Seu Imóvel) no mesmo carrossel horizontal dos outros orbes
+    const orbsRow = document.querySelector(".quick-orbs-row");
+    if (orbsRow && !document.getElementById("btnOrbAvaliarGratis")) {
+      const orb = document.createElement("button");
+      orb.type = "button";
+      orb.id = "btnOrbAvaliarGratis";
+      orb.className = "quick-orb-item";
+      orb.title = "Simule grátis quanto vale seu imóvel em Bauru ou Piratininga";
+      orb.innerHTML =
+        '<span class="quick-orb-circle" style="border-color:rgba(52,211,153,0.65);box-shadow:0 0 14px rgba(16,185,129,0.28);color:#6ee7b7;">' +
+          '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>' +
+        '</span>' +
+        '<span class="quick-orb-label">Avaliar</span>';
+      orb.onclick = () => { window.location.href = "quanto-vale-meu-imovel-bauru.html"; };
+      orbsRow.appendChild(orb);
+    }
+  };
+  document.addEventListener("DOMContentLoaded", polishTopBannerAndAvaliarOrb);
+  setTimeout(polishTopBannerAndAvaliarOrb, 500);
+
+  document.addEventListener("DOMContentLoaded", scheduleMount);
+  setTimeout(mountLaunchSpotlight, 900);
 })();
 </script>
 
