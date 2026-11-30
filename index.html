@@ -24545,27 +24545,78 @@
     const mp = window._v922Map || window._v98ExtMap;
     if (!mp || typeof L === "undefined") return;
     if (heatLayer) { try { mp.removeLayer(heatLayer); } catch (e) {} heatLayer = null; }
+    const oldLeg = document.getElementById("v976ThermalLegend");
+    if (oldLeg) oldLeg.remove();
     if (!heatModeOn) return;
 
     heatLayer = L.layerGroup().addTo(mp);
     const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
 
-    GROWTH_VECTORS.forEach((vec) => {
-      // Halo externo + núcleo de calor (GPU leve, sem plugins pesados)
-      L.circle([vec.lat, vec.lng], { radius: vec.radiusM, color: vec.color, weight: 1.5, fillColor: vec.color, fillOpacity: 0.14 }).addTo(heatLayer);
-      L.circle([vec.lat, vec.lng], { radius: vec.radiusM * 0.55, color: vec.color, weight: 2, fillColor: vec.color, fillOpacity: 0.28 }).addTo(heatLayer);
+    // Camada Térmica Real (múltiplos anéis suaves de temperatura: Azul -> Verde -> Amarelo -> Laranja -> Vermelho Incandescente)
+    const thermalSpots = [
+      // Eixo Nações Unidas / Vila Aviação (Explosão Vermelho-Laranja)
+      { lat: -22.346, lng: -49.054, r: 2800, temp: "hot" },
+      { lat: -22.352, lng: -49.058, r: 1900, temp: "hot" },
+      // Eixo Piratininga / Guestier / Harmonis (Explosão Vermelho-Laranja-Dourado)
+      { lat: -22.392, lng: -49.110, r: 3400, temp: "hot" },
+      { lat: -22.371, lng: -49.041, r: 2200, temp: "warm" },
+      // Divisa Agudos / SP-300 / Terracota / Alameda (Aquecido Laranja-Amarelo)
+      { lat: -22.393, lng: -49.024, r: 2900, temp: "warm" },
+      { lat: -22.372, lng: -49.027, r: 1800, temp: "warm" },
+      // Zona Sul Consolidada (Amarelo-Verde)
+      { lat: -22.336, lng: -49.064, r: 2100, temp: "mid" },
+      // Eixo Boulevard / Nações Norte (Verde-Ciano)
+      { lat: -22.313, lng: -49.060, r: 2200, temp: "cool" }
+    ];
 
+    const palettes = {
+      hot:  ["#ef4444", "#f97316", "#facc15", "#22c55e"],
+      warm: ["#f97316", "#facc15", "#84cc16", "#06b6d4"],
+      mid:  ["#facc15", "#22c55e", "#06b6d4", "#3b82f6"],
+      cool: ["#22c55e", "#06b6d4", "#3b82f6", "#6366f1"]
+    };
+
+    thermalSpots.forEach((sp) => {
+      const cols = palettes[sp.temp] || palettes.mid;
+      // 4 anéis concêntricos sem borda simulando mancha térmica suave de radar meteorológico
+      const radii = [sp.r * 1.15, sp.r * 0.82, sp.r * 0.52, sp.r * 0.26];
+      const ops   = [0.13, 0.20, 0.28, 0.38];
+      for (let i = 0; i < 4; i++) {
+        L.circle([sp.lat, sp.lng], {
+          radius: radii[i], stroke: false,
+          fillColor: cols[3 - i], fillOpacity: ops[i], interactive: false
+        }).addTo(heatLayer);
+      }
+    });
+
+    // Pinos clicáveis com taxa de valorização por vetor
+    GROWTH_VECTORS.forEach((vec) => {
       const appr = heatHorizon === "12" ? vec.appr12 : (heatHorizon === "72" ? vec.appr72 : vec.appr36);
       const countHere = props.filter(p => normS([p.titulo, p.bairro, p.condominio, p.cidade].join(" ")).includes(normS(vec.filterTerm))).length;
-
       const icon = L.divIcon({
         className: "v974-heat-pin",
-        html: `<div style="background:rgba(6,13,26,0.92);border:2px solid ${vec.color};color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.5);">🔥 ${appr}</div>`,
-        iconSize: [120, 26], iconAnchor: [60, 13]
+        html: `<div style="background:rgba(6,13,26,0.92);border:2px solid ${vec.color};color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,0.6);">🔥 ${appr}</div>`,
+        iconSize: [128, 26], iconAnchor: [64, 13]
       });
       const mk = L.marker([vec.lat, vec.lng], { icon }).addTo(heatLayer);
       mk.on("click", () => showVectorSummaryCard(vec, appr, countHere));
     });
+
+    // Ajusta zoom para enquadrar Bauru + Piratininga + Divisa Agudos
+    try { mp.fitBounds([[-22.415, -49.145], [-22.295, -49.005]], { padding: [24, 24] }); } catch (e) {}
+
+    // Barra de Legenda Térmica (Temperatura de Valorização)
+    const bar = document.getElementById("v974HeatBar");
+    if (bar) {
+      const leg = document.createElement("div");
+      leg.id = "v976ThermalLegend";
+      leg.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 12px;background:rgba(6,13,26,0.92);border-bottom:1px solid rgba(255,255,255,0.1);font-size:0.68rem;color:#cbd5e1;";
+      leg.innerHTML =
+        '<strong style="color:#f4d26a;">🌡️ Temperatura:</strong>' +
+        '<span style="display:inline-block;width:110px;height:8px;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#06b6d4,#22c55e,#facc15,#f97316,#ef4444);"></span>' +
+        '<span>Estável → <strong style="color:#fca5a5;">Explosão de Valorização</strong> (toque nos pinos 🔥)</span>';
+      bar.insertAdjacentElement("afterend", leg);
+    }
   };
 
   const showVectorSummaryCard = (vec, appr, countHere) => {
@@ -24607,7 +24658,7 @@
   const injectHeatmapToggleBar = () => {
     const modal = document.getElementById("v8MapaRegionModal");
     if (!modal || document.getElementById("v974HeatBar")) return;
-    const header = modal.querySelector(".modal-header, header, div");
+    const sheet = modal.querySelector(".v8-mapa-sheet") || modal; const header = sheet.firstElementChild || sheet;
     if (!header) return;
     const bar = document.createElement("div");
     bar.id = "v974HeatBar";
@@ -24644,10 +24695,99 @@
   };
 
   // Boot leve e não-intrusivo
+  // Modal Geral da Bolsa Imobiliária Regional (4 Eixos + Gatilhos)
+  let bolsaModalEl = null;
+  const openBolsaImobiliariaModal = () => {
+    if (!bolsaModalEl) {
+      bolsaModalEl = document.createElement("div");
+      bolsaModalEl.id = "v975BolsaModal";
+      bolsaModalEl.style.cssText = "position:fixed;inset:0;z-index:99994;background:rgba(4,9,20,0.92);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:14px;";
+      document.body.appendChild(bolsaModalEl);
+    }
+    bolsaModalEl.style.display = "flex";
+    const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
+    const cardsHtml = GROWTH_VECTORS.map(v => {
+      const cnt = props.filter(p => normS([p.titulo, p.bairro, p.condominio, p.cidade].join(" ")).includes(normS(v.filterTerm))).length;
+      return `<div style="padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid ${v.color}66;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:#fff;font-size:0.9rem;">${v.nome}</strong>
+          <span style="padding:3px 9px;border-radius:999px;background:${v.color}28;border:1px solid ${v.color};color:#fff;font-size:0.72rem;font-weight:800;">36m: ${v.appr36}</span>
+        </div>
+        <div style="font-size:0.74rem;color:#6ee7b7;margin:4px 0;">12–24m: ${v.appr12} • 5–6 anos: ${v.appr72} • Maturação: ${v.maturacao}</div>
+        <div style="font-size:0.74rem;color:#cbd5e1;margin-bottom:8px;">${v.gatilhos}</div>
+        <button type="button" class="v975-bolsa-go btn-glass" data-term="${v.filterTerm}" style="font-size:0.72rem;padding:5px 10px;border-color:rgba(212,175,55,0.5);color:#f4d26a;">🏠 Ver ${cnt || "imóveis"} nesta região</button>
+      </div>`;
+    }).join("");
+
+    bolsaModalEl.innerHTML =
+      '<div style="width:100%;max-width:860px;max-height:90vh;background:#0a1628;border:1px solid rgba(212,175,55,0.45);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#f8fafc;">' +
+        '<div style="padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<div><strong style="font-size:1.1rem;color:#f4d26a;">📊 Bolsa Imobiliária — Bauru, Piratininga &amp; Agudos</strong>' +
+          '<div style="font-size:0.74rem;color:#94a3b8;">Índice dinâmico de vetores de valorização, gatilhos e maturação</div></div>' +
+          '<button type="button" id="v975CloseBolsa" class="btn-glass" style="padding:6px 11px;">✕</button>' +
+        '</div>' +
+        '<div style="padding:14px 18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;">' +
+          cardsHtml +
+          '<div style="font-size:0.7rem;color:#94a3b8;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:10px;">ℹ️ Estimativa baseada em histórico de mercado, tabelas vigentes e gatilhos regionais. Para simular lucro individual de compra e revenda, abra qualquer imóvel e clique em <strong>📈 Gráfico de Valorização</strong>.</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("v975CloseBolsa").onclick = () => { bolsaModalEl.style.display = "none"; };
+    bolsaModalEl.querySelectorAll(".v975-bolsa-go").forEach(b => {
+      b.onclick = () => {
+        bolsaModalEl.style.display = "none";
+        const inp = document.getElementById("searchInput");
+        if (inp) {
+          inp.value = b.getAttribute("data-term") || "";
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      };
+    });
+  };
+
+  // Botões diretos na barra rápida (ao lado de "Ferramentas" e "Grade") sem alterar o layout principal!
+  const injectHomeDirectButtons = () => {
+    const gradeBtn = document.getElementById("btnToggleViewMode");
+    if (!gradeBtn || document.getElementById("v975BtnHomeCalor")) return;
+
+    const btnCalor = document.createElement("button");
+    btnCalor.type = "button";
+    btnCalor.id = "v975BtnHomeCalor";
+    btnCalor.className = "btn-glass";
+    btnCalor.style.cssText = "font-size:0.76rem;padding:7px 12px;border-color:rgba(239,68,68,0.55);color:#fca5a5;font-weight:800;";
+    btnCalor.textContent = "🔥 Mapa de Calor";
+    btnCalor.onclick = () => {
+      const orbMap = document.querySelector('[data-orb="mapa"], #btnOpenMapaM2, [onclick*="v8MapaRegionModal"]');
+      if (orbMap) orbMap.click();
+      else {
+        const m = document.getElementById("v8MapaRegionModal");
+        if (m) m.classList.add("open");
+      }
+      setTimeout(() => {
+        injectHeatmapToggleBar();
+        const hmBtn = document.getElementById("v974ModeHeat");
+        if (hmBtn) hmBtn.click();
+      }, 450);
+    };
+
+    const btnBolsa = document.createElement("button");
+    btnBolsa.type = "button";
+    btnBolsa.id = "v975BtnHomeBolsa";
+    btnBolsa.className = "btn-glass";
+    btnBolsa.style.cssText = "font-size:0.76rem;padding:7px 12px;border-color:rgba(212,175,55,0.55);color:#f4d26a;font-weight:800;";
+    btnBolsa.textContent = "📈 Bolsa Imob";
+    btnBolsa.onclick = openBolsaImobiliariaModal;
+
+    gradeBtn.insertAdjacentElement("afterend", btnBolsa);
+    gradeBtn.insertAdjacentElement("afterend", btnCalor);
+  };
+
   const bootV974 = () => {
     injectRadarButtonInEntorno();
     injectValorizacaoButton();
     injectHeatmapToggleBar();
+    injectHomeDirectButtons();
   };
   document.addEventListener("DOMContentLoaded", bootV974);
   setTimeout(bootV974, 900);
