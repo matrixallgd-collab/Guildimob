@@ -67,6 +67,20 @@
   .bar-track { height:13px; border-radius:999px; background:rgba(15,23,42,0.92); overflow:hidden; margin-top:4px; }
   .bar-fill { height:100%; border-radius:999px; transition:width 0.35s ease; }
   .links-bar { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+
+/* === V9.61 TURBO GPU & SMOOTH SCROLL (100% GRÁTIS) === */
+section.glass { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+section.glass:first-of-type { content-visibility: visible; }
+@media (max-width: 768px) {
+  .topbar, .glass, .hero-badge, .shorts-pill, .shorts-ext, .float-bar {
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
 </style>
 
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -79,9 +93,10 @@
   <meta name="twitter:title" content="Comprar Imóvel ou Deixar na Renda Fixa (CDI / Selic) em Bauru? — GUILD IMOB">
   <meta name="twitter:description" content="Simule ao vivo com a Selic, CDI e IPCA oficiais do Banco Central: vale mais a pena comprar imóvel/lote em Bauru e Piratininga ou deixar o dinheiro na Renda Fixa?">
   <meta name="twitter:image" content="https://guildimob.com/favicon-96x96.png">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
 </head><body>
 <header>
-  <a class="brand" href="https://guildimob.com/"><img src="https://guildimob.com/favicon-48x48.png" alt="GUILD IMOB" onerror="this.style.display='none'"><span>GUILD IMOB <small>CRECI J-50143 • Bauru &amp; Piratininga</small></span></a>
+  <a class="brand" href="https://guildimob.com/"><img src="https://guildimob.com/favicon-48x48.png" alt="GUILD IMOB" onerror="this.style.display='none'" decoding="async"><span>GUILD IMOB <small>CRECI J-50143 • Bauru &amp; Piratininga</small></span></a>
   <div class="nav">
     <a class="nb" href="https://guildimob.com/">🏠 Imóveis</a>
     <a class="nb" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Avaliador</a>
@@ -291,6 +306,16 @@
     }
   }, true);
 })();
+</script>
+
+
+<!-- V9.61 PWA Service Worker (Network-First HTML + Cache-First Assets, 100% Grátis) -->
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/usercontent\.goog$/i.test(location.hostname)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  }, { passive: true });
+}
 </script>
 
 </body></html>

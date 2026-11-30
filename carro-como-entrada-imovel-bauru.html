@@ -81,6 +81,20 @@
     font-size:0.86rem; outline:none;
   }
   input[type=search]:focus, input[type=text]:focus { border-color:#D4AF37; box-shadow:0 0 0 3px rgba(212,175,55,0.15); }
+
+/* === V9.61 TURBO GPU & SMOOTH SCROLL (100% GRÁTIS) === */
+section.glass { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+section.glass:first-of-type { content-visibility: visible; }
+@media (max-width: 768px) {
+  .topbar, .glass, .hero-badge, .shorts-pill, .shorts-ext, .float-bar {
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
 </style>
 
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -93,9 +107,10 @@
   <meta name="twitter:title" content="Use seu Carro (Tabela FIPE) como Entrada de Imóvel ou Lote em Bauru — GUILD IMOB">
   <meta name="twitter:description" content="Consulte gratuitamente a Tabela FIPE oficial do seu carro ou moto ao vivo e descubra o valor do imóvel ou lote que você consegue comprar como entrada em Bauru e Piratininga.">
   <meta name="twitter:image" content="https://guildimob.com/favicon-96x96.png">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
 </head><body>
 <header>
-  <a class="brand" href="https://guildimob.com/"><img src="https://guildimob.com/favicon-48x48.png" alt="GUILD IMOB" onerror="this.style.display='none'"><span>GUILD IMOB <small>CRECI J-50143 • Bauru &amp; Piratininga</small></span></a>
+  <a class="brand" href="https://guildimob.com/"><img src="https://guildimob.com/favicon-48x48.png" alt="GUILD IMOB" onerror="this.style.display='none'" decoding="async"><span>GUILD IMOB <small>CRECI J-50143 • Bauru &amp; Piratininga</small></span></a>
   <div class="nav">
     <a class="nb" href="https://guildimob.com/">🏠 Imóveis</a>
     <a class="nb" href="https://guildimob.com/quanto-vale-meu-imovel-bauru.html">💰 Avaliador</a>
@@ -412,6 +427,16 @@
     }
   }, true);
 })();
+</script>
+
+
+<!-- V9.61 PWA Service Worker (Network-First HTML + Cache-First Assets, 100% Grátis) -->
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/usercontent\.goog$/i.test(location.hostname)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  }, { passive: true });
+}
 </script>
 
 </body></html>
