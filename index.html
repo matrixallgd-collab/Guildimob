@@ -4094,7 +4094,7 @@
       <!-- GAVETA 3: LANÇAMENTOS (CARDS HORIZONTAIS COM SELO "ABRIR MAQUETE 3D") -->
       <div class="compact-drawer" id="drawerLancamentos" role="region" aria-label="Condomínios de Lançamento">
         <div class="drawer-head">
-          <span class="drawer-title">🚀 Condomínios de Lançamento</span>
+          <span class="drawer-title">🚀 Lançamentos Imobiliários</span>
           <button type="button" class="drawer-close-mini" data-close-drawer>Fechar ✕</button>
         </div>
         <div class="launch-drawer-track" id="launchDrawerTrack"></div>
@@ -6493,6 +6493,7 @@
         id: "harmonis",
         condoKey: "harmonis",
         nome: "Harmonis Parque Residencial",
+        categoriaEmpreendimento: "LOTEAMENTO_FECHADO",
         cidade: "Bauru - SP",
         status: "LANCAMENTO",
         descontoAvistaPct: 15,
@@ -6506,6 +6507,7 @@
         id: "guestier3",
         condoKey: "guestier3",
         nome: "Guestier Residencial Boutique III",
+        categoriaEmpreendimento: "CONDOMINIO_FECHADO",
         cidade: "Piratininga - SP",
         status: "LANCAMENTO",
         descontoAvistaPct: 5,
@@ -6519,6 +6521,7 @@
         id: "newvalley",
         condoKey: "newvalley",
         nome: "New Valley Bild — Vila Aviação",
+        categoriaEmpreendimento: "APARTAMENTO",
         cidade: "Bauru - SP",
         status: "PRE_LANCAMENTO",
         descontoAvistaPct: 0,
@@ -7278,19 +7281,35 @@
         const cover = (CONDO_LAZER_B64[lazerKey] && CONDO_LAZER_B64[lazerKey][0]) || CONDO_PLANTAS_B64[key] || ASSET_DEMO_1;
         const maqUrl = cfg.maqueteUrl || resolveMapa3dUrlForProperty({ bairro: cfg.nome, titulo: cfg.nome }, key) || "";
         const minAvista = lots.length ? Math.min(...lots.map(x => x.valorAVista || x.valor || 0)) : 0;
+        const catCode = String(cfg.categoriaEmpreendimento || (cfg.isVertical ? "APARTAMENTO" : "CONDOMINIO_FECHADO")).toUpperCase();
+        const isVertCat = Boolean(cfg.isVertical || catCode === "APARTAMENTO" || catCode === "COMERCIAL");
+        const catLabelMap = {
+          APARTAMENTO: "🏢 Apartamentos",
+          CONDOMINIO_FECHADO: "🏰 Condomínio Fechado",
+          LOTEAMENTO_FECHADO: "🌳 Loteamento Fechado",
+          LOTEAMENTO_ABERTO: "🗺️ Loteamento Aberto",
+          COMERCIAL: "🏬 Comercial"
+        };
+        const catBadge = catLabelMap[catCode] || (isVertCat ? "🏢 Apartamentos" : "🏰 Condomínio");
+        const unitWord = isVertCat ? "unidades" : "lotes";
+        const btnWord = isVertCat ? "Ver Unidades" : "Ver Lotes";
+        const isReal3D = maqUrl && !maqUrl.endsWith(".html");
+        const topBadgeTxt = isReal3D ? "🎮 Abrir Maquete 3D" : "🏢 Ver Página Oficial";
+        const sideBtnTxt = isReal3D ? "3D ↗" : "Página ↗";
         return `
           <div class="launch-mini-card">
             <div class="launch-mini-media">
-              ${maqUrl ? `<a class="badge-maquete-3d-top" href="${escapeHtml(maqUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎮 Abrir Maquete 3D</a>` : ""}
+              ${maqUrl ? `<a class="badge-maquete-3d-top" href="${escapeHtml(maqUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation();">${topBadgeTxt}</a>` : ""}
               <img src="${escapeHtml(cover)}" alt="${escapeHtml(cfg.nome)}" loading="lazy">
             </div>
             <div class="launch-mini-body">
+              <div style="font-size:0.66rem;font-weight:800;color:#6ee7b7;letter-spacing:0.03em;margin-bottom:2px;">${catBadge}</div>
               <h4 class="launch-mini-title">${escapeHtml(cfg.nome)}</h4>
-              <div class="launch-mini-sub">📍 ${escapeHtml(cfg.cidade || "Bauru - SP")} • ${lots.length} lotes</div>
+              <div class="launch-mini-sub">📍 ${escapeHtml(cfg.cidade || "Bauru - SP")} • ${lots.length} ${unitWord}</div>
               ${minAvista ? `<div style="font-size:0.72rem;color:var(--gold-300);font-weight:700;">A partir de ${formatBRL(minAvista)}</div>` : ""}
               <div style="display:flex;gap:5px;margin-top:auto;padding-top:4px;">
-                <button type="button" class="btn-gold" data-drawer-launch-filter="${escapeHtml(key)}" style="flex:1;padding:6px 8px;font-size:0.72rem;">Ver Lotes</button>
-                ${maqUrl ? `<a class="btn-glass" href="${escapeHtml(maqUrl)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:0.72rem;text-decoration:none;border-color:rgba(52,211,153,0.5);color:#6ee7b7;">3D ↗</a>` : ""}
+                <button type="button" class="btn-gold" data-drawer-launch-filter="${escapeHtml(key)}" style="flex:1;padding:6px 8px;font-size:0.72rem;">${btnWord}</button>
+                ${maqUrl ? `<a class="btn-glass" href="${escapeHtml(maqUrl)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:0.72rem;text-decoration:none;">${sideBtnTxt}</a>` : ""}
               </div>
             </div>
           </div>`;
@@ -11600,16 +11619,16 @@
             <div style="padding:14px;display:flex;flex-direction:column;gap:8px;flex:1;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span class="tarja-badge ${tarjaCls}">${tarjaTxt}</span>
-                <span style="font-size:0.74rem;color:var(--gold-300);font-weight:700;">${lots.length} lotes disponíveis</span>
+                <span style="font-size:0.74rem;color:var(--gold-300);font-weight:700;">${lots.length} ${(cfg.isVertical || cfg.categoriaEmpreendimento === "APARTAMENTO") ? "unidades disponíveis" : "lotes disponíveis"}</span>
               </div>
               <h3 class="serif" style="margin:0;font-size:1.15rem;">${escapeHtml(cfg.nome)}</h3>
               <div style="font-size:0.78rem;color:var(--text-secondary);">📍 ${escapeHtml(cfg.cidade || "Bauru - SP")} ${minAvista ? `• A partir de <strong style="color:#6ee7b7;">${formatBRL(minAvista)} à vista</strong> (-${cfg.descontoAvistaPct || 0}%)` : ""}</div>
               <p style="font-size:0.78rem;color:var(--text-muted);margin:0;line-height:1.4;">${escapeHtml(cfg.descricaoBase || "")}</p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px;">
-                <button type="button" class="btn-gold" data-view-launch="${escapeHtml(key)}" style="flex:1;">🔎 Ver Lotes (${lots.length})</button>
+                <button type="button" class="btn-gold" data-view-launch="${escapeHtml(key)}" style="flex:1;">🔎 ${(cfg.isVertical || cfg.categoriaEmpreendimento === "APARTAMENTO") ? "Ver Unidades" : "Ver Lotes"} (${lots.length})</button>
                 ${plantaUrl || CONDO_PLANTAS_B64[key] ? `<button type="button" class="btn-glass" data-dl-launch-planta="${escapeHtml(key)}" title="Planta Baixa">🗺️ Planta</button>` : ""}
                 ${ebookUrl ? `<a class="btn-glass" href="${escapeHtml(ebookUrl)}" target="_blank" rel="noopener">📖 E-book</a>` : ""}
-                ${cfg.maqueteUrl ? `<a class="btn-glass" href="${escapeHtml(cfg.maqueteUrl)}" target="_blank" rel="noopener">🎮 3D</a>` : ""}
+                ${cfg.maqueteUrl ? `<a class="btn-glass" href="${escapeHtml(cfg.maqueteUrl)}" target="_blank" rel="noopener">${cfg.maqueteUrl.endsWith(".html") ? "🏢 Página" : "🎮 3D"}</a>` : ""}
               </div>
             </div>
           </div>
