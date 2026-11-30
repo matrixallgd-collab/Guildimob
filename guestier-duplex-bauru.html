@@ -552,6 +552,86 @@ section.glass:first-of-type { content-visibility: visible; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
+
+  /* Radar de Deslocamento & Entorno */
+  .entorno-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; margin-top: 14px; }
+  @media (max-width: 880px) { .entorno-grid { grid-template-columns: 1fr; } }
+  .radar-box {
+    background: radial-gradient(circle at 50% 62%, rgba(122, 92, 132, 0.28), rgba(14, 10, 16, 0.94) 72%);
+    border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 20px; padding: 14px;
+    position: relative; overflow: hidden;
+  }
+  .radar-svg { width: 100%; height: auto; display: block; border-radius: 14px; }
+  .radar-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.76rem; color: var(--muted);
+  }
+  .poi-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .poi-btn {
+    padding: 7px 13px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid rgba(212,175,55,0.3);
+    cursor: pointer; transition: all .15s ease;
+  }
+  .poi-btn.active, .poi-btn:hover { background: linear-gradient(135deg, #F3E2B3, #D4AF37); color: #161018; border-color: transparent; }
+  .poi-list { display: grid; gap: 9px; max-height: 410px; overflow-y: auto; padding-right: 4px; }
+  .poi-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 13px; border-radius: 15px; background: rgba(20, 14, 22, 0.72);
+    border: 1px solid rgba(212, 175, 55, 0.22); cursor: pointer; transition: all .15s ease;
+  }
+  .poi-card:hover, .poi-card.active { border-color: #D4AF37; background: rgba(122, 92, 132, 0.24); transform: translateY(-1px); }
+  .poi-info strong { display: block; color: #fff; font-size: 0.86rem; }
+  .poi-info small { color: var(--muted); font-size: 0.72rem; display: block; margin-top: 2px; }
+  .poi-meta { text-align: right; flex-shrink: 0; }
+  .poi-time {
+    display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+    background: rgba(212, 175, 55, 0.16); color: #F3E2B3; border: 1px solid rgba(212, 175, 55, 0.42);
+  }
+  .poi-link { display: block; margin-top: 4px; font-size: 0.69rem; color: #F3E2B3; text-decoration: none; font-weight: 700; }
+  .poi-link:hover { text-decoration: underline; }
+
+  /* Tecnologia, Engenharia & Concierge */
+  .tech-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 16px; }
+  .tech-tab {
+    padding: 9px 15px; border-radius: 12px; font-size: 0.78rem; font-weight: 800;
+    background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid rgba(212,175,55,0.3);
+    cursor: pointer; transition: all .15s ease;
+  }
+  .tech-tab.active, .tech-tab:hover { background: linear-gradient(135deg, #F3E2B3, #D4AF37); color: #161018; border-color: transparent; }
+  .tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 820px) { .tech-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 540px) { .tech-grid { grid-template-columns: 1fr; } }
+  .tech-card {
+    background: rgba(20, 14, 22, 0.74); border: 1px solid rgba(212, 175, 55, 0.24);
+    border-radius: 16px; padding: 14px; transition: border-color .15s ease;
+  }
+  .tech-card:hover { border-color: #D4AF37; }
+  .tech-ico { font-size: 1.35rem; margin-bottom: 6px; display: block; }
+  .tech-card strong { display: block; color: #F3E2B3; font-size: 0.88rem; margin-bottom: 4px; }
+  .tech-card p { margin: 0; font-size: 0.77rem; color: var(--muted); line-height: 1.48; }
+
+
+/* === V9.64 MOBILE VIEWPORT LOCK (ZERO ESTOURO HORIZONTAL NO ANDROID/IOS) === */
+html, body { max-width: 100% !important; overflow-x: hidden !important; overflow-x: clip !important; }
+.topbar, .wrap, main, section, .glass, .hero-grid, .hero-grid > *, .vip-grid, .vip-grid > *, .dual-grid, .dual-grid > *, .club-photos, .lots-grid, .srv-grid {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.topbar { width: 100% !important; }
+.wrap { width: 100% !important; grid-template-columns: minmax(0, 1fr) !important; }
+.eyebrow { max-width: 100% !important; white-space: normal !important; line-height: 1.35; }
+img, iframe, canvas, svg { max-width: 100% !important; }
+section.glass { content-visibility: visible !important; contain-intrinsic-size: none !important; }
+@media (max-width: 640px) {
+  .wrap { padding: 12px 10px !important; gap: 14px !important; }
+  .glass { padding: 15px 13px !important; border-radius: 18px !important; }
+  .topbar { padding: 10px 12px !important; }
+  .btn { max-width: 100% !important; white-space: normal !important; text-align: center; }
+  .reel-frame, .shorts-frame { max-width: min(320px, 100%) !important; width: 100% !important; }
+}
+
 </style>
 
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -681,6 +761,27 @@ section.glass:first-of-type { content-visibility: visible; }
   </section>
 
   <!-- 4. IMPLANTAÇÃO & MAPA DAS 72 UNIDADES EM CARROSSEL LATERAL -->
+<!-- TECNOLOGIA, ENGENHARIA INTELIGENTE & CONCIERGE 5 ESTRELAS -->
+  <section class="sec-card" id="tecnologia">
+    <div class="sec-top">
+      <div>
+        <small>Arquitetura Contemporânea Strato Urbanismo • Padrão 5 Estrelas</small>
+        <h2>Tecnologia, Conforto &amp; <em>Serviços Inteligentes</em></h2>
+      </div>
+    </div>
+    <p style="margin:0 0 8px;color:var(--muted);font-size:0.86rem;">
+      Veja o que já vem entregue na estrutura da casa, os upgrades sob medida do <strong>Duplex Personnalité</strong> e os serviços de Concierge 24h do complexo Guestier.
+    </p>
+
+    <div class="tech-tabs" id="techTabs">
+      <button type="button" class="tech-tab active" data-tech="incluso">⚡ Tecnologia Já Inclusa na Casa</button>
+      <button type="button" class="tech-tab" data-tech="personalite">✨ Upgrades Duplex Personnalité</button>
+      <button type="button" class="tech-tab" data-tech="concierge">🛎️ Concierge 24h &amp; Mobilidade</button>
+    </div>
+
+    <div class="tech-grid" id="techGrid"></div>
+  </section>
+
   <section class="sec-card" id="implantacao">
     <div class="sec-top">
       <div>
@@ -1124,6 +1225,54 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/usercont
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
   }, { passive: true });
 }
+</script>
+
+
+<script>
+(function initDuplexRadarAndTech() {
+  const TECH_DATA = {
+    incluso: [
+      { ico: '🔐', t: 'Fechadura Eletrônica', d: 'Acesso principal moderno sem chave física, já entregue de série nas plantas de 160, 180 e 200 m².' },
+      { ico: '🤖', t: 'Infra para Automação', d: 'Infraestrutura pronta no pavimento superior para integrar iluminação, cenas, voz e segurança inteligente.' },
+      { ico: '❄️', t: 'Infra para Ar-Condicionado', d: 'Pontos e infraestrutura prontos para climatização em todas as suítes, sem quebra-quebra pós-obra.' },
+      { ico: '🌑', t: 'Persianas 100% Blackout', d: 'Janelas em alumínio reforçado com perfis robustos e persianas de enrolar que garantem escuridão total nas suítes.' },
+      { ico: '🔌', t: 'Tomadas USB & Home Office', d: 'Tomadas USB nas suítes e espaço de Home Office planejado para reuniões virtuais e rotina remota.' },
+      { ico: '🍃', t: 'Ventilação Natural & Elevador', d: 'Cozinha, banheiros e área de serviço (com porta lateral) com ventilação natural + 1 unidade exclusiva de 200 m² com elevador.' }
+    ],
+    personalite: [
+      { ico: '☀️', t: 'Energia Fotovoltaica', d: 'Instalação de painéis solares pelo serviço Duplex Personnalité para reduzir drasticamente o custo mensal de energia.' },
+      { ico: '🧹', t: 'Aspiração Central', d: 'Sistema embutido de aspiração silenciosa para limpeza prática e ar mais puro em toda a residência.' },
+      { ico: '🎛️', t: 'Automação Residencial Completa', d: 'Entrega da casa com controles inteligentes de iluminação, persianas e climatização já configurados.' },
+      { ico: '🏊', t: 'Piscina ou Spa com Hidro', d: 'Garden privativo preparado para receber piscina ou spa com hidromassagem integrados ao pergolado.' },
+      { ico: '🔥', t: 'Área Gourmet Completa', d: 'Bancada em pedra selecionada, cuba de inox e churrasqueira a carvão prontas no seu quintal privativo.' },
+      { ico: '🪨', t: 'Acabamentos Sob Medida', d: 'Escolha direta de pisos (porcelanato, vinílico, laminado ou cerâmico) e pedras nobres antes da entrega das chaves.' }
+    ],
+    concierge: [
+      { ico: '🚐', t: 'Mobilidade Interna Inteligente', d: 'Miniônibus interno, carro, bicicleta e patinete compartilhados dentro do complexo Guestier + alertas de tráfego.' },
+      { ico: '🩺', t: 'Enfermeira Emergencial Residencial', d: 'Suporte emergencial de saúde dentro do residencial + apoio dedicado a residentes seniores.' },
+      { ico: '🛡️', t: 'Segurança Interativa 24h', d: 'Portaria 24h em pleno funcionamento, controle digital de convidados e alertas de segurança e clima.' },
+      { ico: '🛎️', t: 'Balcão Concierge 24 Horas', d: 'Reservas de lazer e serviços Guestier, correio, lavanderia e atendimento personalizado de resort 5 estrelas.' },
+      { ico: '🍽️', t: 'Delivery Interno & Gastronomia', d: 'Delivery de comidas, bebidas e serviços diretamente na sua casa, além dos Guest Restaurants no complexo.' },
+      { ico: '🐾', t: 'Família, Baby Sitter & Pet Friendly', d: 'Serviços de baby sitter, personal trainer, pet place interno e estrutura completa para crianças e pets.' }
+    ]
+  };
+
+  function renderTech(tab) {
+    const grid = document.getElementById('techGrid');
+    if (!grid) return;
+    grid.innerHTML = (TECH_DATA[tab] || TECH_DATA.incluso).map(item => (
+      '<div class="tech-card"><span class="tech-ico">' + item.ico + '</span><strong>' + item.t + '</strong><p>' + item.d + '</p></div>'
+    )).join('');
+  }
+  document.querySelectorAll('#techTabs .tech-tab').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#techTabs .tech-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTech(btn.getAttribute('data-tech'));
+    };
+  });
+  renderTech('incluso');
+})();
 </script>
 
 </body>
