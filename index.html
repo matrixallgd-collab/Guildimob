@@ -19018,7 +19018,7 @@
     }
   };
 
-  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const fmtBRL = (v) => Number(v || 0) > 0 ? Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) : '—';
 
   // Captura mercadoRegional automaticamente quando o servidor responder
@@ -20797,14 +20797,23 @@
     return 'https://script.google.com/macros/s/AKfycbx8WPOIIrLHjj_e9s_ZgXpriYzY4pTQi1N0a-LTbSSlacUMxE9l0dHioUTAga7-_LTp4A/exec';
   };
 
+  const LS_V961_MKT = 'guild_mkt_cache_v961';
+  if (!window.__GUILD_LIVE_MARKET_V922__) {
+    try {
+      const cachedMkt = JSON.parse(localStorage.getItem(LS_V961_MKT) || 'null');
+      if (cachedMkt && (cachedMkt.bairros || cachedMkt.condominios)) window.__GUILD_LIVE_MARKET_V922__ = cachedMkt;
+    } catch (_) {}
+  }
   const origFetch = window.fetch;
   window.fetch = async function(...args) {
     const resp = await origFetch.apply(this, args);
     try {
       if (String(args[0] || '').includes('script.google.com')) {
         resp.clone().json().then((j) => {
-          if (j && j.mercadoRegional) {
-            window.__GUILD_LIVE_MARKET_V922__ = j.mercadoRegional;
+          const mr = (j && j.mercadoRegional) ? j.mercadoRegional : (j && j.cidades && j.bairros ? j : null);
+          if (mr) {
+            window.__GUILD_LIVE_MARKET_V922__ = mr;
+            try { localStorage.setItem(LS_V961_MKT, JSON.stringify(mr)); } catch (_) {}
             if (document.getElementById('v922RadarRoot')) renderV922Radar();
           }
         }).catch(() => {});
@@ -20812,8 +20821,39 @@
     } catch (_) {}
     return resp;
   };
+  let _v961FetchingMkt = false;
+  const ensureV961MarketData = () => {
+    if (window.__GUILD_LIVE_MARKET_V922__ || _v961FetchingMkt) return;
+    _v961FetchingMkt = true;
+    origFetch(getApiUrl() + '?action=getMercadoRegional')
+      .then((r) => r.json())
+      .then((j) => {
+        const mr = (j && j.mercadoRegional) ? j.mercadoRegional : (j && j.cidades && j.bairros ? j : null);
+        if (mr) {
+          window.__GUILD_LIVE_MARKET_V922__ = mr;
+          try { localStorage.setItem(LS_V961_MKT, JSON.stringify(mr)); } catch (_) {}
+          if (document.getElementById('v922RadarRoot')) renderV922Radar();
+        }
+      })
+      .catch(() => {})
+      .finally(() => { _v961FetchingMkt = false; });
+  };
+
+  const CONDO_KW_RE = /\b(condominio|cond\b|residencial|edificio|villaggio|alphaville|tambore|lago sul|spazio verde|villa dumont|cidade jardim|samambaia|paineiras|quinta ranieri|vale do igapo|terre di toscana|tivoli|recanto dos nobres|terracota|nova quinta|harmonis|guestier|villa de leon|vila de leon|morada do sol|vale florido|shangri|ecolife|vivant|porto fino|murano|village prado|monte verde|florenca|monaco|bougainville|aguas claras|solaris|corsega|3 americas|tres americas|nova nacao america|rni nacoes)\b/i;
+  const isCondoObj = (obj) => {
+    if (!obj) return false;
+    if (obj.categoria) return true;
+    const nm = normS((obj.nome || '') + ' ' + (obj.key || ''));
+    return CONDO_KW_RE.test(nm);
+  };
 
   const SCALE_OPTIONS = {
+    all: [
+      ['all', 'Todos os padrões (Geral)'],
+      ['mobiliado', '✨ Mobiliado / Completo'],
+      ['sem_mobilia', '🏠 Sem Mobília / Pronto'],
+      ['reforma', '🛠️ Para Reforma / Simples']
+    ],
     terreno: [
       ['all', 'Todas as metragens'],
       ['meio', 'Meio Lote (< 160 m² • 5m frente)'],
@@ -20825,7 +20865,7 @@
     ],
     casa: [
       ['all', 'Todos os acabamentos'],
-      ['pronta', '🏠 Pronta para Morar'],
+      ['pronta', '🏠 Pronta / Sem Mobília'],
       ['completa', '✨ Completa / Mobiliada & Lazer'],
       ['reforma', '🛠️ Para Reforma / Simples'],
       ['compacta', 'Metragem: Compacta (< 100 m²)'],
@@ -20833,54 +20873,82 @@
       ['alta', 'Metragem: Ampla (≥ 220 m²)']
     ],
     apto: [
-      ['all', 'Todos os acabamentos'],
+      ['all', 'Todos (Mobiliado e Sem Mobília)'],
+      ['mobiliado', '✨ Apto Mobiliado'],
+      ['sem_mobilia', '🏠 Apto Sem Mobília'],
       ['pronta', '🏠 Pronto para Morar'],
-      ['completa', '✨ Mobiliado / Lazer Completo'],
+      ['completa', '✨ Lazer Completo / Alto'],
       ['reforma', '🛠️ Para Reforma / Original'],
       ['compacto', 'Metragem: Compacto (< 65 m²)'],
       ['medio', 'Metragem: Padrão (65–119 m²)'],
       ['amplo', 'Metragem: Amplo (≥ 120 m²)']
     ],
-    chacara: [['all', 'Chácaras e Sítios']]
+    chacara: [['all', 'Chácaras, Sítios e Recreios']]
   };
 
   const getVal = (obj, st) => {
     if (!obj) return 0;
+    const isC = isCondoObj(obj);
+    if (obj._isRodovia) {
+      if (st.prod === 'casa' || st.prod === 'apto' || st.prod === 'chacara') return 0;
+      if (st.scale === 'gleba') return Number(obj.glebaM2 || obj.geralM2 || 0);
+      if (st.scale === 'area') return Number(obj.areaM2 || obj.geralM2 || 0);
+      if (st.scale === 'grande') return Number(obj.grandeM2 || obj.geralM2 || 0);
+      return Number(obj.geralM2 || obj.grandeM2 || obj.areaM2 || obj.glebaM2 || 0);
+    }
+    if (st.prod === 'all') {
+      if (st.scale === 'mobiliado') return Number(obj.aptoMobM2 || obj.casaCompletaM2 || obj.aptoCompletaM2 || obj.casaAltoM2 || 0);
+      if (st.scale === 'sem_mobilia') return Number(obj.aptoSemMobM2 || obj.casaProntaM2 || obj.aptoProntaM2 || obj.casaMedioM2 || obj.casaM2 || obj.aptoM2 || 0);
+      if (st.scale === 'reforma') return Number(obj.casaReformaM2 || obj.aptoReformaM2 || 0);
+      if (st.cond === 'cond') {
+        return Number(
+          obj.casaCondM2 || obj.terrenoCondM2 ||
+          (isC ? (obj.casaProntaM2 || obj.casaM2 || obj.casaMedioM2 || obj.casaAltoM2 || obj.aptoM2 || obj.aptoSemMobM2 || obj.aptoMobM2 || obj.terrenoInteiroM2 || obj.terrenoM2 || obj.terrenoMeioM2 || obj.chacaraM2 || obj.minM2) : 0) || 0
+        );
+      }
+      if (st.cond === 'fora') {
+        if (isC) return 0;
+        return Number(obj.casaForaM2 || obj.terrenoForaM2 || obj.casaProntaM2 || obj.casaM2 || obj.sobradoM2 || obj.terrenoInteiroM2 || obj.terrenoM2 || obj.terrenoMeioM2 || obj.aptoM2 || obj.chacaraM2 || 0);
+      }
+      return Number(obj.casaProntaM2 || obj.casaM2 || obj.casaMedioM2 || obj.casaAltoM2 || obj.casaCompletaM2 || obj.sobradoM2 || obj.aptoM2 || obj.aptoSemMobM2 || obj.aptoMobM2 || obj.terrenoInteiroM2 || obj.terrenoM2 || obj.terrenoMeioM2 || obj.terrenoCondM2 || obj.terrenoForaM2 || obj.chacaraM2 || obj.minM2 || 0);
+    }
     if (st.prod === 'terreno') {
       if (st.scale === 'meio') return Number(obj.terrenoMeioM2 || 0);
       if (st.scale === 'intermediario') return Number(obj.terrenoInterM2 || 0);
-      if (st.scale === 'inteiro') return Number(obj.terrenoInteiroM2 || 0);
+      if (st.scale === 'inteiro') return Number(obj.terrenoInteiroM2 || obj.terrenoM2 || 0);
       if (st.scale === 'grande') return Number(obj.terrenoGrandeM2 || 0);
       if (st.scale === 'area') return Number(obj.terrenoAreaM2 || 0);
       if (st.scale === 'gleba') return Number(obj.terrenoGlebaM2 || 0);
-      if (st.cond === 'cond') return Number(obj.terrenoCondM2 || 0);
-      if (st.cond === 'fora') return Number(obj.terrenoForaM2 || 0);
-      return Number(obj.terrenoInteiroM2 || obj.terrenoM2 || obj.terrenoCondM2 || obj.terrenoForaM2 || 0);
+      if (st.cond === 'cond') return Number(obj.terrenoCondM2 || (isC ? (obj.terrenoInteiroM2 || obj.terrenoM2 || obj.terrenoMeioM2 || obj.terrenoInterM2 || obj.terrenoGrandeM2) : 0) || 0);
+      if (st.cond === 'fora') return isC ? 0 : Number(obj.terrenoForaM2 || obj.terrenoInteiroM2 || obj.terrenoM2 || obj.terrenoMeioM2 || 0);
+      return Number(obj.terrenoInteiroM2 || obj.terrenoM2 || obj.terrenoMeioM2 || obj.terrenoInterM2 || obj.terrenoGrandeM2 || obj.terrenoCondM2 || obj.terrenoForaM2 || obj.terrenoAreaM2 || obj.terrenoGlebaM2 || 0);
     }
     if (st.prod === 'casa') {
       if (st.scale === 'reforma') return Number(obj.casaReformaM2 || 0);
-      if (st.scale === 'pronta') return Number(obj.casaProntaM2 || obj.casaMedioM2 || obj.casaM2 || 0);
+      if (st.scale === 'pronta') return Number(obj.casaProntaM2 || obj.casaMedioM2 || obj.casaM2 || obj.sobradoM2 || 0);
       if (st.scale === 'completa') return Number(obj.casaCompletaM2 || obj.casaAltoM2 || 0);
       if (st.scale === 'compacta') return Number(obj.casaCompactaM2 || 0);
       if (st.scale === 'media') return Number(obj.casaMediaAreaM2 || 0);
       if (st.scale === 'alta') return Number(obj.casaAmplaM2 || 0);
-      if (st.cond === 'cond') return Number(obj.casaCondM2 || 0);
-      if (st.cond === 'fora') return Number(obj.casaForaM2 || 0);
-      return Number(obj.casaProntaM2 || obj.casaM2 || obj.casaMedioM2 || obj.casaAltoM2 || 0);
+      if (st.cond === 'cond') return Number(obj.casaCondM2 || (isC ? (obj.casaProntaM2 || obj.casaM2 || obj.sobradoM2 || obj.casaMedioM2 || obj.casaAltoM2 || obj.casaCompletaM2 || obj.casaReformaM2) : 0) || 0);
+      if (st.cond === 'fora') return isC ? 0 : Number(obj.casaForaM2 || obj.casaProntaM2 || obj.casaM2 || obj.sobradoM2 || obj.casaMedioM2 || obj.casaReformaM2 || 0);
+      return Number(obj.casaProntaM2 || obj.casaM2 || obj.sobradoM2 || obj.casaMedioM2 || obj.casaAltoM2 || obj.casaCompletaM2 || obj.casaReformaM2 || obj.casaCondM2 || obj.casaForaM2 || obj.casaCompactaM2 || obj.casaMediaAreaM2 || obj.casaAmplaM2 || 0);
     }
     if (st.prod === 'apto') {
+      if (st.scale === 'mobiliado') return Number(obj.aptoMobM2 || obj.aptoCompletaM2 || 0);
+      if (st.scale === 'sem_mobilia') return Number(obj.aptoSemMobM2 || obj.aptoProntaM2 || obj.aptoM2 || 0);
       if (st.scale === 'reforma') return Number(obj.aptoReformaM2 || 0);
-      if (st.scale === 'pronta') return Number(obj.aptoProntaM2 || obj.aptoM2 || 0);
-      if (st.scale === 'completa') return Number(obj.aptoCompletaM2 || 0);
+      if (st.scale === 'pronta') return Number(obj.aptoProntaM2 || obj.aptoSemMobM2 || obj.aptoM2 || 0);
+      if (st.scale === 'completa') return Number(obj.aptoCompletaM2 || obj.aptoMobM2 || 0);
       if (st.scale === 'compacto') return Number(obj.aptoCompactoM2 || 0);
       if (st.scale === 'medio') return Number(obj.aptoMedioM2 || 0);
       if (st.scale === 'amplo') return Number(obj.aptoAmploM2 || 0);
-      return Number(obj.aptoM2 || 0);
+      return Number(obj.aptoM2 || obj.aptoSemMobM2 || obj.aptoMobM2 || obj.aptoProntaM2 || obj.aptoCompletaM2 || obj.aptoReformaM2 || 0);
     }
     return Number(obj.chacaraM2 || 0);
   };
 
-  let st = { prod: 'terreno', scale: 'all', cond: 'all', showAdv: false, radiusKm: 3, selCondo: '', query: '', iaReply: '', iaBusy: false };
+  let st = { prod: 'all', scale: 'all', cond: 'all', showAdv: false, showAllPins: false, radiusKm: 3, selCondo: '', query: '', iaReply: '', iaBusy: false };
 
   function renderV922Radar() {
     const extPanel = document.getElementById('v95ExternalMarketPanel');
@@ -20889,6 +20957,7 @@
     if (!root) { extPanel.innerHTML = '<div id="v922RadarRoot"></div>'; root = document.getElementById('v922RadarRoot'); }
 
     const m = window.__GUILD_LIVE_MARKET_V922__ || null;
+    if (!m) ensureV961MarketData();
     const bReal = (m && m.bairros ? Object.keys(m.bairros).map((k) => Object.assign({ key: k }, m.bairros[k])) : [])
       .filter((b) => b && ((Number(b.amostras) || 0) > 0 || b.origem === 'curadoria_manual') && String(b.cidade || '').toLowerCase() !== 'agudos');
     const cReal = (m && m.condominios ? Object.keys(m.condominios).map((k) => Object.assign({ key: k }, m.condominios[k])) : [])
@@ -20902,8 +20971,9 @@
 
     // Monitor ao Vivo
     const totLoc = (m && m.totalLocalidades) ? Number(m.totalLocalidades) : 98;
-    const totSites = (m && m.totalSites) ? Number(m.totalSites) : 16;
+    const totSites = (m && m.sitesAtivosCount) ? Number(m.sitesAtivosCount) : ((m && m.totalSites) ? Number(m.totalSites) : 16);
     const visSites = (m && m.sitesVisitadosCount) ? Number(m.sitesVisitadosCount) : 0;
+    const blkSites = (m && m.sitesBloqueadosCount) ? Number(m.sitesBloqueadosCount) : 0;
     const pctBairros = Math.min(100, Math.round((bReal.length / Math.max(1, totLoc)) * 100));
     const hrsAgo = (m && m.updatedAt) ? ((Date.now() - new Date(m.updatedAt).getTime()) / 3600000) : 999;
     const healthDot = hrsAgo <= 12 ? '🟢 Ativo hoje' : (hrsAgo <= 48 ? '🟡 Atenção (' + Math.round(hrsAgo) + 'h)' : '🔴 Aguardando 1ª coleta');
@@ -20959,7 +21029,7 @@
     root.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
       '<select id="v922ProdSel" style="' + selStyle + '">' +
-      [['terreno', '📐 Terreno / Lote / Área'], ['casa', '🏠 Casa / Sobrado'], ['apto', '🏢 Apartamento'], ['chacara', '🌿 Chácara / Sítio']].map(([k, l]) =>
+      [['all', '🌐 Todos (Bairro, Cond., Apto, Lote, Chácara)'], ['casa', '🏠 Casa / Sobrado'], ['apto', '🏢 Apartamento (Mob. / s/ Mob.)'], ['terreno', '📐 Terreno / Lote / Área'], ['chacara', '🌿 Chácara / Sítio']].map(([k, l]) =>
         '<option value="' + k + '"' + (st.prod === k ? ' selected' : '') + '>' + l + '</option>'
       ).join('') + '</select>' +
       '<select id="v922ScaleSel" style="' + selStyle + 'border-color:rgba(244,210,106,0.5);">' +
@@ -20978,7 +21048,7 @@
       ) : '') +
       '<input type="search" id="v922Search" value="' + (st.query || '').replace(/"/g, '&quot;') + '" placeholder="🔍 Buscar bairro, condomínio, edifício ou rodovia (ex.: Estoril, Harmonis, Murano, SP-225)..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:12px;border:1px solid rgba(52,211,153,0.4);background:#0c162b;color:#fff;font-size:0.78rem;margin-bottom:8px;">' +
       compHtml +
-      '<div id="v922Map" style="width:100%;height:265px;border-radius:16px;overflow:hidden;border:1px solid rgba(52,211,153,0.4);margin-bottom:10px;background:#0b1426;"></div>' +
+      '<div id="v922Map" style="width:100%;height:335px;border-radius:16px;overflow:hidden;border:1px solid rgba(52,211,153,0.45);margin-bottom:10px;background:#0b1426;position:relative;"></div>' +
       // MINI AVALIADOR IA DISCRETO (BASEADO 100% NOS DADOS REAIS DO RADAR)
       '<div style="padding:10px 12px;border-radius:14px;background:rgba(139,92,246,0.1);border:1px solid rgba(167,139,250,0.4);margin-bottom:10px;">' +
       '<div style="display:flex;gap:6px;align-items:center;">' +
@@ -20995,11 +21065,11 @@
       '<div style="width:100%;height:9px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;margin-bottom:8px;">' +
       '<div style="width:' + pctBairros + '%;height:100%;background:linear-gradient(90deg,#10b981,#f4d26a);border-radius:999px;"></div></div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;font-size:0.72rem;color:#cbd5e1;">' +
-      '<div>🌐 Sites lidos: <strong style="color:#fff;">' + visSites + '/' + totSites + '</strong></div>' +
+      '<div>🌐 Sites abertos: <strong style="color:#fff;">' + visSites + '/' + totSites + '</strong>' + (blkSites ? (' <span style="color:#94a3b8;font-size:0.65rem;">(' + blkSites + ' c/ bloqueio remov.)</span>') : '') + '</div>' +
       '<div>🏠 Imóveis únicos: <strong style="color:#34d399;">' + (m ? (m.amostrasAnalisadas || 0) : 0) + '</strong></div>' +
       '<div>📍 Bairros: <strong style="color:#f4d26a;">' + bReal.length + '/' + totLoc + ' (' + pctBairros + '%)</strong></div>' +
       '<div>🏢 Condomínios: <strong style="color:#60a5fa;">' + cReal.length + '</strong></div></div>' +
-      '<div style="margin-top:6px;font-size:0.69rem;color:#94a3b8;">🕒 Última coleta: <strong>' + dtStr + '</strong> • Duplicatas removidas: <strong>' + (m ? (m.duplicatasRemovidas || 0) : 0) + '</strong> • Ciclo leve 3x/dia + janela 30 dias</div></div>' +
+      '<div style="margin-top:6px;font-size:0.69rem;color:#94a3b8;">🕒 Última coleta: <strong>' + dtStr + '</strong> • Duplicatas removidas: <strong>' + (m ? (m.duplicatasRemovidas || 0) : 0) + '</strong> • Ciclo automático 1x/hora (24x/dia) • Só sites abertos + janela 30 dias</div></div>' +
       (rReal.length ? (
         '<h4 style="margin:10px 0 6px;color:#60a5fa;font-size:0.84rem;">🛣️ Grandes Áreas &amp; Glebas por Rodovia (1.000 m² a 500.000+ m²)</h4>' +
         '<div style="overflow-x:auto;margin-bottom:10px;"><table class="v95-mkt-table"><thead><tr><th>Rodovia / Eixo</th><th>Lote Grande</th><th>Área (2k–20k)</th><th>Gleba (20k+)</th><th>Am.</th></tr></thead><tbody>' +
@@ -21134,24 +21204,80 @@
         const mp = L.map(mapBox, { zoomControl: true }).setView([-22.348, -49.075], 12);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 17 }).addTo(mp);
         window._v922Map = mp;
-        const list = (st.cond === 'cond' ? fConds : fBairros.concat(fConds));
+        const dedupMapList = (arr) => {
+          const seen = new Set();
+          return arr.filter((x) => {
+            const k = normS(x && (x.nome || x.key));
+            if (!k || seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
+        };
+        const fRods = rReal.filter((r) => !qNorm || normS(r.nome).includes(qNorm)).map((r) => Object.assign({ _isRodovia: true, key: 'rod_' + normS(r.nome) }, r));
+        const list = (st.cond === 'cond'
+          ? dedupMapList(fConds.concat(fBairros.filter((b) => isCondoObj(b) || Number(b.casaCondM2 || 0) > 0 || Number(b.terrenoCondM2 || 0) > 0)))
+          : (st.cond === 'fora'
+              ? dedupMapList(fBairros.filter((b) => !isCondoObj(b)).concat(fRods))
+              : dedupMapList(fConds.concat(fBairros).concat(fRods)))
+        ).sort((a, b) => (Number(b.amostras || 0) - Number(a.amostras || 0)));
         const pinLayer = L.layerGroup().addTo(mp);
-        const LS_V940_OSM = 'guild_osm_geo_v942';
+        const LS_V940_OSM = 'guild_osm_geo_v961';
         let v940Osm = {};
         try { v940Osm = JSON.parse(localStorage.getItem(LS_V940_OSM) || '{}'); } catch (_) {}
         const _v940Queued = new Set();
         const _v940Queue = [];
         let _v940Running = false;
-        const v940Norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
-        // V9.42 — Coordenadas GPS 100% verificadas (Google Maps Plus Codes / OSM / Maptons / CEP exato) para 35+ condomínios horizontais, verticais e bairros; restante via OSM ao vivo, SEM chute!
-        const V940_EXACT = {"villa de leon": [-22.415938, -49.100938], "villa de leon i": [-22.415938, -49.100938], "villa de leon ii": [-22.415938, -49.100938], "villa de leon 1": [-22.415938, -49.100938], "villa de leon 2": [-22.415938, -49.100938], "residencial villa de leon": [-22.415938, -49.100938], "condominio villa de leon": [-22.415938, -49.100938], "vila de leon": [-22.415938, -49.100938], "guestier": [-22.408688, -49.114438], "residencial guestier": [-22.408688, -49.114438], "destino guestier": [-22.408688, -49.114438], "guestier i": [-22.408688, -49.114438], "guestier 1": [-22.408688, -49.114438], "residencial guestier i": [-22.408688, -49.114438], "guestier ii": [-22.410312, -49.112813], "guestier 2": [-22.410312, -49.112813], "residencial guestier ii": [-22.410312, -49.112813], "guestier iii": [-22.410312, -49.112813], "guestier 3": [-22.410312, -49.112813], "residencial guestier iii": [-22.410312, -49.112813], "harmonis": [-22.399438, -49.114688], "harmonis parque residencial": [-22.399438, -49.114688], "residencial harmonis": [-22.399438, -49.114688], "condominio harmonis": [-22.399438, -49.114688], "vale florido": [-22.3764194, -49.1283127], "residencial vale florido": [-22.3764194, -49.1283127], "condominio vale florido": [-22.3764194, -49.1283127], "morada do sol": [-22.4167662, -49.1371619], "condominio morada do sol": [-22.4167662, -49.1371619], "residencial morada do sol": [-22.4167662, -49.1371619], "recanto dos nobres": [-22.39118, -49.01073], "recanto dos nobres i": [-22.39118, -49.01073], "recanto dos nobres ii": [-22.39118, -49.01073], "recanto dos nobres 1": [-22.39118, -49.01073], "recanto dos nobres 2": [-22.39118, -49.01073], "residencial recanto dos nobres": [-22.39118, -49.01073], "terracota": [-22.39118, -49.01073], "terracota ecoliving": [-22.39118, -49.01073], "terracota ecoliving residence": [-22.39118, -49.01073], "residencial terracota": [-22.39118, -49.01073], "tambore": [-22.3877152, -49.0811883], "tambore bauru": [-22.3877152, -49.0811883], "residencial tambore": [-22.3877152, -49.0811883], "condominio tambore": [-22.3877152, -49.0811883], "alphaville": [-22.3765238, -49.0508349], "alphaville bauru": [-22.3765238, -49.0508349], "residencial alphaville": [-22.3765238, -49.0508349], "condominio alphaville": [-22.3765238, -49.0508349], "lago sul": [-22.3881861, -49.0723294], "residencial lago sul": [-22.3881861, -49.0723294], "condominio lago sul": [-22.3881861, -49.0723294], "spazio verde": [-22.3694658, -49.0568312], "residencial spazio verde": [-22.3694658, -49.0568312], "condominio spazio verde": [-22.3694658, -49.0568312], "spazio verde comendador": [-22.351278, -49.0830176], "condominio spazio verde comendador": [-22.351278, -49.0830176], "villaggio i": [-22.3656593, -49.0559079], "villaggio 1": [-22.3656593, -49.0559079], "residencial villaggio i": [-22.3656593, -49.0559079], "residencial villaggio 1": [-22.3656593, -49.0559079], "condominio villaggio i": [-22.3656593, -49.0559079], "villaggio ii": [-22.3682422, -49.0582645], "villaggio 2": [-22.3682422, -49.0582645], "residencial villaggio ii": [-22.3682422, -49.0582645], "residencial villaggio 2": [-22.3682422, -49.0582645], "condominio villaggio ii": [-22.3682422, -49.0582645], "villaggio iii": [-22.3716619, -49.0611607], "villaggio 3": [-22.3716619, -49.0611607], "residencial villaggio iii": [-22.3716619, -49.0611607], "residencial villaggio 3": [-22.3716619, -49.0611607], "condominio villaggio iii": [-22.3716619, -49.0611607], "paineiras": [-22.35991, -49.04943], "residencial paineiras": [-22.35991, -49.04943], "condominio paineiras": [-22.35991, -49.04943], "samambaia": [-22.36275, -49.04567], "samambaia parque residencial": [-22.36275, -49.04567], "parque residencial samambaia": [-22.36275, -49.04567], "residencial samambaia": [-22.36275, -49.04567], "condominio samambaia": [-22.36275, -49.04567], "cidade jardim": [-22.374025, -49.0602396], "residencial cidade jardim": [-22.374025, -49.0602396], "condominio cidade jardim": [-22.374025, -49.0602396], "villa dumont": [-22.3647787, -49.0909303], "villa dumont i": [-22.3647787, -49.0909303], "villa dumont 1": [-22.3647787, -49.0909303], "residencial villa dumont": [-22.3647787, -49.0909303], "condominio villa dumont": [-22.3647787, -49.0909303], "villa dumont ii": [-22.3621858, -49.0900429], "villa dumont 2": [-22.3621858, -49.0900429], "residencial villa dumont ii": [-22.3621858, -49.0900429], "terre di toscana": [-22.373641, -49.0700606], "residencial terre di toscana": [-22.373641, -49.0700606], "condominio terre di toscana": [-22.373641, -49.0700606], "vale do igapo": [-22.3384259, -48.9682435], "condominio vale do igapo": [-22.3384259, -48.9682435], "residencial vale do igapo": [-22.3384259, -48.9682435], "quinta ranieri": [-22.3479404, -49.1078422], "quinta ranieri gold": [-22.3479404, -49.1078422], "quinta ranieri blue": [-22.3479404, -49.1078422], "residencial quinta ranieri": [-22.3479404, -49.1078422], "condominio quinta ranieri": [-22.3479404, -49.1078422], "quinta ranieri green": [-22.3471626, -49.10969], "residencial quinta ranieri green": [-22.3471626, -49.10969], "shangri-la": [-22.3513104, -49.0848654], "shangrila": [-22.3513104, -49.0848654], "condominio shangri-la": [-22.3513104, -49.0848654], "condominio shangrila": [-22.3513104, -49.0848654], "residencial shangri-la": [-22.3513104, -49.0848654], "tivoli": [-22.3670532, -49.0667132], "tivoli i": [-22.3670532, -49.0667132], "tivoli ii": [-22.3670532, -49.0667132], "tivoli 1": [-22.3670532, -49.0667132], "tivoli 2": [-22.3670532, -49.0667132], "condominio tivoli": [-22.3670532, -49.0667132], "condominio tivoli i": [-22.3670532, -49.0667132], "condominio tivoli ii": [-22.3670532, -49.0667132], "residencial tivoli": [-22.3670532, -49.0667132], "nova quinta": [-22.2977202, -49.044764], "residencial nova quinta": [-22.2977202, -49.044764], "condominio nova quinta": [-22.2977202, -49.044764], "ecolife": [-22.3567328, -49.0499908], "ecolife vila aviacao": [-22.3567328, -49.0499908], "residencial ecolife": [-22.3567328, -49.0499908], "residencial ecolife vila aviacao": [-22.3567328, -49.0499908], "condominio ecolife": [-22.3567328, -49.0499908], "nova nacao america": [-22.3304, -49.04407], "residencial nova nacao america": [-22.3304, -49.04407], "rni nacoes unidas": [-22.3304, -49.04407], "residencial rni nacoes unidas": [-22.3304, -49.04407], "3 americas": [-22.3152427, -49.1211462], "3 americas i": [-22.3152427, -49.1211462], "condominio 3 americas": [-22.3152427, -49.1211462], "condominio 3 americas i": [-22.3152427, -49.1211462], "residencial 3 americas": [-22.3152427, -49.1211462], "tres americas": [-22.3152427, -49.1211462], "vivant": [-22.3661765, -49.0555535], "vivant home resort": [-22.3661765, -49.0555535], "residencial vivant": [-22.3661765, -49.0555535], "porto fino": [-22.3661765, -49.0555535], "residencial porto fino": [-22.3661765, -49.0555535], "edificio porto fino": [-22.3661765, -49.0555535], "murano": [-22.3682422, -49.0582645], "edificio murano": [-22.3682422, -49.0582645], "residencial murano": [-22.3682422, -49.0582645], "condominio murano": [-22.3682422, -49.0582645], "centro": [-22.3218, -49.0712], "vila souto": [-22.3314, -49.0926], "jardim terra branca": [-22.3506, -49.0906], "jardim ferraz": [-22.3531, -49.1007], "vila falcao": [-22.3282, -49.086]};
+        const v940Norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+        const V940_EXACT = {"chacaras reno": [-22.4085, -49.1195], "chacaras piratininga sp225": [-22.4050, -49.1150], "estancia piratininga": [-22.4195, -49.1290], "jardim brasilia piratininga": [-22.4150, -49.1380], "nucleo gasparini": [-22.2885, -49.0620], "nucleo habitacional edson francisco da silva": [-22.2995, -49.0480], "vila cardoso": [-22.3130, -49.0580], "vila dutra": [-22.3045, -49.0940], "vila seabra": [-22.3180, -49.0760], "vila industrial": [-22.3125, -49.0920], "vila ipiranga": [-22.3395, -49.0890], "vila sao francisco": [-22.3330, -49.0770], "jardim chapadao": [-22.3090, -49.0355], "jardim jussara": [-22.3415, -49.0970], "jardim tangaras": [-22.3325, -49.0260], "jardim nicela": [-22.3060, -49.0380], "jardim niceia": [-22.3060, -49.0380], "jardim ivone": [-22.2925, -49.0330], "jardim araruna": [-22.3360, -49.0385], "jardim petropolis": [-22.3265, -49.0955], "jardim proenca": [-22.3280, -49.0690], "parque bauru": [-22.3195, -49.0390], "parque santa edwiges": [-22.2975, -49.0880], "parque das laranjeiras": [-22.3465, -49.0740], "parque urbano": [-22.3530, -49.0520], "jardim paulista": [-22.3295, -49.0595], "jardim bela vista": [-22.3260, -49.0835], "sp-225": [-22.3920, -49.0950], "rodovia sp-225": [-22.3920, -49.0950], "sp-300": [-22.3620, -49.0280], "rodovia marechal rondon": [-22.3620, -49.0280], "sp-294": [-22.3050, -49.0680], "rodovia comandante joao ribeiro de barros": [-22.3050, -49.0680], "sp-321": [-22.2860, -49.0520], "chacaras orestinho": [-22.3780, -49.0320], "chacaras sao joao": [-22.3850, -49.0220], "villa de leon": [-22.415938, -49.100938], "villa de leon i": [-22.415938, -49.100938], "villa de leon ii": [-22.415938, -49.100938], "villa de leon 1": [-22.415938, -49.100938], "villa de leon 2": [-22.415938, -49.100938], "residencial villa de leon": [-22.415938, -49.100938], "condominio villa de leon": [-22.415938, -49.100938], "vila de leon": [-22.415938, -49.100938], "guestier": [-22.408688, -49.114438], "residencial guestier": [-22.408688, -49.114438], "destino guestier": [-22.408688, -49.114438], "guestier i": [-22.408688, -49.114438], "guestier 1": [-22.408688, -49.114438], "residencial guestier i": [-22.408688, -49.114438], "guestier ii": [-22.410312, -49.112813], "guestier 2": [-22.410312, -49.112813], "residencial guestier ii": [-22.410312, -49.112813], "guestier iii": [-22.410312, -49.112813], "guestier 3": [-22.410312, -49.112813], "residencial guestier iii": [-22.410312, -49.112813], "harmonis": [-22.399438, -49.114688], "harmonis parque residencial": [-22.399438, -49.114688], "residencial harmonis": [-22.399438, -49.114688], "condominio harmonis": [-22.399438, -49.114688], "vale florido": [-22.3764194, -49.1283127], "residencial vale florido": [-22.3764194, -49.1283127], "condominio vale florido": [-22.3764194, -49.1283127], "morada do sol": [-22.4167662, -49.1371619], "condominio morada do sol": [-22.4167662, -49.1371619], "residencial morada do sol": [-22.4167662, -49.1371619], "recanto dos nobres": [-22.39118, -49.01073], "recanto dos nobres i": [-22.39118, -49.01073], "recanto dos nobres ii": [-22.39118, -49.01073], "recanto dos nobres 1": [-22.39118, -49.01073], "recanto dos nobres 2": [-22.39118, -49.01073], "residencial recanto dos nobres": [-22.39118, -49.01073], "terracota": [-22.39118, -49.01073], "terracota ecoliving": [-22.39118, -49.01073], "terracota ecoliving residence": [-22.39118, -49.01073], "residencial terracota": [-22.39118, -49.01073], "tambore": [-22.3877152, -49.0811883], "tambore bauru": [-22.3877152, -49.0811883], "residencial tambore": [-22.3877152, -49.0811883], "condominio tambore": [-22.3877152, -49.0811883], "alphaville": [-22.3765238, -49.0508349], "alphaville bauru": [-22.3765238, -49.0508349], "residencial alphaville": [-22.3765238, -49.0508349], "condominio alphaville": [-22.3765238, -49.0508349], "lago sul": [-22.3881861, -49.0723294], "residencial lago sul": [-22.3881861, -49.0723294], "condominio lago sul": [-22.3881861, -49.0723294], "spazio verde": [-22.3694658, -49.0568312], "residencial spazio verde": [-22.3694658, -49.0568312], "condominio spazio verde": [-22.3694658, -49.0568312], "spazio verde comendador": [-22.351278, -49.0830176], "condominio spazio verde comendador": [-22.351278, -49.0830176], "villaggio i": [-22.3656593, -49.0559079], "villaggio 1": [-22.3656593, -49.0559079], "residencial villaggio i": [-22.3656593, -49.0559079], "residencial villaggio 1": [-22.3656593, -49.0559079], "condominio villaggio i": [-22.3656593, -49.0559079], "villaggio ii": [-22.3682422, -49.0582645], "villaggio 2": [-22.3682422, -49.0582645], "residencial villaggio ii": [-22.3682422, -49.0582645], "residencial villaggio 2": [-22.3682422, -49.0582645], "condominio villaggio ii": [-22.3682422, -49.0582645], "villaggio iii": [-22.3716619, -49.0611607], "villaggio 3": [-22.3716619, -49.0611607], "residencial villaggio iii": [-22.3716619, -49.0611607], "residencial villaggio 3": [-22.3716619, -49.0611607], "condominio villaggio iii": [-22.3716619, -49.0611607], "paineiras": [-22.35991, -49.04943], "residencial paineiras": [-22.35991, -49.04943], "condominio paineiras": [-22.35991, -49.04943], "samambaia": [-22.36275, -49.04567], "samambaia parque residencial": [-22.36275, -49.04567], "parque residencial samambaia": [-22.36275, -49.04567], "residencial samambaia": [-22.36275, -49.04567], "condominio samambaia": [-22.36275, -49.04567], "cidade jardim": [-22.374025, -49.0602396], "residencial cidade jardim": [-22.374025, -49.0602396], "condominio cidade jardim": [-22.374025, -49.0602396], "villa dumont": [-22.3647787, -49.0909303], "villa dumont i": [-22.3647787, -49.0909303], "villa dumont 1": [-22.3647787, -49.0909303], "residencial villa dumont": [-22.3647787, -49.0909303], "condominio villa dumont": [-22.3647787, -49.0909303], "villa dumont ii": [-22.3621858, -49.0900429], "villa dumont 2": [-22.3621858, -49.0900429], "residencial villa dumont ii": [-22.3621858, -49.0900429], "terre di toscana": [-22.373641, -49.0700606], "residencial terre di toscana": [-22.373641, -49.0700606], "condominio terre di toscana": [-22.373641, -49.0700606], "vale do igapo": [-22.3384259, -48.9682435], "condominio vale do igapo": [-22.3384259, -48.9682435], "residencial vale do igapo": [-22.3384259, -48.9682435], "quinta ranieri": [-22.3479404, -49.1078422], "quinta ranieri gold": [-22.3479404, -49.1078422], "quinta ranieri blue": [-22.3479404, -49.1078422], "residencial quinta ranieri": [-22.3479404, -49.1078422], "condominio quinta ranieri": [-22.3479404, -49.1078422], "quinta ranieri green": [-22.3471626, -49.10969], "residencial quinta ranieri green": [-22.3471626, -49.10969], "shangri-la": [-22.3513104, -49.0848654], "shangrila": [-22.3513104, -49.0848654], "condominio shangri-la": [-22.3513104, -49.0848654], "condominio shangrila": [-22.3513104, -49.0848654], "residencial shangri-la": [-22.3513104, -49.0848654], "tivoli": [-22.3670532, -49.0667132], "tivoli i": [-22.3670532, -49.0667132], "tivoli ii": [-22.3670532, -49.0667132], "tivoli 1": [-22.3670532, -49.0667132], "tivoli 2": [-22.3670532, -49.0667132], "condominio tivoli": [-22.3670532, -49.0667132], "condominio tivoli i": [-22.3670532, -49.0667132], "condominio tivoli ii": [-22.3670532, -49.0667132], "residencial tivoli": [-22.3670532, -49.0667132], "nova quinta": [-22.2977202, -49.044764], "residencial nova quinta": [-22.2977202, -49.044764], "condominio nova quinta": [-22.2977202, -49.044764], "ecolife": [-22.3567328, -49.0499908], "ecolife vila aviacao": [-22.3567328, -49.0499908], "residencial ecolife": [-22.3567328, -49.0499908], "residencial ecolife vila aviacao": [-22.3567328, -49.0499908], "condominio ecolife": [-22.3567328, -49.0499908], "nova nacao america": [-22.3304, -49.04407], "residencial nova nacao america": [-22.3304, -49.04407], "rni nacoes unidas": [-22.3304, -49.04407], "residencial rni nacoes unidas": [-22.3304, -49.04407], "3 americas": [-22.3152427, -49.1211462], "3 americas i": [-22.3152427, -49.1211462], "condominio 3 americas": [-22.3152427, -49.1211462], "condominio 3 americas i": [-22.3152427, -49.1211462], "residencial 3 americas": [-22.3152427, -49.1211462], "tres americas": [-22.3152427, -49.1211462], "vivant": [-22.3661765, -49.0555535], "vivant home resort": [-22.3661765, -49.0555535], "residencial vivant": [-22.3661765, -49.0555535], "porto fino": [-22.3661765, -49.0555535], "residencial porto fino": [-22.3661765, -49.0555535], "edificio porto fino": [-22.3661765, -49.0555535], "murano": [-22.3682422, -49.0582645], "edificio murano": [-22.3682422, -49.0582645], "residencial murano": [-22.3682422, -49.0582645], "condominio murano": [-22.3682422, -49.0582645], "centro": [-22.3218, -49.0712], "vila souto": [-22.3314, -49.0926], "jardim terra branca": [-22.3506, -49.0906], "jardim ferraz": [-22.3531, -49.1007], "vila falcao": [-22.3282, -49.086], "guestier duplex": [-22.4095, -49.1136], "guestier casas duplex": [-22.4095, -49.1136], "casas duplex guestier": [-22.4095, -49.1136], "altos da boa vista": [-22.4085, -49.114], "village prado": [-22.3698, -49.0485], "residencial village prado": [-22.3698, -49.0485], "monte verde": [-22.3715, -49.0468], "residencial monte verde": [-22.3715, -49.0468], "florenca": [-22.3688, -49.0642], "residencial florenca": [-22.3688, -49.0642], "monaco": [-22.3612, -49.0518], "residencial monaco": [-22.3612, -49.0518], "bougainville": [-22.3652, -49.0448], "residencial bougainville": [-22.3652, -49.0448], "aguas claras": [-22.3812, -49.0655], "residencial aguas claras": [-22.3812, -49.0655], "solaris": [-22.3545, -49.0465], "residencial solaris": [-22.3545, -49.0465], "corsega": [-22.3735, -49.0608], "edificio corsega": [-22.3735, -49.0608], "jardim estoril": [-22.3458, -49.0604], "jardim estoril i": [-22.3442, -49.0592], "jardim estoril ii": [-22.3458, -49.0604], "jardim estoril iii": [-22.3474, -49.0616], "jardim estoril iv": [-22.3492, -49.063], "jardim estoril v": [-22.3508, -49.0642], "estoril": [-22.3458, -49.0604], "altos da cidade": [-22.3338, -49.0667], "vila universitaria": [-22.3401, -49.051], "jardim infante dom henrique": [-22.3435, -49.0558], "infante dom henrique": [-22.3435, -49.0558], "vila aviacao": [-22.3578, -49.0442], "jardim america": [-22.339, -49.063], "jardim europa": [-22.349, -49.053], "jardim colonial": [-22.356, -49.0645], "jardim brasil": [-22.3315, -49.0545], "mary dota": [-22.3012, -49.0298], "nucleo mary dota": [-22.3012, -49.0298], "bela vista": [-22.326, -49.0835], "jardim redentor": [-22.325, -49.0355], "presidente geisel": [-22.334, -49.0325], "nucleo presidente geisel": [-22.334, -49.0325], "octavio rasi": [-22.3385, -49.0215], "beija-flor": [-22.3155, -49.0195], "nucleo beija-flor": [-22.3155, -49.0195], "jardim solange": [-22.3365, -49.092], "jardim pagani": [-22.3095, -49.045], "parque vista alegre": [-22.295, -49.064], "vista alegre": [-22.295, -49.064], "higienopolis": [-22.3292, -49.0762], "vila cardia": [-22.332, -49.0615], "vila noemy": [-22.327, -49.066], "vila coralina": [-22.3352, -49.0575], "vila santa clara": [-22.3422, -49.0695], "vila pacifico": [-22.341, -49.0772], "parque jaragua": [-22.2995, -49.0825], "jardim panorama": [-22.3372, -49.0462], "jardim godoy": [-22.3065, -49.063], "parque das nacoes": [-22.3228, -49.0435], "jardim maraba": [-22.3285, -49.0485], "parque sao geraldo": [-22.3075, -49.051], "vila sao paulo": [-22.2965, -49.0535], "jardim ouro verde": [-22.3445, -49.0945], "jardim vitoria": [-22.3185, -49.0885], "vila independencia": [-22.321, -49.0955], "jardim contorno": [-22.349, -49.046], "jardim nasralla": [-22.3348, -49.0725], "vila gerson": [-22.3245, -49.079], "jardim santos dumont": [-22.3485, -49.0825], "parque paulistano": [-22.3145, -49.0755], "jardim florida": [-22.3195, -49.062], "jardim silvestri": [-22.3412, -49.085], "piratininga": [-22.4135, -49.1355], "piratininga centro": [-22.4135, -49.1355], "chacaras piratininga": [-22.405, -49.115]};
+        const V940_KEYS = Object.keys(V940_EXACT).sort((a, b) => b.length - a.length);
+        const v961HashOffset = (str, radiusDeg) => {
+          let h = 2166136261;
+          for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+          const ang = ((h >>> 0) % 360) * (Math.PI / 180);
+          const rad = (0.35 + (((h >>> 8) % 65) / 100)) * radiusDeg;
+          return [Math.sin(ang) * rad, Math.cos(ang) * rad];
+        };
         const v942Lookup = (raw) => {
           const nk = v940Norm(raw);
           if (!nk) return null;
           if (V940_EXACT[nk]) return V940_EXACT[nk];
-          const stripped = nk.replace(/^(condominio|cond\.?|residencial|res\.?|edificio|ed\.?|parque residencial|prq\.? res\.?)\s+/i, '').replace(/\s+-\s+.*$/, '').trim();
+          const stripped = nk.replace(/^(condominio|cond|residencial|res|edificio|ed|parque residencial|prq res|loteamento|chacaras|conjunto|jardim|jd|vila|vl)\s+/i, '').replace(/\s+-\s+.*$/, '').trim();
           if (stripped && V940_EXACT[stripped]) return V940_EXACT[stripped];
+          for (let i = 0; i < V940_KEYS.length; i++) {
+            const k = V940_KEYS[i];
+            if (k.length >= 5 && (nk.includes(k) || (stripped && stripped.includes(k)))) return V940_EXACT[k];
+          }
           return null;
+        };
+        const v961ResolvePin = (it) => {
+          const nk = v940Norm(it.nome);
+          // 0) Coordenada GPS real enviada pelo backend (se dentro de Bauru/Piratininga)
+          const bLat = Number(it.lat || 0), bLng = Number(it.lng || 0);
+          if (bLat < -22.10 && bLat > -22.65 && bLng < -48.75 && bLng > -49.35) {
+            return { pt: [bLat, bLng], exact: true };
+          }
+          // 1) Coordenada exata verificada (GPS real do condomínio/bairro)
+          const exact = v942Lookup(it.nome);
+          if (exact) return { pt: exact, exact: true };
+          // 2) Cache OSM ao vivo
+          if (Array.isArray(v940Osm[nk])) return { pt: v940Osm[nk], exact: true };
+          // Enfileira OSM em segundo plano para refinar GPS exato
+          if (v940Osm[nk] !== false && !_v940Queued.has(nk) && _v940Queue.length < 40) {
+            _v940Queued.add(nk);
+            _v940Queue.push({ nome: it.nome, cidade: (it.cidade || 'Bauru').split('-')[0].trim() || 'Bauru', k: nk });
+            if (!_v940Running) runV940OsmQueue();
+          }
+          // 3) Fallback preciso no bairro real do condomínio/edifício (+ micro-espiral de ~130m para não empilhar)
+          const bPt = (it.bairro ? v942Lookup(it.bairro) : null) || resolveCoords(it);
+          if (bPt) {
+            const off = v961HashOffset(nk || String(it.key || 'x'), it.categoria ? 0.0014 : 0.0006);
+            return { pt: [bPt[0] + off[0], bPt[1] + off[1]], exact: false };
+          }
+          // 4) Fallback final na cidade (Bauru / Piratininga) para NUNCA deixar o mapa vazio
+          const isPira = v940Norm(it.cidade || '').includes('piratininga');
+          const baseCity = isPira ? [-22.4110, -49.1280] : [-22.3380, -49.0620];
+          const off = v961HashOffset(nk || String(it.key || 'x'), 0.016);
+          return { pt: [baseCity[0] + off[0], baseCity[1] + off[1]], exact: false };
         };
         const runV940OsmQueue = async () => {
           if (_v940Running) return;
@@ -21188,55 +21314,95 @@
         const drawZoomPins = () => {
           pinLayer.clearLayers();
           const zoom = mp.getZoom();
-          const showNames = zoom >= 14;
-          const minDx = zoom <= 11 ? 135 : (zoom === 12 ? 92 : (zoom === 13 ? 74 : (zoom === 14 ? 95 : 58)));
-          const minDy = zoom <= 11 ? 42 : (zoom === 12 ? 32 : (zoom === 13 ? 26 : 24));
-          const bounds = mp.getBounds().pad(0.15);
+          const showNames = zoom >= 13 || st.cond === 'cond' || st.showAllPins;
+          // Densidade progressiva: limpa de longe, MÁXIMO de informação no zoom médio/perto, 100% sem corte em zoom >= 15 ou "Mostrar Todos"
+          const minDx = st.showAllPins ? 0 : (zoom <= 11 ? 46 : (zoom === 12 ? 40 : (zoom === 13 ? 48 : (zoom === 14 ? 22 : 0))));
+          const minDy = st.showAllPins ? 0 : (zoom <= 11 ? 18 : (zoom === 12 ? 16 : (zoom === 13 ? 17 : (zoom === 14 ? 13 : 0))));
+          const bounds = mp.getBounds().pad(0.25);
           const placedPts = [];
+          let totalInBounds = 0;
 
           list.forEach((it) => {
             const v = getVal(it, st);
             if (v <= 0) return;
-            const nk = v940Norm(it.nome);
-            let pt = v942Lookup(it.nome) || (Array.isArray(v940Osm[nk]) ? v940Osm[nk] : null);
-            if (!pt) {
-              if (v940Osm[nk] !== false && !_v940Queued.has(nk)) {
-                _v940Queued.add(nk);
-                _v940Queue.push({ nome: it.nome, cidade: (it.cidade || 'Bauru').split('-')[0].trim() || 'Bauru', k: nk });
-                if (!_v940Running) runV940OsmQueue();
-              }
-              return;
-            }
+            const resolved = v961ResolvePin(it);
+            if (!resolved || !resolved.pt) return;
+            const pt = resolved.pt;
             if (!bounds.contains(pt)) return;
+            totalInBounds++;
             const scrPt = mp.latLngToContainerPoint(pt);
-            if (placedPts.some(p => Math.abs(p.x - scrPt.x) < minDx && Math.abs(p.y - scrPt.y) < minDy)) return;
+            if (minDx > 0 && placedPts.some(p => Math.abs(p.x - scrPt.x) < minDx && Math.abs(p.y - scrPt.y) < minDy)) return;
             placedPts.push(scrPt);
 
-            const isC = Boolean(it.categoria);
-            const cleanN = String(it.nome || '').replace(/^(Residencial|Condomínio|Edifício)\s+/i, '').replace(/\b\w/g, c => c.toUpperCase());
+            const isRod = Boolean(it._isRodovia);
+            const isChac = !isRod && (/chacara|sitio|recreio|estancia/i.test(normS(it.nome || '')) || (Number(it.chacaraM2 || 0) > 0 && !it.casaM2 && !it.aptoM2));
+            const isC = !isRod && !isChac && isCondoObj(it);
+            const bCol = isRod ? '#60a5fa' : (isChac ? '#a3e635' : (isC ? '#f4d26a' : '#34d399'));
+            const tCol = isRod ? '#bfdbfe' : (isChac ? '#d9f99d' : (isC ? '#f4d26a' : '#f8fafc'));
+            const ico = isRod ? '🛣️ ' : (isChac ? '🌿 ' : (isC ? '🏢 ' : ''));
+
+            const cleanN = String(it.nome || '').replace(/^(Residencial|Condomínio|Condominio|Edifício|Edificio|Parque Residencial)\s+/i, '').replace(/\b\w/g, c => c.toUpperCase());
             const shortName = cleanN.length > 15 ? (cleanN.slice(0, 14) + '…') : cleanN;
             const shortP = v >= 1000 ? ('R$ ' + (v / 1000).toFixed(1).replace('.', ',') + 'k') : fmtM2(v);
             const labelHtml = showNames
-              ? ('<div style="background:rgba(9,17,31,0.96);color:' + (isC ? '#f4d26a' : '#f8fafc') + ';border:1.5px solid ' + (isC ? '#f4d26a' : '#34d399') + ';border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.5);text-align:center;">' + (isC ? '🏢 ' : '') + shortName + ' • ' + shortP + '</div>')
-              : ('<div style="background:rgba(9,17,31,0.95);color:#fff;border:1.5px solid ' + (isC ? '#f4d26a' : '#34d399') + ';border-radius:999px;padding:2px 7px;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);text-align:center;">' + (isC ? '🏢 ' : '') + shortP + '/m²</div>');
-            const pw = showNames ? 136 : 72;
-            const icon = L.divIcon({ className: 'v922-pin', html: labelHtml, iconSize: [pw, 22], iconAnchor: [Math.round(pw / 2), 11] });
-            const pop = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#0f172a;min-width:190px;"><strong>' + it.nome + '</strong><br><span style="color:#64748b;font-size:11px;">' + (it.cidade || 'Bauru') + ' • ' + (it.origem === 'curadoria_manual' ? 'Curadoria GUILD IMOB' : (it.amostras + ' amostras')) + '</span><hr style="margin:5px 0;border:none;border-top:1px solid #e2e8f0;">' +
+              ? ('<div style="background:rgba(9,17,31,0.95);color:' + tCol + ';border:1.5px solid ' + bCol + ';border-radius:999px;padding:2px 7px;font-size:9.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.55);text-align:center;">' + ico + shortName + ' • ' + shortP + '</div>')
+              : ('<div style="background:rgba(9,17,31,0.94);color:' + tCol + ';border:1.5px solid ' + bCol + ';border-radius:999px;padding:1.5px 6px;font-size:9.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.5);text-align:center;">' + ico + shortP + '</div>');
+            const pw = showNames ? 132 : 66;
+            const icon = L.divIcon({ className: 'v922-pin', html: labelHtml, iconSize: [pw, 20], iconAnchor: [Math.round(pw / 2), 10] });
+            const pop = '<div style="font-family:Arial,sans-serif;font-size:12px;color:#0f172a;min-width:205px;line-height:1.45;">' +
+              '<strong>' + ico + it.nome + '</strong><br>' +
+              '<span style="color:#64748b;font-size:11px;">' + (it.bairro ? it.bairro + ' • ' : '') + (it.cidade || 'Bauru') + (it.zona ? ' • ' + it.zona : '') + ' • ' + (it.origem === 'curadoria_manual' ? 'Curadoria GUILD IMOB' : ((it.amostras || 0) + ' amostras')) + '</span>' +
+              '<hr style="margin:5px 0;border:none;border-top:1px solid #e2e8f0;">' +
               (it.terrenoMeioM2 ? ('📏 Meio Lote (&lt;160m²): <strong>' + fmtM2(it.terrenoMeioM2) + '/m²</strong><br>') : '') +
-              (it.terrenoInteiroM2 ? ('🟩 Lote Inteiro: <strong>' + fmtM2(it.terrenoInteiroM2) + '/m²</strong><br>') : '') +
+              (it.terrenoInterM2 ? ('📐 Lote Interm.: <strong>' + fmtM2(it.terrenoInterM2) + '/m²</strong><br>') : '') +
+              ((it.terrenoInteiroM2 || it.terrenoM2) ? ('🟩 Lote Inteiro: <strong>' + fmtM2(it.terrenoInteiroM2 || it.terrenoM2) + '/m²</strong><br>') : '') +
+              (it.terrenoCondM2 ? ('🔒 Lote em Cond.: <strong>' + fmtM2(it.terrenoCondM2) + '/m²</strong><br>') : '') +
+              (it.terrenoForaM2 ? ('🏘️ Lote Fora Cond.: <strong>' + fmtM2(it.terrenoForaM2) + '/m²</strong><br>') : '') +
+              (it.grandeM2 ? ('🛣️ Lote Grande: <strong>' + fmtM2(it.grandeM2) + '/m²</strong><br>') : '') +
+              (it.areaM2 ? ('🏭 Área (2k–20k m²): <strong>' + fmtM2(it.areaM2) + '/m²</strong><br>') : '') +
+              (it.glebaM2 ? ('🌾 Gleba (20k+ m²): <strong>' + fmtM2(it.glebaM2) + '/m²</strong><br>') : '') +
               (it.casaReformaM2 ? ('🛠️ Casa Reforma: <strong>' + fmtM2(it.casaReformaM2) + '/m²</strong><br>') : '') +
-              (it.casaProntaM2 ? ('🏠 Casa Pronta: <strong>' + fmtM2(it.casaProntaM2) + '/m²</strong><br>') : '') +
+              ((it.casaProntaM2 || it.casaM2) ? ('🏠 Casa Pronta: <strong>' + fmtM2(it.casaProntaM2 || it.casaM2) + '/m²</strong><br>') : '') +
               (it.casaCompletaM2 ? ('✨ Casa Completa: <strong>' + fmtM2(it.casaCompletaM2) + '/m²</strong><br>') : '') +
-              (it.aptoSemMobM2 ? ('🏠 Apto Sem Mobília: <strong>' + fmtM2(it.aptoSemMobM2) + '/m²</strong><br>') : '') +
-              (it.aptoMobM2 ? ('✨ Apto Mobiliado: <strong>' + fmtM2(it.aptoMobM2) + '/m²</strong><br>') : '') +
-              (it.aptoM2 && !it.aptoMobM2 && !it.aptoSemMobM2 ? ('🏢 Apto: <strong>' + fmtM2(it.aptoM2) + '/m²</strong><br>') : '') + '</div>';
+              (it.casaCondM2 ? ('🔒 Casa Condomínio: <strong>' + fmtM2(it.casaCondM2) + '/m²</strong><br>') : '') +
+              (it.casaForaM2 ? ('🏘️ Casa Fora Cond.: <strong>' + fmtM2(it.casaForaM2) + '/m²</strong><br>') : '') +
+              (it.casaMedioM2 && !it.casaProntaM2 ? ('🏠 Casa Médio: <strong>' + fmtM2(it.casaMedioM2) + '/m²</strong><br>') : '') +
+              (it.casaAltoM2 && !it.casaCompletaM2 ? ('✨ Casa Alto: <strong>' + fmtM2(it.casaAltoM2) + '/m²</strong><br>') : '') +
+              (it.aptoSemMobM2 ? ('🏠 Apto Sem Mobília: <strong>' + fmtM2(it.aptoSemMobM2) + '/m²</strong>' + (it.aptoSemMobTicket ? ' (' + fmtK(it.aptoSemMobTicket) + ')' : '') + '<br>') : '') +
+              (it.aptoMobM2 ? ('✨ Apto Mobiliado: <strong>' + fmtM2(it.aptoMobM2) + '/m²</strong>' + (it.aptoMobTicket ? ' (' + fmtK(it.aptoMobTicket) + ')' : '') + '<br>') : '') +
+              (it.aptoM2 && !it.aptoMobM2 && !it.aptoSemMobM2 ? ('🏢 Apto Geral: <strong>' + fmtM2(it.aptoM2) + '/m²</strong><br>') : '') +
+              (it.chacaraM2 ? ('🌿 Chácara / Sítio: <strong>' + fmtM2(it.chacaraM2) + '/m²</strong><br>') : '') +
+              (it.casaTicketMed ? ('💰 Ticket Médio Casa: <strong>' + fmtK(it.casaTicketMed) + '</strong><br>') : '') +
+              '</div>';
             const mk = L.marker(pt, { icon }).bindPopup(pop).addTo(pinLayer);
-            if (isC) mk.on('click', () => { st.selCondo = it.key; renderV922Radar(); });
+            if (isC && m && m.condominios && m.condominios[it.key]) mk.on('click', () => { st.selCondo = it.key; });
           });
+
+          let barEl = mapBox.querySelector('.v961-map-bar');
+          if (!barEl) {
+            barEl = document.createElement('div');
+            barEl.className = 'v961-map-bar';
+            barEl.style.cssText = 'position:absolute;bottom:8px;left:8px;z-index:500;display:flex;gap:5px;align-items:center;flex-wrap:wrap;';
+            mapBox.appendChild(barEl);
+          }
+          const statusTxt = placedPts.length > 0
+            ? ('📍 ' + placedPts.length + (totalInBounds > placedPts.length ? ('/' + totalInBounds) : '') + ' locais')
+            : (!m ? '⏳ Carregando Radar...' : 'ℹ️ Sem amostras neste filtro');
+          barEl.innerHTML =
+            '<span style="padding:4px 8px;border-radius:999px;background:rgba(9,17,31,0.9);border:1px solid rgba(244,210,106,0.45);color:#fde68a;font-size:10px;font-weight:800;backdrop-filter:blur(6px);">' + statusTxt + '</span>' +
+            '<button type="button" class="v962-toggle-all" style="padding:4px 9px;border-radius:999px;background:' + (st.showAllPins ? 'linear-gradient(135deg,#f4d26a,#c99a2e)' : 'rgba(9,17,31,0.9)') + ';color:' + (st.showAllPins ? '#0f172a' : '#a7f3d0') + ';border:1px solid rgba(52,211,153,0.55);font-size:10px;font-weight:800;cursor:pointer;">' + (st.showAllPins ? '✨ Auto-Zoom' : '👁️ Ver Todos (' + totalInBounds + ')') + '</button>';
+          const togBtn = barEl.querySelector('.v962-toggle-all');
+          if (togBtn) {
+            togBtn.onclick = (ev) => {
+              ev.stopPropagation();
+              st.showAllPins = !st.showAllPins;
+              drawZoomPins();
+            };
+          }
         };
         drawZoomPins();
         mp.on('zoomend moveend', drawZoomPins);
-        setTimeout(() => { try { mp.invalidateSize(true); } catch (_) {} }, 220);
+        setTimeout(() => { try { mp.invalidateSize(true); drawZoomPins(); } catch (_) {} }, 250);
       } catch (_) {}
     }
   }
@@ -21268,7 +21434,7 @@
       const badge = document.createElement('div');
       badge.id = 'v923AlwaysOnBadge';
       badge.style.cssText = 'margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.4);font-size:0.74rem;color:#a7f3d0;font-weight:700;';
-      badge.innerHTML = '🟢 Robô do Radar Científico ativo de forma permanente (3x/dia leve • 16 imobiliárias • continuidade automática)';
+      badge.innerHTML = '🟢 Robô do Radar Científico ativo de forma permanente (1x/hora (24x/dia) • Só sites abertos (Cloudflare removido auto))';
       bar.appendChild(badge);
     }
   };
@@ -22773,65 +22939,17 @@
     <div class="v956-head">
       <div>
         <h3 id="v956PaginasTitle">📄 Páginas &amp; Lançamentos</h3>
-        <p>7 páginas oficiais de lançamentos, condomínios e guias em Bauru e Piratininga.</p>
+        <p>Landing pages oficiais de condomínios e lançamentos em Bauru e Piratininga.</p>
       </div>
       <button type="button" class="v956-close" id="v956ClosePaginas" aria-label="Fechar">✕</button>
     </div>
     <input type="search" id="v956SearchPaginas" class="v956-search" placeholder="🔍 Pesquisar lançamento, condomínio ou bairro...">
     <div class="v956-list" id="v956PaginasList">
-      <a class="v956-item" href="new-valley-bild-bauru.html">
-        <div>
-          <span class="v956-badge gold">Lançamento • Airbnb &amp; Office</span>
-          <div class="v956-title">New Valley Bild — Residence (Airbnb) &amp; Office</div>
-          <div class="v956-sub">Vila Aviação • Studios 35 m², Lofts Duplex 54 m², 2 Dorms 68 m² + 100 Salas e Lojas</div>
-        </div>
-        <span class="v956-go">Abrir →</span>
-      </a>
-      <a class="v956-item" href="vitta-azure-bauru.html">
-        <div>
-          <span class="v956-badge gold">Pronto p/ Morar • Rooftop</span>
-          <div class="v956-title">Vitta Azure Bauru</div>
-          <div class="v956-sub">Pronto p/ Morar • Grupo Bild &amp; Vitta • Rooftop panorâmico • Últimas 18 unidades</div>
-        </div>
-        <span class="v956-go">Abrir →</span>
-      </a>
       <a class="v956-item" href="harmonis-bauru.html">
         <div>
-          <span class="v956-badge gold">Lançamento Oficial • Destino Guestier</span>
+          <span class="v956-badge gold">Lançamento Oficial • Bauru / Piratininga</span>
           <div class="v956-title">Harmonis Parque Residencial</div>
-          <div class="v956-sub">350 lotes a partir de 450 m² • 5 Clubes completos + 244 mil m² de Parque Urbano • Maquete 3D 360°</div>
-        </div>
-        <span class="v956-go">Abrir →</span>
-      </a>
-      <a class="v956-item" href="guestier-3-bauru.html">
-        <div>
-          <span class="v956-badge gold">Lançamento Oficial • Praia Privativa</span>
-          <div class="v956-title">Guestier Residencial Boutique III</div>
-          <div class="v956-sub">333 lotes a partir de 300 m² • Praia Privativa, +30 opções de lazer, Clube Guestier e Concierge 24h</div>
-        </div>
-        <span class="v956-go">Abrir →</span>
-      </a>
-      <a class="v956-item" href="mercadao-gourmet-bauru.html">
-        <div>
-          <span class="v956-badge gold">Lançamento Comercial • 73 Módulos</span>
-          <div class="v956-title">Mercadão Gourmet — Destino Guestier</div>
-          <div class="v956-sub">Boxes de 24,80 a 206,86 m² com matrícula individual e pool de locação • Investidor ou Lojista</div>
-        </div>
-        <span class="v956-go">Abrir →</span>
-      </a>
-      <a class="v956-item" href="guestier-duplex-bauru.html">
-        <div>
-          <span class="v956-badge gold">Casas Prontas • 3 e 4 Suítes</span>
-          <div class="v956-title">Guestier Casas Duplex</div>
-          <div class="v956-sub">72 casas prontas de 160, 180 e 200 m² com lazer interno e acesso ilimitado ao Guestier Club já entregue</div>
-        </div>
-        <span class="v956-go">Abrir →</span>
-      </a>
-      <a class="v956-item" href="ranking-valor-m2-bauru.html">
-        <div>
-          <span class="v956-badge ">Guia de Mercado • 81 Imobiliárias</span>
-          <div class="v956-title">Ranking de Valor do m² em Bauru</div>
-          <div class="v956-sub">Compare o preço médio do metro quadrado nos principais bairros e condomínios de Bauru.</div>
+          <div class="v956-sub">350 lotes a partir de 450 m² • 5 Clubes + Parque Urbano • Maquete 3D 360°</div>
         </div>
         <span class="v956-go">Abrir →</span>
       </a>
@@ -22843,30 +22961,11 @@
 (function() {
   window.GUILD_LANDING_PAGES = [
     {
-      title: 'New Valley Bild — Residence (Airbnb) & Office',
-      badge: 'Lançamento • Airbnb & Office',
-      badgeClass: 'gold',
-      sub: 'Vila Aviação • Studios 35 m², Lofts Duplex 54 m², 2 Dorms 68 m² + 100 Salas e Lojas',
-      url: 'new-valley-bild-bauru.html',
-      external: false,
-      tags: 'new valley bild bauru vila aviacao apartamento studio loft duplex airbnb short stay office lojas hospital santa lucia valley park'
-    },
-    {
-      title: 'Vitta Azure Bauru',
-      badge: 'Pronto p/ Morar • Rooftop',
-      badgeClass: 'gold',
-      sub: 'Pronto p/ Morar • Grupo Bild & Vitta • Rooftop panorâmico • Últimas 18 unidades',
-      url: 'vitta-azure-bauru.html',
-      external: false,
-      tags: 'vitta azure bild bauru pronto morar apartamento rooftop granja cecilia jose henrique ferraz 2 dorms 3 dorms suite'
-    },
-    {
       title: 'Harmonis Parque Residencial',
       badge: 'Lançamento Oficial • Destino Guestier',
       badgeClass: 'gold',
       sub: '350 lotes a partir de 450 m² • 5 Clubes completos + 244 mil m² de Parque Urbano • Maquete 3D 360°',
       url: 'harmonis-bauru.html',
-      external: false,
       tags: 'harmonis loteamento condominio fechado bauru piratininga guestier golfe lagos'
     },
     {
@@ -22902,7 +23001,6 @@
       badgeClass: '',
       sub: 'Compare o preço médio do metro quadrado nos principais bairros e condomínios de Bauru.',
       url: 'ranking-valor-m2-bauru.html',
-      external: false,
       tags: 'ranking metro quadrado m2 bairros bauru valorizacao'
     }
   ];
@@ -22920,20 +23018,16 @@
       listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:18px;font-size:0.84rem;">Nenhuma página encontrada para essa busca.</div>';
       return;
     }
-    listEl.innerHTML = items.map(p => {
-      const pUrl = p.url || p.slug || '#';
-      const pTitle = p.title || p.titulo || '';
-      const pSub = p.sub || p.subtitulo || p.subtitle || '';
-      const pBadge = p.badge || 'Lançamento';
-      return '<a class="v956-item" href="' + pUrl + '"' + (p.external ? ' target="_blank" rel="noopener"' : '') + '>' +
+    listEl.innerHTML = items.map(p =>
+      '<a class="v956-item" href="' + p.url + '"' + (p.external ? ' target="_blank" rel="noopener"' : '') + '>' +
         '<div>' +
-          '<span class="v956-badge ' + (p.badgeClass || '') + '">' + pBadge + '</span>' +
-          '<div class="v956-title">' + pTitle + '</div>' +
-          '<div class="v956-sub">' + pSub + '</div>' +
+          '<span class="v956-badge ' + (p.badgeClass || '') + '">' + p.badge + '</span>' +
+          '<div class="v956-title">' + p.title + '</div>' +
+          '<div class="v956-sub">' + p.sub + '</div>' +
         '</div>' +
         '<span class="v956-go">' + (p.external ? 'Abrir ↗' : 'Abrir →') + '</span>' +
-      '</a>';
-    }).join('');
+      '</a>'
+    ).join('');
   }
 
   function openPaginasModalV956() {
