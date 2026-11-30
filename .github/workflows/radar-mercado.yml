@@ -1,0 +1,35 @@
+name: GUILD IMOB — Radar Híbrido de Mercado (Postes Fixos)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  radar-hibrido:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependências leves
+        run: pip install requests pillow
+
+      - name: Executar coletor com Postes Fixos e Anti-Duplicação
+        run: python3 radar_mercado_github.py
+
+      - name: Publicar mercado_bauru.json atualizado
+        run: |
+          git config user.name "guildimob-radar-bot"
+          git config user.email "bot@guildimob.com"
+          git add mercado_bauru.json
+          git diff --staged --quiet || git commit -m "chore(radar): atualizar mercado_bauru.json híbrido anti-duplicação"
+          git push
