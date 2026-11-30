@@ -421,6 +421,27 @@ section.glass:first-of-type { content-visibility: visible; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
+
+/* === V9.64 MOBILE VIEWPORT LOCK (ZERO ESTOURO HORIZONTAL NO ANDROID/IOS) === */
+html, body { max-width: 100% !important; overflow-x: hidden !important; overflow-x: clip !important; }
+.topbar, .wrap, main, section, .glass, .hero-grid, .hero-grid > *, .vip-grid, .vip-grid > *, .dual-grid, .dual-grid > *, .club-photos, .lots-grid, .srv-grid {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.topbar { width: 100% !important; }
+.wrap { width: 100% !important; grid-template-columns: minmax(0, 1fr) !important; }
+.eyebrow { max-width: 100% !important; white-space: normal !important; line-height: 1.35; }
+img, iframe, canvas, svg { max-width: 100% !important; }
+section.glass { content-visibility: visible !important; contain-intrinsic-size: none !important; }
+@media (max-width: 640px) {
+  .wrap { padding: 12px 10px !important; gap: 14px !important; }
+  .glass { padding: 15px 13px !important; border-radius: 18px !important; }
+  .topbar { padding: 10px 12px !important; }
+  .btn { max-width: 100% !important; white-space: normal !important; text-align: center; }
+  .reel-frame, .shorts-frame { max-width: min(320px, 100%) !important; width: 100% !important; }
+}
+
 </style>
 
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
