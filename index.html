@@ -6851,22 +6851,33 @@
       const vagas = Number(p.vagas) || 0;
       const areaC = Number(p.areaConstruida) || 0;
       const areaT = Number(p.areaTerreno) || 0;
-      const tags = Array.isArray(p.tags) ? p.tags : [];
-      const fullTxt = [p.titulo, p.bairro, p.descricao, ...tags].join(" ").toLowerCase();
+      const layers = (typeof window.splitPropertyTags3Layers === "function")
+        ? window.splitPropertyTags3Layers(p)
+        : { privativo: (Array.isArray(p.tags) ? p.tags : []).filter(t => !/^(Condomínio:|Entorno:|__P_)/i.test(String(t))), condominio: [], entorno: [] };
+      const privTxt = [p.titulo, p.descricao, ...layers.privativo].join(" ").toLowerCase();
+      const condoTxt = [p.condominio, p.bairro, ...layers.condominio].join(" ").toLowerCase();
 
       const isLote = /terreno|lote/i.test(String(p.tipo || "")) || (areaC === 0 && quartos === 0);
       let score = (quartos * 4) + (suites * 6) + (banheiros * 3) + (vagas * 3);
       score += isLote ? Math.min(48, areaT / 9) : (Math.min(36, areaC / 12) + Math.min(22, areaT / 22));
-      score += tags.length * (isLote ? 4.5 : 3);
+      // Pesos estritamente separados por camada (CMD 1): Privativo > Condomínio > Entorno
+      score += Math.min(36, layers.privativo.length * (isLote ? 4.0 : 3.2));
+      score += Math.min(14, layers.condominio.length * 1.4);
+      const anchorRe = /(⭐|tauste|confian[cç]a|assa[ií]|tenda|atacad[aã]o|panel[aã]o|ceagesp|shopping|zool[oó]gico|cal[cç]ad[aã]o|batista|mercad[aã]o gourmet|street mall|alameda)/i;
+      const majorAnchors = layers.entorno.filter(e => anchorRe.test(e));
+      const localEntorno = layers.entorno.filter(e => !anchorRe.test(e));
+      score += Math.min(14, majorAnchors.length * 3.5) + Math.min(5, localEntorno.length * 0.8);
 
-      // Valorização por investimento estético/reforma (mesmo em imóveis de 80k–200k)
+      // Valorização por investimento estético/reforma (Camada 1 Privativo)
       const sc = state.systemConfig || {};
-      if (/reformad[oa]|porcelanato|fino acabamento|alto padr[aã]o/i.test(fullTxt)) score += (Number(sc.bonusReforma) || 14);
-      if (/mobiliad[oa]|planejad[oa]s?|porteira fechada|decorad[oa]/i.test(fullTxt)) score += (Number(sc.bonusMobiliado) || 14);
-      // Infraestrutura de Condomínio & Resort
-      if (/resort|clube|lago|campo de golfe|marina|heliponto/i.test(fullTxt)) score += (Number(sc.bonusCondominioResort) || 16);
-      if (/condom[ií]nio|portaria 24h|fechado/i.test(fullTxt)) score += 8;
-      if (/piscina aquecida|fotovoltaica|energia solar|automa[cç][aã]o|carro el[eé]trico|sauna|jacuzzi/i.test(fullTxt)) score += 10;
+      if (/reformad[oa]|porcelanato|fino acabamento|alto padr[aã]o/i.test(privTxt)) score += (Number(sc.bonusReforma) || 14);
+      if (/mobiliad[oa]|planejad[oa]s?|porteira fechada|decorad[oa]/i.test(privTxt)) score += (Number(sc.bonusMobiliado) || 14);
+      // Bônus privativo (somente se o item realmente existir na Camada 1!)
+      const privOnlyStr = layers.privativo.join(" ").toLowerCase();
+      if (/piscina|fotovolt|energia solar|automa[cç][aã]o|carro el[eé]trico|sauna|jacuzzi|hidromassagem/i.test(privOnlyStr)) score += 10;
+      // Infraestrutura de Condomínio & Resort (Camada 2)
+      if (/resort|clube|lago|campo de golfe|marina|heliponto/i.test(condoTxt + " " + privTxt)) score += (Number(sc.bonusCondominioResort) || 16);
+      if (layers.condominio.length > 0 || /condom[ií]nio|portaria 24h|fechado/i.test(condoTxt)) score += 8;
 
       return Math.max(1, score);
     }
@@ -8561,8 +8572,23 @@
       document.getElementById("detailSpecs").innerHTML = specs.map(s => `
         <div class="spec-box"><strong>${s.v}</strong><span>${s.k}</span></div>`).join("");
 
-      document.getElementById("detailTags").innerHTML = (prop.tags || []).map(t =>
-        `<span class="chip-toggle selected" style="cursor:default;">✓ ${escapeHtml(t)}</span>`).join("") || `<span style="color:var(--text-muted);font-size:0.82rem;">Consulte diferenciais completos no dossiê.</span>`;
+      const detL = (typeof window.splitPropertyTags3Layers === "function")
+        ? window.splitPropertyTags3Layers(prop)
+        : { privativo: (prop.tags || []).filter(t => !/^(__P_|Condomínio:|Entorno:)/i.test(String(t))), condominio: [], entorno: [] };
+      const detSections = [];
+      if (detL.privativo.length) {
+        detSections.push(`<div style="width:100%;margin-bottom:6px;"><div style="font-size:0.72rem;font-weight:800;color:#f4d26a;margin-bottom:4px;">🏠 Privativo do Imóvel</div><div style="display:flex;flex-wrap:wrap;gap:6px;">` +
+          detL.privativo.map(t => `<span class="chip-toggle selected" style="cursor:default;">✓ ${escapeHtml(t)}</span>`).join("") + `</div></div>`);
+      }
+      if (detL.condominio.length) {
+        detSections.push(`<div style="width:100%;margin-bottom:6px;"><div style="font-size:0.72rem;font-weight:800;color:#67e8f9;margin-bottom:4px;">🏘️ Área Comum do Condomínio</div><div style="display:flex;flex-wrap:wrap;gap:6px;">` +
+          detL.condominio.map(t => `<span class="chip-toggle selected" style="cursor:default;border-color:rgba(34,211,238,0.55);background:rgba(14,116,144,0.28);color:#a5f3fc;">🏘️ ${escapeHtml(t)}</span>`).join("") + `</div></div>`);
+      }
+      if (detL.entorno.length) {
+        detSections.push(`<div style="width:100%;margin-bottom:4px;"><div style="font-size:0.72rem;font-weight:800;color:#a7f3d0;margin-bottom:4px;">📍 Entorno &amp; Bairro</div><div style="display:flex;flex-wrap:wrap;gap:6px;">` +
+          detL.entorno.map(t => `<span class="chip-toggle selected" style="cursor:default;border-color:rgba(52,211,153,0.5);background:rgba(16,185,129,0.2);color:#d1fae5;">📍 ${escapeHtml(t)}</span>`).join("") + `</div></div>`);
+      }
+      document.getElementById("detailTags").innerHTML = detSections.join("") || `<span style="color:var(--text-muted);font-size:0.82rem;">Consulte diferenciais completos no dossiê.</span>`;
 
       const condoKeyDet = prop.condoKey || detectCondoKeyFromText((prop.bairro || "") + " " + (prop.titulo || "") + " " + (prop.descricao || ""));
       const mapa3dWrap = document.getElementById("detailMapa3dCtaWrap");
@@ -10880,16 +10906,18 @@
       const maxTextW = photoW - 16;
       const tagsRaw = Array.isArray(p.tags) ? p.tags : (typeof p.tags === "string" ? p.tags.split(",") : []);
       let pAntigo = 0, pPermuta = 0, pAvista = 0;
-      const privTags = [], condoTags = [];
       tagsRaw.forEach(t => {
         const s = String(t || "").trim();
-        if (!s) return;
         if (s.startsWith("__P_ANT:")) pAntigo = Number(s.slice(8)) || 0;
         else if (s.startsWith("__P_PERM:")) pPermuta = Number(s.slice(9)) || 0;
         else if (s.startsWith("__P_AVISTA:")) pAvista = Number(s.slice(11)) || 0;
-        else if (s.startsWith("Condomínio:")) condoTags.push(s.replace(/^Condomínio:\s*/, ""));
-        else privTags.push(s);
       });
+      const mktLayers = (typeof window.splitPropertyTags3Layers === "function")
+        ? window.splitPropertyTags3Layers(p, { forCardVideo: true })
+        : { privativo: [], condominio: [], entorno: [] };
+      const privTags = mktLayers.privativo;
+      const condoTags = mktLayers.condominio;
+      const entornoTags = mktLayers.entorno;
 
       // 1) Preço / Funil de Preço
       let curY = infoY + 52;
@@ -11018,12 +11046,19 @@
         curY += 54;
       }
 
-      // 6) Linha discreta de Lazer do Condomínio (azul-turquesa, separada do imóvel)
+      // 6) Linha discreta de Lazer do Condomínio (azul-turquesa, sem repetir itens da Camada 1) + Entorno
       if (condoTags.length && curY + 28 < ctaBoxY) {
         ctx.fillStyle = "#67e8f9";
         ctx.font = "bold 21px sans-serif";
-        const cLine = ("🏘️ Condomínio: " + condoTags.slice(0, 5).join(" • ")).slice(0, 74);
+        const cLine = ("🏘️ Lazer no condomínio: " + condoTags.slice(0, 4).join(" • ")).slice(0, 74);
         ctx.fillText(cLine, photoX + 8, curY + 12);
+        curY += 30;
+      }
+      if (entornoTags.length && curY + 24 < ctaBoxY) {
+        ctx.fillStyle = "#a7f3d0";
+        ctx.font = "bold 19px sans-serif";
+        const eLine = ("📍 Entorno: " + entornoTags.slice(0, 4).join(" • ")).slice(0, 76);
+        ctx.fillText(eLine, photoX + 8, curY + 10);
       }
 
       // 7) Faixa dourada de CTA (WhatsApp + Site) logo acima do CRECI
@@ -23446,5 +23481,1183 @@
     .catch(() => {});
 })();
 </script>
+
+<script id="guildimob-v973-cmd1-3camadas" data-cfasync="false">
+(function() {
+  if (window.__GUILD_V973_CMD1_INIT__) return;
+  window.__GUILD_V973_CMD1_INIT__ = true;
+
+  const normT = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+  // Base oficial das 3 camadas
+  const ENTORNO_PRESETS = [
+    "Shopping", "Supermercado", "Escola / Colégio", "Faculdade / Universidade",
+    "Farmácia", "Padaria / Café", "Hospital / Clínica", "Parque / Lago",
+    "Restaurantes", "Acesso Rodovia", "Ponto de Ônibus", "Banco / Lotérica",
+    "Academia Externa", "Pet Shop"
+  ];
+
+  // Termos que, por natureza, pertencem à Camada 2 (Condomínio) ou Camada 3 (Entorno) quando aparecem sem prefixo
+  const NATURALLY_CONDO_RE = /^(portaria\s*24h|ronda|sal[aã]o de festas|playground|brinquedoteca|quadra|beach tennis|campo de futebol|pista de caminhada|clube|resort|praia privativa|acqua park|elevador|coworking|pet place|mini\s*mercado|market 24h)/i;
+  const NATURALLY_ENTORNO_RE = /^(mercado pr[oó]ximo|supermercado|escola|faculdade|farm[aá]cia|acesso f[aá]cil rodovia|rodovia|shopping|hospital|cl[ií]nica|padaria|parque|ponto de [oô]nibus)/i;
+  const OVERLAP_ROOTS = ["piscina", "sauna", "churrasqueira", "gourmet", "academia", "jacuzzi", "hidromassagem"];
+
+  // 1) HELPER CENTRAL DAS 3 CAMADAS (com blindagem anti-mistura e anti-duplicidade)
+  window.splitPropertyTags3Layers = function(prop, opts = {}) {
+    const raw = Array.isArray(prop && prop.tags)
+      ? prop.tags
+      : (typeof (prop && prop.tags) === "string" ? prop.tags.split(",") : []);
+    const privMap = new Map();
+    const condoMap = new Map();
+    const entMap = new Map();
+
+    raw.forEach((item) => {
+      const s = String(item || "").trim();
+      if (!s || s.startsWith("__P_")) return;
+      if (/^Condom[ií]nio:\s*/i.test(s)) {
+        const clean = s.replace(/^Condom[ií]nio:\s*/i, "").trim();
+        if (clean) condoMap.set(normT(clean), clean);
+      } else if (/^Entorno:\s*/i.test(s)) {
+        const clean = s.replace(/^Entorno:\s*/i, "").trim();
+        if (clean) entMap.set(normT(clean), clean);
+      } else {
+        privMap.set(normT(s), s);
+      }
+    });
+
+    let privativo = Array.from(privMap.values());
+    let condominio = Array.from(condoMap.values());
+    const entorno = Array.from(entMap.values());
+
+    // Regra Anti-Duplicidade (CMD 1 Regra 2):
+    // Se um item-chave (ex: Piscina) existe na Camada 1 E na Camada 2:
+    // - Na Camada 1 exibe explicitamente "Piscina Privativa" (se ainda não tiver "privativa")
+    // - Na Camada 2 remove o termo repetido e garante "Lazer completo no condomínio" sem nunca repetir a palavra!
+    const privNorms = privativo.map(normT);
+    const matchedRoots = new Set();
+    OVERLAP_ROOTS.forEach((root) => {
+      const inPriv = privNorms.some(n => n.includes(root));
+      const inCondo = condominio.some(c => normT(c).includes(root));
+      if (inPriv && inCondo) matchedRoots.add(root);
+    });
+
+    if (matchedRoots.size > 0) {
+      privativo = privativo.map((t) => {
+        const nt = normT(t);
+        for (const root of matchedRoots) {
+          if (nt.includes(root) && !nt.includes("privativ")) {
+            return t + (root === "gourmet" ? " Privativo" : " Privativa");
+          }
+        }
+        return t;
+      });
+      condominio = condominio.filter((c) => {
+        const nc = normT(c);
+        for (const root of matchedRoots) {
+          if (nc.includes(root)) return false;
+        }
+        return true;
+      });
+      if (condominio.length === 0) {
+        condominio.push("Lazer completo no condomínio");
+      } else if (opts.forCardVideo && !condominio.some(c => /lazer completo/i.test(c))) {
+        condominio.unshift("Lazer completo");
+      }
+    }
+
+    // No Card e Vídeo 15s, nunca deixa vazar itens tipicamente de entorno/condomínio que ainda não foram auditados
+    if (opts.forCardVideo) {
+      const leakedCondo = [];
+      privativo = privativo.filter((t) => {
+        if (NATURALLY_ENTORNO_RE.test(t)) {
+          if (!entMap.has(normT(t))) entorno.push(t);
+          return false;
+        }
+        if (NATURALLY_CONDO_RE.test(t) && !/privativ/i.test(t)) {
+          leakedCondo.push(t);
+          return false;
+        }
+        return true;
+      });
+      leakedCondo.forEach((c) => {
+        if (!condominio.some(x => normT(x) === normT(c))) condominio.push(c);
+      });
+    }
+
+    return { privativo, condominio, entorno };
+  };
+
+  // 2) UI DA CAMADA 3 (ENTORNO) + SELETOR DE CAMADA NO ITEM PERSONALIZADO + BLOCO DE SUGESTÕES DO PARSER
+  const renderEntornoAndSuggestionsUI = () => {
+    const chkWrap = document.getElementById("checklistContainer");
+    if (!chkWrap) return;
+    const selected = (window.state && window.state.selectedTags) ? window.state.selectedTags : new Set();
+
+    // Camada 3 Box (logo abaixo do checklistContainer)
+    let entBox = document.getElementById("v973EntornoBox");
+    if (!entBox) {
+      entBox = document.createElement("div");
+      entBox.id = "v973EntornoBox";
+      entBox.style.cssText = "margin:12px 0 10px;padding:12px;border-radius:14px;background:rgba(16,185,129,0.10);border:1px solid rgba(52,211,153,0.4);";
+      chkWrap.insertAdjacentElement("afterend", entBox);
+    }
+    const curEntTags = Array.from(selected).filter(t => /^Entorno:\s*/i.test(String(t))).map(t => String(t).replace(/^Entorno:\s*/i, "").trim());
+    const allEnt = Array.from(new Set(curEntTags.concat(ENTORNO_PRESETS)));
+
+    entBox.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
+      '<strong style="font-size:0.8rem;color:#6ee7b7;">📍 Camada 3 — Entorno / Bairro (' + curEntTags.length + ' itens próximos)</strong>' +
+      '<button type="button" id="v973ClearEntorno" style="padding:3px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.7rem;cursor:pointer;">Limpar entorno</button>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+      allEnt.map((item) => {
+        const fullTag = "Entorno: " + item;
+        const on = selected.has(fullTag);
+        return '<button type="button" class="v973-ent-chip" data-tag="' + fullTag.replace(/"/g, "&quot;") + '" style="padding:5px 9px;border-radius:999px;border:1px solid ' + (on ? "#34d399" : "rgba(255,255,255,0.18)") + ';background:' + (on ? "rgba(16,185,129,0.25)" : "rgba(15,23,42,0.7)") + ';color:' + (on ? "#ecfdf5" : "#94a3b8") + ';font-size:0.72rem;font-weight:700;cursor:pointer;">' + (on ? "✓ " : "+ ") + item + '</button>';
+      }).join("") +
+      '</div>';
+
+    entBox.querySelectorAll(".v973-ent-chip").forEach((btn) => {
+      btn.onclick = () => {
+        if (!window.state || !window.state.selectedTags) return;
+        const tg = btn.getAttribute("data-tag");
+        if (window.state.selectedTags.has(tg)) window.state.selectedTags.delete(tg);
+        else window.state.selectedTags.add(tg);
+        renderEntornoAndSuggestionsUI();
+      };
+    });
+    const clr = document.getElementById("v973ClearEntorno");
+    if (clr) {
+      clr.onclick = () => {
+        if (!window.state || !window.state.selectedTags) return;
+        Array.from(window.state.selectedTags).forEach(t => { if (/^Entorno:\s*/i.test(String(t))) window.state.selectedTags.delete(t); });
+        renderEntornoAndSuggestionsUI();
+      };
+    }
+
+    // Seletor de Camada ao lado de #customTagInput
+    const customInp = document.getElementById("customTagInput");
+    const customBtn = document.getElementById("btnAddCustomTag");
+    if (customInp && customBtn && !document.getElementById("v973CustomLayerSel")) {
+      const sel = document.createElement("select");
+      sel.id = "v973CustomLayerSel";
+      sel.className = "input-field";
+      sel.style.cssText = "max-width:155px;font-size:0.78rem;";
+      sel.innerHTML = '<option value="priv">🏠 Imóvel</option><option value="condo">🏘️ Condomínio</option><option value="ent">📍 Entorno</option>';
+      customInp.insertAdjacentElement("afterend", sel);
+      customBtn.addEventListener("click", (ev) => {
+        const layer = sel.value;
+        const val = customInp.value.trim();
+        if (!val || layer === "priv") return; // fluxo padrão cuida do privativo
+        ev.stopImmediatePropagation();
+        const prefix = layer === "condo" ? "Condomínio: " : "Entorno: ";
+        if (window.state && window.state.selectedTags) {
+          window.state.selectedTags.add(prefix + val);
+          customInp.value = "";
+          renderEntornoAndSuggestionsUI();
+          if (typeof showToast === "function") showToast("✓ Adicionado em " + (layer === "condo" ? "Condomínio" : "Entorno") + ": " + val);
+        }
+      }, true);
+    }
+
+    // Bloco de Sugestões de Novos Itens (CMD 1 Regra 3)
+    if (!document.getElementById("v973SuggestionsBox")) {
+      const sugBox = document.createElement("div");
+      sugBox.id = "v973SuggestionsBox";
+      sugBox.style.cssText = "display:none;margin-top:12px;padding:12px;border-radius:14px;background:rgba(212,175,55,0.10);border:1px dashed rgba(212,175,55,0.55);";
+      entBox.insertAdjacentElement("afterend", sugBox);
+    }
+  };
+
+  // 3) LEITOR INTELIGENTE DE DESCRIÇÃO SENSÍVEL À CAMADA + SUGESTÕES DE NOVOS ITENS
+  const KNOWN_KEYWORDS_BY_LAYER = [
+    // Privativo (se fora de frase de condomínio)
+    { kw: "piscina aquecida", tag: "Piscina Aquecida", defaultLayer: "priv", canBeCondo: true },
+    { kw: "piscina", tag: "Piscina", defaultLayer: "priv", canBeCondo: true },
+    { kw: "área gourmet", tag: "Área Gourmet", defaultLayer: "priv", canBeCondo: true },
+    { kw: "area gourmet", tag: "Área Gourmet", defaultLayer: "priv", canBeCondo: true },
+    { kw: "churrasqueira", tag: "Churrasqueira", defaultLayer: "priv", canBeCondo: true },
+    { kw: "sauna", tag: "Sauna", defaultLayer: "priv", canBeCondo: true },
+    { kw: "jacuzzi", tag: "Jacuzzi", defaultLayer: "priv", canBeCondo: false },
+    { kw: "hidromassagem", tag: "Hidromassagem", defaultLayer: "priv", canBeCondo: false },
+    { kw: "fotovoltaic", tag: "Painel Fotovoltaico", defaultLayer: "priv", canBeCondo: false },
+    { kw: "energia solar", tag: "Painel Fotovoltaico", defaultLayer: "priv", canBeCondo: false },
+    { kw: "aquecimento solar", tag: "Aquecimento Solar", defaultLayer: "priv", canBeCondo: false },
+    { kw: "automação", tag: "Automação Residencial", defaultLayer: "priv", canBeCondo: false },
+    { kw: "automacao", tag: "Automação Residencial", defaultLayer: "priv", canBeCondo: false },
+    { kw: "carro elétrico", tag: "Carregador Carro Elétrico", defaultLayer: "priv", canBeCondo: true },
+    { kw: "carro eletrico", tag: "Carregador Carro Elétrico", defaultLayer: "priv", canBeCondo: true },
+    { kw: "closet", tag: "Closet", defaultLayer: "priv", canBeCondo: false },
+    { kw: "home office", tag: "Escritório / Home Office", defaultLayer: "priv", canBeCondo: false },
+    { kw: "escritório", tag: "Escritório / Home Office", defaultLayer: "priv", canBeCondo: false },
+    { kw: "despensa", tag: "Despensa", defaultLayer: "priv", canBeCondo: false },
+    { kw: "lavabo", tag: "Lavabo", defaultLayer: "priv", canBeCondo: false },
+    // Condomínio (Camada 2)
+    { kw: "portaria 24", tag: "Portaria 24h", defaultLayer: "condo", canBeCondo: true },
+    { kw: "portaria", tag: "Portaria 24h", defaultLayer: "condo", canBeCondo: true },
+    { kw: "academia", tag: "Academia", defaultLayer: "condo", canBeCondo: true },
+    { kw: "salão de festas", tag: "Salão de Festas", defaultLayer: "condo", canBeCondo: true },
+    { kw: "salao de festas", tag: "Salão de Festas", defaultLayer: "condo", canBeCondo: true },
+    { kw: "beach tennis", tag: "Beach Tennis", defaultLayer: "condo", canBeCondo: true },
+    { kw: "quadra de tênis", tag: "Quadra de Tênis", defaultLayer: "condo", canBeCondo: true },
+    { kw: "quadra de tenis", tag: "Quadra de Tênis", defaultLayer: "condo", canBeCondo: true },
+    { kw: "quadra poliesportiva", tag: "Quadra Poliesportiva", defaultLayer: "condo", canBeCondo: true },
+    { kw: "playground", tag: "Playground", defaultLayer: "condo", canBeCondo: true },
+    { kw: "brinquedoteca", tag: "Brinquedoteca", defaultLayer: "condo", canBeCondo: true },
+    { kw: "pet place", tag: "Pet Place", defaultLayer: "condo", canBeCondo: true },
+    { kw: "coworking", tag: "Coworking", defaultLayer: "condo", canBeCondo: true },
+    { kw: "elevador", tag: "Elevador", defaultLayer: "condo", canBeCondo: true },
+    // Entorno (Camada 3)
+    { kw: "shopping", tag: "Shopping", defaultLayer: "ent", canBeCondo: false },
+    { kw: "supermercado", tag: "Supermercado", defaultLayer: "ent", canBeCondo: false },
+    { kw: "mercado", tag: "Supermercado", defaultLayer: "ent", canBeCondo: false },
+    { kw: "escola", tag: "Escola / Colégio", defaultLayer: "ent", canBeCondo: false },
+    { kw: "colégio", tag: "Escola / Colégio", defaultLayer: "ent", canBeCondo: false },
+    { kw: "faculdade", tag: "Faculdade / Universidade", defaultLayer: "ent", canBeCondo: false },
+    { kw: "farmácia", tag: "Farmácia", defaultLayer: "ent", canBeCondo: false },
+    { kw: "farmacia", tag: "Farmácia", defaultLayer: "ent", canBeCondo: false },
+    { kw: "hospital", tag: "Hospital / Clínica", defaultLayer: "ent", canBeCondo: false },
+    { kw: "padaria", tag: "Padaria / Café", defaultLayer: "ent", canBeCondo: false },
+    { kw: "rodovia", tag: "Acesso Rodovia", defaultLayer: "ent", canBeCondo: false }
+  ];
+
+  // Itens NOVOS ricos que podem aparecer no texto mas NÃO entram automaticamente — vão para "Sugestões de novos itens"
+  const NEW_ITEM_CANDIDATES = [
+    ["pé-direito duplo", "Pé-direito Duplo"], ["pe direito duplo", "Pé-direito Duplo"],
+    ["adega", "Adega Climatizada"], ["ofurô", "Ofurô"], ["ofuro", "Ofurô"],
+    ["lareira", "Lareira"], ["cinema", "Sala de Cinema"], ["gerador", "Gerador de Energia"],
+    ["fechadura digital", "Fechadura Digital"], ["fechadura eletrônica", "Fechadura Eletrônica"],
+    ["cozinha americana", "Cozinha Americana"], ["ilha gourmet", "Ilha Gourmet"],
+    ["varanda gourmet", "Varanda Gourmet"], ["pomar", "Pomar"], ["horta", "Horta"],
+    ["canil", "Canil"], ["marcenaria", "Marcenaria Planejada"], ["ar condicionado", "Ar-Condicionado"],
+    ["ar-condicionado", "Ar-Condicionado"], ["persiana automatizada", "Persiana Automatizada"],
+    ["som ambiente", "Som Ambiente"], ["fogo de chão", "Fogo de Chão"], ["fire pit", "Fire Pit"],
+    ["food truck", "Espaço Food Truck"], ["minimercado", "Minimercado Autônomo 24h"],
+    ["market 24h", "Market 24h"], ["pista de cooper", "Pista de Cooper"], ["bicicletário", "Bicicletário"],
+    ["car wash", "Car Wash"], ["heliponto", "Heliponto"], ["marina", "Marina"], ["lago", "Lago / Pesca"]
+  ];
+
+  let pendingSuggestions = [];
+
+  const renderSuggestionsBox = () => {
+    const box = document.getElementById("v973SuggestionsBox");
+    if (!box) return;
+    if (!pendingSuggestions.length) { box.style.display = "none"; return; }
+    box.style.display = "block";
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+      '<strong style="font-size:0.8rem;color:#fde68a;">💡 Sugestões de novos itens detectados no texto (escolha a camada):</strong>' +
+      '<button type="button" id="v973ClearSug" style="background:transparent;border:none;color:#94a3b8;font-size:0.72rem;cursor:pointer;">Ignorar todos</button>' +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:7px;">' +
+      pendingSuggestions.map((label, i) =>
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.12);">' +
+        '<span style="font-size:0.8rem;font-weight:700;color:#fff;">' + label + '</span>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+        '<button type="button" class="v973-sug-act" data-i="' + i + '" data-l="priv" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(244,210,106,0.6);background:rgba(212,175,55,0.2);color:#fef3c7;font-size:0.7rem;font-weight:700;cursor:pointer;">+ Imóvel</button>' +
+        '<button type="button" class="v973-sug-act" data-i="' + i + '" data-l="condo" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(34,211,238,0.6);background:rgba(14,116,144,0.25);color:#a5f3fc;font-size:0.7rem;font-weight:700;cursor:pointer;">+ Condomínio</button>' +
+        '<button type="button" class="v973-sug-act" data-i="' + i + '" data-l="ent" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(52,211,153,0.6);background:rgba(16,185,129,0.22);color:#d1fae5;font-size:0.7rem;font-weight:700;cursor:pointer;">+ Entorno</button>' +
+        '<button type="button" class="v973-sug-act" data-i="' + i + '" data-l="skip" style="padding:4px 7px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:transparent;color:#94a3b8;font-size:0.7rem;cursor:pointer;">✕</button>' +
+        '</div></div>'
+      ).join("") +
+      '</div>';
+
+    box.querySelectorAll(".v973-sug-act").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.getAttribute("data-i"));
+        const layer = btn.getAttribute("data-l");
+        const label = pendingSuggestions[idx];
+        if (label && layer !== "skip" && window.state && window.state.selectedTags) {
+          const prefix = layer === "condo" ? "Condomínio: " : (layer === "ent" ? "Entorno: " : "");
+          window.state.selectedTags.add(prefix + label);
+          if (typeof renderChecklist === "function") renderChecklist();
+          renderEntornoAndSuggestionsUI();
+        }
+        pendingSuggestions.splice(idx, 1);
+        renderSuggestionsBox();
+      };
+    });
+    const clr = document.getElementById("v973ClearSug");
+    if (clr) clr.onclick = () => { pendingSuggestions = []; renderSuggestionsBox(); };
+  };
+
+  // Wrapper inteligente para parseVoiceTextToFields (respeita contexto de frase e gera sugestões de itens novos)
+  const smartAnalyzeDescription3Layers = (rawText) => {
+    if (!rawText || !window.state || !window.state.selectedTags) return;
+    const clauses = String(rawText).split(/[\n.;!?•]+/).map(c => c.trim()).filter(Boolean);
+    const condoCtxRe = /(condom[ií]nio|cond\.|[aá]rea comum|lazer do cond|clube|resort|edif[ií]cio oferece|infraestrutura do cond)/i;
+    const entCtxRe = /(pr[oó]ximo|perto d|minutos? d|min\.? d|ao lado d|em frente|regi[aã]o com|f[aá]cil acesso)/i;
+    const privCtxRe = /(privativ|na casa|no quintal|no fundo|su[ií]te|dentro d|do im[oó]vel)/i;
+
+    clauses.forEach((clause) => {
+      const low = clause.toLowerCase();
+      const isCondoCtx = condoCtxRe.test(low) && !privCtxRe.test(low);
+      const isEntCtx = entCtxRe.test(low) && !privCtxRe.test(low);
+
+      KNOWN_KEYWORDS_BY_LAYER.forEach((rule) => {
+        if (!low.includes(rule.kw)) return;
+        let targetLayer = rule.defaultLayer;
+        if (isCondoCtx && rule.canBeCondo) targetLayer = "condo";
+        else if (isEntCtx && rule.defaultLayer === "ent") targetLayer = "ent";
+
+        // Remove da Camada 1 se o parser legado marcou lá indevidamente mas o contexto é Camada 2 ou 3
+        if (targetLayer === "condo") {
+          window.state.selectedTags.delete(rule.tag);
+          window.state.selectedTags.add("Condomínio: " + rule.tag);
+        } else if (targetLayer === "ent") {
+          window.state.selectedTags.delete(rule.tag);
+          window.state.selectedTags.delete("Mercado Próximo");
+          window.state.selectedTags.delete("Escola / Faculdade");
+          window.state.selectedTags.delete("Farmácia");
+          window.state.selectedTags.delete("Acesso Fácil Rodovia");
+          window.state.selectedTags.add("Entorno: " + rule.tag);
+        } else {
+          window.state.selectedTags.add(rule.tag);
+        }
+      });
+    });
+
+    // Detecta NOVOS itens que não existem nas tags já marcadas e envia para Sugestões (NÃO adiciona sozinho!)
+    const fullLow = String(rawText).toLowerCase();
+    const existingNorms = new Set(Array.from(window.state.selectedTags).map(t => normT(String(t).replace(/^(Condomínio:|Entorno:)\s*/i, ""))));
+    const foundSug = [];
+    NEW_ITEM_CANDIDATES.forEach(([kw, label]) => {
+      if (fullLow.includes(kw) && !existingNorms.has(normT(label)) && !foundSug.includes(label)) {
+        foundSug.push(label);
+      }
+    });
+    pendingSuggestions = foundSug;
+    if (typeof renderChecklist === "function") renderChecklist();
+    renderEntornoAndSuggestionsUI();
+    renderSuggestionsBox();
+  };
+
+  if (typeof window.parseVoiceTextToFields === "function" && !window.parseVoiceTextToFields.__v973Wrapped) {
+    const origParse = window.parseVoiceTextToFields;
+    const wrapped = function(rawText, silent) {
+      const res = origParse.apply(this, arguments);
+      try { smartAnalyzeDescription3Layers(rawText); } catch (e) {}
+      return res;
+    };
+    wrapped.__v973Wrapped = true;
+    window.parseVoiceTextToFields = wrapped;
+  }
+
+  // Também dispara sugestões ao colar/alterar diretamente #propDescricao
+  document.addEventListener("blur", (ev) => {
+    if (ev.target && ev.target.id === "propDescricao" && ev.target.value.trim().length >= 25) {
+      smartAnalyzeDescription3Layers(ev.target.value);
+    }
+  }, true);
+
+  // 4) AUDITORIA DOS 35 IMÓVEIS ATUAIS (CONFLITOS ENTRE CAMADA 1, 2 E 3 + CORREÇÃO 1-CLIQUE + RECÁLCULO RANKING)
+  const auditAllProperties = () => {
+    const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
+    const ownProps = props.filter(p => !p.isLancamento && String(p.status || "ATIVO").toUpperCase() !== "EXCLUIDO");
+    const report = [];
+
+    ownProps.forEach((p) => {
+      const rawTags = Array.isArray(p.tags) ? p.tags.slice() : [];
+      const descLow = String((p.titulo || "") + " " + (p.descricao || "")).toLowerCase();
+      const isCondoProp = Boolean(p.condominio && String(p.condominio).trim().length >= 2) || /condom[ií]nio|portaria 24h/i.test(descLow + " " + rawTags.join(" "));
+      const conflicts = [];
+
+      const privRaw = rawTags.filter(t => !/^(Condomínio:|Entorno:|__P_)/i.test(String(t)));
+      const condoRaw = rawTags.filter(t => /^Condomínio:\s*/i.test(String(t))).map(t => String(t).replace(/^Condomínio:\s*/i, "").trim());
+
+      privRaw.forEach((t) => {
+        const nt = normT(t);
+        // Tipo A: Entorno misturado na Camada 1
+        if (NATURALLY_ENTORNO_RE.test(t)) {
+          conflicts.push({ type: "ENTORNO_NA_C1", tag: t, reason: "Item de Entorno/Bairro salvo na Camada 1 (Imóvel)", suggest: "ent" });
+          return;
+        }
+        // Tipo B: Duplicado na Camada 1 e Camada 2
+        const dupCondo = condoRaw.find(c => OVERLAP_ROOTS.some(r => nt.includes(r) && normT(c).includes(r)));
+        if (dupCondo) {
+          conflicts.push({ type: "DUPLICADO", tag: t, reason: `Aparece na Camada 1 ("${t}") e na Camada 2 ("Condomínio: ${dupCondo}")`, suggest: "keep_or_condo" });
+          return;
+        }
+        // Tipo C: Vazamento de item de condomínio na Camada 1
+        if (NATURALLY_CONDO_RE.test(t) && !/privativ/i.test(t)) {
+          conflicts.push({ type: "VAZAMENTO_CONDO", tag: t, reason: "Item típico de Área Comum salvo na Camada 1", suggest: "condo" });
+        } else if (isCondoProp && /(piscina|sauna|churrasqueira)/i.test(t) && !new RegExp(t.split(" ")[0] + "\\s+privativ|quintal|espa[cç]o gourmet privativ", "i").test(descLow)) {
+          conflicts.push({ type: "POSSIVEL_VAZAMENTO", tag: t, reason: "Imóvel em condomínio com '" + t + "' na Camada 1 sem confirmação de 'privativa' no texto", suggest: "condo" });
+        }
+      });
+
+      if (conflicts.length > 0) {
+        report.push({ prop: p, conflicts, editedTags: rawTags.slice(), dirty: false });
+      }
+    });
+    return { totalScanned: ownProps.length, report };
+  };
+
+  let auditModalEl = null;
+  let auditData = null;
+
+  const openAuditModal = () => {
+    auditData = auditAllProperties();
+    if (!auditModalEl) {
+      auditModalEl = document.createElement("div");
+      auditModalEl.id = "v973AuditModal";
+      auditModalEl.style.cssText = "position:fixed;inset:0;z-index:99992;background:rgba(4,9,20,0.92);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:14px;";
+      document.body.appendChild(auditModalEl);
+    }
+    auditModalEl.style.display = "flex";
+    renderAuditModalBody();
+  };
+
+  const renderAuditModalBody = () => {
+    if (!auditModalEl || !auditData) return;
+    const { totalScanned, report } = auditData;
+    const dirtyCount = report.filter(r => r.dirty).length;
+
+    auditModalEl.innerHTML =
+      '<div style="width:100%;max-width:920px;max-height:90vh;background:#0a1628;border:1px solid rgba(212,175,55,0.45);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;color:#f8fafc;">' +
+        '<div style="padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          '<div><strong style="font-size:1.05rem;color:#f4d26a;">🔍 Auditoria 3 Camadas — ' + totalScanned + ' Imóveis Analisados</strong>' +
+          '<div style="font-size:0.76rem;color:#94a3b8;">' + report.length + ' imóveis com conflitos/ajustes recomendados • ' + dirtyCount + ' prontos para salvar</div></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" id="v973AutoFixAll" class="btn-glass" style="font-size:0.75rem;border-color:rgba(34,211,238,0.6);color:#a5f3fc;">⚡ Auto-Corrigir Óbvios</button>' +
+            '<button type="button" id="v973SaveAuditAll" class="btn-gold" style="font-size:0.75rem;padding:8px 14px;">💾 Salvar (' + dirtyCount + ') &amp; Recalcular Ranking</button>' +
+            '<button type="button" id="v973CloseAudit" class="btn-glass" style="padding:6px 11px;">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="padding:14px 18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px;">' +
+        (report.length === 0
+          ? '<div style="padding:28px;text-align:center;color:#6ee7b7;font-weight:700;">✓ Nenhum conflito encontrado entre Camada 1, Camada 2 e Camada 3!</div>'
+          : report.map((entry, ri) =>
+              '<div style="padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid ' + (entry.dirty ? 'rgba(52,211,153,0.6)' : 'rgba(255,255,255,0.12)') + ';">' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+                  '<strong style="color:#fff;font-size:0.88rem;">' + (entry.prop.codigo || '') + ' — ' + (entry.prop.titulo || 'Imóvel') + '</strong>' +
+                  '<span style="font-size:0.72rem;color:#94a3b8;">' + (entry.prop.condominio || entry.prop.bairro || '') + (entry.dirty ? ' • <strong style="color:#6ee7b7;">Editado</strong>' : '') + '</span>' +
+                '</div>' +
+                entry.conflicts.map((cf, ci) =>
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;margin-top:5px;border-radius:10px;background:rgba(6,13,26,0.75);">' +
+                    '<div style="font-size:0.76rem;"><strong style="color:#fbbf24;">' + cf.tag + '</strong> — <span style="color:#cbd5e1;">' + cf.reason + '</span></div>' +
+                    '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                      '<button type="button" class="v973-fix-btn" data-r="' + ri + '" data-c="' + ci + '" data-act="condo" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(34,211,238,0.55);background:rgba(14,116,144,0.28);color:#a5f3fc;font-size:0.7rem;font-weight:700;cursor:pointer;">→ Condomínio</button>' +
+                      '<button type="button" class="v973-fix-btn" data-r="' + ri + '" data-c="' + ci + '" data-act="ent" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(52,211,153,0.55);background:rgba(16,185,129,0.22);color:#d1fae5;font-size:0.7rem;font-weight:700;cursor:pointer;">→ Entorno</button>' +
+                      '<button type="button" class="v973-fix-btn" data-r="' + ri + '" data-c="' + ci + '" data-act="keep" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(244,210,106,0.5);background:rgba(212,175,55,0.18);color:#fef3c7;font-size:0.7rem;font-weight:700;cursor:pointer;">✓ Privativo</button>' +
+                    '</div>' +
+                  '</div>'
+                ).join("") +
+              '</div>'
+            ).join("")) +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("v973CloseAudit").onclick = () => { auditModalEl.style.display = "none"; };
+    document.getElementById("v973AutoFixAll").onclick = () => {
+      auditData.report.forEach((entry) => {
+        const remaining = [];
+        entry.conflicts.forEach((cf) => {
+          if (cf.type === "ENTORNO_NA_C1") {
+            entry.editedTags = entry.editedTags.filter(t => t !== cf.tag);
+            if (!entry.editedTags.includes("Entorno: " + cf.tag)) entry.editedTags.push("Entorno: " + cf.tag);
+            entry.dirty = true;
+          } else if (cf.type === "VAZAMENTO_CONDO") {
+            entry.editedTags = entry.editedTags.filter(t => t !== cf.tag);
+            if (!entry.editedTags.includes("Condomínio: " + cf.tag)) entry.editedTags.push("Condomínio: " + cf.tag);
+            entry.dirty = true;
+          } else {
+            remaining.push(cf);
+          }
+        });
+        entry.conflicts = remaining;
+      });
+      renderAuditModalBody();
+    };
+
+    auditModalEl.querySelectorAll(".v973-fix-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const ri = Number(btn.getAttribute("data-r"));
+        const ci = Number(btn.getAttribute("data-c"));
+        const act = btn.getAttribute("data-act");
+        const entry = auditData.report[ri];
+        const cf = entry.conflicts[ci];
+        if (!cf) return;
+        if (act === "condo") {
+          entry.editedTags = entry.editedTags.filter(t => t !== cf.tag);
+          if (!entry.editedTags.includes("Condomínio: " + cf.tag)) entry.editedTags.push("Condomínio: " + cf.tag);
+          entry.dirty = true;
+        } else if (act === "ent") {
+          entry.editedTags = entry.editedTags.filter(t => t !== cf.tag);
+          if (!entry.editedTags.includes("Entorno: " + cf.tag)) entry.editedTags.push("Entorno: " + cf.tag);
+          entry.dirty = true;
+        } else if (act === "keep") {
+          // Marca como privativo explícito se não tiver "Privativa"
+          if (!/privativ/i.test(cf.tag)) {
+            entry.editedTags = entry.editedTags.map(t => t === cf.tag ? (cf.tag + " Privativa") : t);
+            entry.dirty = true;
+          }
+        }
+        entry.conflicts.splice(ci, 1);
+        renderAuditModalBody();
+      };
+    });
+
+    document.getElementById("v973SaveAuditAll").onclick = async () => {
+      const toSave = auditData.report.filter(r => r.dirty);
+      if (!toSave.length) {
+        if (typeof showToast === "function") showToast("Nenhuma alteração pendente para salvar.");
+        return;
+      }
+      const btn = document.getElementById("v973SaveAuditAll");
+      btn.disabled = true; btn.textContent = "⏳ Salvando " + toSave.length + " imóveis...";
+      let okCount = 0;
+      for (const entry of toSave) {
+        entry.prop.tags = entry.editedTags.slice();
+        if (window.state && window.state.isLive && window.state.apiUrl && window.state.authUser && typeof apiPost === "function") {
+          try {
+            const payloadImovel = Object.assign({}, entry.prop, { tags: entry.editedTags.slice(), midiasExistentes: entry.prop.midias || [] });
+            const res = await apiPost({ action: "salvarImovel", login: window.state.authUser.login, senha: window.state.authUser.senha, imovel: payloadImovel, midiasBase64: [] });
+            if (res && res.ok) okCount++;
+          } catch (e) {}
+        } else {
+          okCount++;
+        }
+        entry.dirty = false;
+      }
+      if (typeof computePortfolioRanks === "function" && window.state) computePortfolioRanks(window.state.properties);
+      if (typeof renderPropertyGrid === "function") renderPropertyGrid();
+      if (typeof showToast === "function") showToast("✓ " + okCount + " imóveis atualizados nas 3 camadas e ranking recalculado!");
+      auditModalEl.style.display = "none";
+    };
+  };
+
+  // Injeta botão discreto de Auditoria 3 Camadas no Painel Master sem alterar layout principal
+  const injectAuditButton = () => {
+    if (document.getElementById("v973BtnAudit3Layers")) return;
+    const anchor = document.getElementById("btnAttachCondoLazer") || document.getElementById("adminModal");
+    const targetBar = document.querySelector("#adminModal .admin-tabs, #adminModal .modal-header, #adminModal");
+    if (!targetBar) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "v973BtnAudit3Layers";
+    btn.className = "btn-glass";
+    btn.style.cssText = "font-size:0.74rem;padding:6px 11px;border-color:rgba(212,175,55,0.55);color:#f4d26a;margin:4px 6px;";
+    btn.textContent = "🔍 Auditar 3 Camadas";
+    btn.onclick = openAuditModal;
+    const header = document.querySelector("#adminModal .modal-header");
+    if (header) header.insertAdjacentElement("beforeend", btn);
+  };
+
+  // Inicialização leve e sem poluir CPU
+  const boot = () => {
+    renderEntornoAndSuggestionsUI();
+    injectAuditButton();
+  };
+  document.addEventListener("DOMContentLoaded", boot);
+  setTimeout(boot, 800);
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest("#adminModal, [data-edit-id], #btnOpenAdmin")) {
+      setTimeout(boot, 200);
+    }
+  }, { passive: true });
+})();
+</script>
+
+
+<script id="guildimob-v974-cmd234-suite" data-cfasync="false">
+(function() {
+  if (window.__GUILD_V974_SUITE_INIT__) return;
+  window.__GUILD_V974_SUITE_INIT__ = true;
+
+  const normS = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const fmtBRL = (v) => {
+    const n = Number(v) || 0;
+    return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  };
+  const haversineKm = (lat1, lon1, lat2, lon2) => {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  };
+
+  // =========================================================================
+  // CMD 2 — RADAR DE PROXIMIDADES POR ENDEREÇO EXATO + GRANDES ÂNCORAS BAURU
+  // =========================================================================
+  const MAJOR_ANCHORS_BAURU = [
+    // Grandes Mercados / Atacarejos
+    { name: "Tauste Duque de Caxias", cat: "Atacarejo/Rede", lat: -22.3375, lng: -49.0615, peso: 3.5 },
+    { name: "Tauste Rio Branco", cat: "Atacarejo/Rede", lat: -22.3195, lng: -49.0762, peso: 3.5 },
+    { name: "Tauste Tiradentes", cat: "Atacarejo/Rede", lat: -22.3455, lng: -49.0485, peso: 3.5 },
+    { name: "Confiança Max (Getúlio Vargas)", cat: "Atacarejo/Rede", lat: -22.3490, lng: -49.0558, peso: 3.5 },
+    { name: "Confiança Flex (Nações Unidas)", cat: "Atacarejo/Rede", lat: -22.3228, lng: -49.0610, peso: 3.5 },
+    { name: "Confiança Castelo", cat: "Atacarejo/Rede", lat: -22.3260, lng: -49.0880, peso: 3.2 },
+    { name: "Assaí Atacadista", cat: "Atacarejo/Rede", lat: -22.3272, lng: -49.0485, peso: 3.5 },
+    { name: "Tenda Atacado", cat: "Atacarejo/Rede", lat: -22.3090, lng: -49.0582, peso: 3.2 },
+    { name: "Atacadão Bauru", cat: "Atacarejo/Rede", lat: -22.3132, lng: -49.0920, peso: 3.2 },
+    { name: "Panelão Supermercados", cat: "Atacarejo/Rede", lat: -22.3298, lng: -49.0695, peso: 3.0 },
+    { name: "CEAGESP Bauru", cat: "Polo Comercial", lat: -22.3118, lng: -49.0548, peso: 3.0 },
+    // Polos & Lazer
+    { name: "Bauru Shopping", cat: "Shopping", lat: -22.3435, lng: -49.0518, peso: 4.0 },
+    { name: "Boulevard Shopping Nações", cat: "Shopping", lat: -22.3145, lng: -49.0604, peso: 4.0 },
+    { name: "Zoológico Municipal de Bauru", cat: "Lazer/Parque", lat: -22.3578, lng: -49.0195, peso: 3.2 },
+    { name: "Calçadão da Batista (Centro)", cat: "Polo Comercial", lat: -22.3247, lng: -49.0706, peso: 3.5 },
+    { name: "Alameda Quality Center / Rodoserv", cat: "Polo Serviços", lat: -22.3712, lng: -49.0265, peso: 3.5 }
+  ];
+
+  const PIRATININGA_CONDO_RE = /(guestier|harmonis|villa de le[oó]n|vila de le[oó]n|piratininga|sp-?225)/i;
+
+  window.detectBauruZone = function(lat, lng, bairro, cidade, condominio) {
+    const full = normS([bairro, cidade, condominio].join(" "));
+    if (PIRATININGA_CONDO_RE.test(full) || (lng && lng < -49.10)) return "Eixo Piratininga / Rodovia";
+    if (/(terracota|recanto dos nobres|agudos|alameda|km 333|sp-?300)/i.test(full) || (lat && lat < -22.375 && lng > -49.05)) return "Divisa Agudos / Corredor SP-300";
+    if (/(vila aviacao|zona sul|jardim estoril|altos da cidade|jardim america|jardim europa|tambore|alphaville|lago sul|new valley|vitta azure|samambaia|villaggio)/i.test(full)) return "Zona Sul de Bauru";
+    if (/(centro|batista|higienopolis|vila universit)/i.test(full)) return "Centro / Região Central";
+    if (/(mary dota|geisel|redentor|beija-flor|zona leste|octavio rasi)/i.test(full)) return "Zona Leste de Bauru";
+    if (/(zona norte|gasparini|tangar[aá]|santa edwiges|bela vista|falcao)/i.test(full)) return "Zona Norte / Oeste de Bauru";
+    if (lat && lng) {
+      if (lat < -22.338) return "Zona Sul de Bauru";
+      if (lat > -22.312) return "Zona Norte de Bauru";
+      if (lng > -49.052) return "Zona Leste de Bauru";
+      if (lng < -49.082) return "Zona Oeste de Bauru";
+      return "Centro / Região Central";
+    }
+    return "Bauru e Região";
+  };
+
+  window.computeAnchorsForCoord = function(lat, lng, bairro, cidade, condominio) {
+    const zone = window.detectBauruZone(lat, lng, bairro, cidade, condominio);
+    const anchors = [];
+    if (lat && lng) {
+      const sorted = MAJOR_ANCHORS_BAURU.map(a => ({ ...a, km: haversineKm(lat, lng, a.lat, a.lng) }))
+        .sort((a, b) => a.km - b.km);
+      const pickedCats = {};
+      sorted.forEach(a => {
+        if (a.km <= 4.5 && anchors.length < 4 && (pickedCats[a.cat] || 0) < 2) {
+          pickedCats[a.cat] = (pickedCats[a.cat] || 0) + 1;
+          anchors.push({
+            label: `⭐ ${a.name} (~${a.km < 1 ? Math.round(a.km * 1000) + "m" : a.km.toFixed(1).replace(".", ",") + " km"})`,
+            name: a.name, km: a.km, peso: a.peso
+          });
+        }
+      });
+    }
+    const fullTxt = [bairro, cidade, condominio].join(" ");
+    if (PIRATININGA_CONDO_RE.test(fullTxt)) {
+      anchors.unshift(
+        { label: "⭐ Mercadão Gourmet (73 restaurantes — em breve)", name: "Mercadão Gourmet", km: 1.5, peso: 4.0 },
+        { label: "⭐ Street Mall beira de rodovia", name: "Street Mall", km: 1.2, peso: 3.5 }
+      );
+    }
+    return { zone, anchors };
+  };
+
+  async function runProximityRadarUI() {
+    const statusEl = document.getElementById("v974RadarStatus");
+    const resEl = document.getElementById("v974RadarResults");
+    if (!statusEl || !resEl) return;
+
+    const logradouro = (document.getElementById("propLogradouro")?.value || "").trim();
+    const cep = (document.getElementById("propCep")?.value || "").trim();
+    const bairro = (document.getElementById("propBairro")?.value || "").trim();
+    const cidade = (document.getElementById("propCidade")?.value || "Bauru").trim();
+    const condominio = (document.getElementById("propCondominio")?.value || "").trim();
+
+    if (!logradouro && !cep && !bairro && !condominio) {
+      statusEl.textContent = "⚠️ Preencha ao menos o Logradouro/Número, CEP, Bairro ou Condomínio antes de rodar o radar.";
+      return;
+    }
+
+    statusEl.textContent = "📡 Localizando endereço exato + consultando proximidades reais (OpenStreetMap)...";
+    resEl.innerHTML = "";
+
+    let lat = null, lng = null, sourceLabel = "";
+
+    // 1. Tenta coordenada exata de condomínio já auditada no GUILD_GPS_MASTER
+    if (condominio && window.GUILD_GPS_MASTER) {
+      const ck = normS(condominio);
+      for (const k of Object.keys(window.GUILD_GPS_MASTER)) {
+        if (ck.includes(k) || k.includes(ck)) {
+          lat = window.GUILD_GPS_MASTER[k][0];
+          lng = window.GUILD_GPS_MASTER[k][1];
+          sourceLabel = "GPS Auditado do Condomínio";
+          break;
+        }
+      }
+    }
+
+    // 2. Geocodificação por Endereço Exato + CEP via Nominatim OSM
+    if (!lat) {
+      const qParts = [logradouro, bairro, cidade || "Bauru", "SP", cep, "Brasil"].filter(Boolean).join(", ");
+      try {
+        const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(qParts));
+        const arr = await r.json();
+        if (arr && arr[0]) {
+          lat = parseFloat(arr[0].lat);
+          lng = parseFloat(arr[0].lon);
+          sourceLabel = logradouro ? "Endereço Exato (OSM)" : "Bairro/CEP (OSM)";
+        }
+      } catch (e) {}
+    }
+
+    // Fallback centro Bauru apenas se geocodificação falhar totalmente
+    if (!lat) {
+      lat = -22.338; lng = -49.062;
+      sourceLabel = "Referência Regional (sem resposta OSM)";
+    }
+
+    // 3. Grandes Âncoras + Zona + Eixo Piratininga
+    const { zone, anchors } = window.computeAnchorsForCoord(lat, lng, bairro, cidade, condominio);
+
+    // 4. Consulta leve Overpass API (raio 1200m) para 8 categorias locais relevantes
+    const localFound = [];
+    const catDefs = [
+      { key: "escola", label: "Escola / Colégio", re: /school|college|kindergarten/i },
+      { key: "padaria", label: "Padaria", re: /bakery/i },
+      { key: "farmacia", label: "Farmácia / Drogaria", re: /pharmacy/i },
+      { key: "pet", label: "Pet Shop", re: /pet|veterinary/i },
+      { key: "onibus", label: "Ponto de Ônibus", re: /bus_stop|bus_station/i },
+      { key: "pizzaria", label: "Pizzaria", re: /pizza/i },
+      { key: "restaurante", label: "Restaurante", re: /restaurant/i },
+      { key: "lanchonete", label: "Lanchonete / Café", re: /fast_food|cafe/i }
+    ];
+    try {
+      const ovQuery = `[out:json][timeout:10];(node(around:1200,${lat},${lng})["amenity"~"school|pharmacy|restaurant|fast_food|cafe|veterinary"];node(around:1200,${lat},${lng})["shop"~"bakery|pet"];node(around:700,${lat},${lng})["highway"="bus_stop"];);out body 60;`;
+      const ovResp = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST", body: "data=" + encodeURIComponent(ovQuery)
+      });
+      const ovJson = await ovResp.json();
+      const elems = Array.isArray(ovJson.elements) ? ovJson.elements : [];
+      const bestByCat = {};
+      elems.forEach(el => {
+        if (!el.lat || !el.lon || !el.tags) return;
+        const dKm = haversineKm(lat, lng, el.lat, el.lon);
+        const tagStr = [el.tags.amenity, el.tags.shop, el.tags.cuisine, el.tags.highway, el.tags.name].filter(Boolean).join(" ");
+        for (const cd of catDefs) {
+          if (cd.re.test(tagStr)) {
+            if (!bestByCat[cd.key] || dKm < bestByCat[cd.key].km) {
+              const nm = el.tags.name ? ` (${el.tags.name.slice(0, 22)})` : "";
+              bestByCat[cd.key] = { label: `${cd.label}${nm} nas proximidades (~${Math.round(dKm * 1000)}m)`, km: dKm };
+            }
+            break;
+          }
+        }
+      });
+      Object.values(bestByCat).sort((a, b) => a.km - b.km).slice(0, 7).forEach(x => localFound.push(x));
+    } catch (e) {}
+
+    // Aplica automaticamente na Camada 3 (Entorno: )
+    const allNewEntorno = [
+      `Entorno: ${zone}`,
+      ...anchors.map(a => `Entorno: ${a.label}`),
+      ...localFound.map(l => `Entorno: ${l.label}`)
+    ];
+    if (window.state && window.state.selectedTags) {
+      allNewEntorno.forEach(t => window.state.selectedTags.add(t));
+    }
+
+    statusEl.innerHTML = `✓ <strong>${zone}</strong> (${sourceLabel}) • ${anchors.length} Grandes Âncoras + ${localFound.length} serviços nas proximidades adicionados na Camada 3.`;
+    resEl.innerHTML =
+      '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">' +
+      allNewEntorno.map(t => `<span style="padding:3px 8px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.45);color:#d1fae5;font-size:0.7rem;font-weight:700;">${t.replace(/^Entorno:\s*/, "")}</span>`).join("") +
+      '</div>' +
+      '<button type="button" id="v974InjectDescBtn" style="margin-top:8px;padding:6px 11px;border-radius:10px;border:1px solid rgba(212,175,55,0.6);background:rgba(212,175,55,0.18);color:#fef3c7;font-size:0.74rem;font-weight:700;cursor:pointer;">✨ Inserir Entorno &amp; Âncoras na Descrição (SEO)</button>';
+
+    const injBtn = document.getElementById("v974InjectDescBtn");
+    if (injBtn) {
+      injBtn.onclick = () => {
+        const descEl = document.getElementById("propDescricao");
+        if (!descEl) return;
+        const ancTxt = anchors.map(a => a.label.replace(/^⭐\s*/, "")).join(", ");
+        const locTxt = localFound.map(l => l.label).slice(0, 5).join(", ");
+        const para = `\n\n📍 Localização & Entorno (${zone}): ` +
+          (ancTxt ? `fácil acesso a grandes âncoras regionais como ${ancTxt}. ` : "") +
+          (locTxt ? `Conta ainda nas proximidades com ${locTxt}.` : "");
+        if (!descEl.value.includes("Localização & Entorno")) {
+          descEl.value = (descEl.value.trim() + para).trim();
+          if (typeof showToast === "function") showToast("✨ Parágrafo de Entorno & Âncoras inserido na descrição!");
+        } else {
+          if (typeof showToast === "function") showToast("ℹ️ A descrição já possui o bloco de Entorno.");
+        }
+      };
+    }
+  }
+
+  const injectRadarButtonInEntorno = () => {
+    const entBox = document.getElementById("v973EntornoBox");
+    if (!entBox || document.getElementById("v974RadarWrap")) return;
+    const wrap = document.createElement("div");
+    wrap.id = "v974RadarWrap";
+    wrap.style.cssText = "margin-top:10px;padding-top:10px;border-top:1px dashed rgba(52,211,153,0.35);";
+    wrap.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" id="v974BtnRunRadar" style="padding:7px 12px;border-radius:10px;border:1px solid rgba(52,211,153,0.65);background:rgba(16,185,129,0.22);color:#ecfdf5;font-size:0.76rem;font-weight:800;cursor:pointer;">📡 Radar de Proximidades (Endereço Exato + Âncoras)</button>' +
+        '<span id="v974RadarStatus" style="font-size:0.72rem;color:#94a3b8;">Puxa escolas, padarias, farmácias, grandes redes e zona da cidade.</span>' +
+      '</div>' +
+      '<div id="v974RadarResults"></div>';
+    entBox.appendChild(wrap);
+    document.getElementById("v974BtnRunRadar").onclick = runProximityRadarUI;
+  };
+
+  // =========================================================================
+  // CMD 3 — MOTOR DE VALORIZAÇÃO ("BOLSA IMOBILIÁRIA") & CALCULADORA REVENDA
+  // =========================================================================
+  window.calcGuildValorizacao = function(prop, opts = {}) {
+    const years = Math.max(1, Math.min(6, Number(opts.years) || 3));
+    const scenario = opts.scenario || "base"; // conservador | base | acelerado
+    const paidPct = Math.max(10, Math.min(100, Number(opts.paidPct) || 100));
+    const includeExitCosts = opts.includeExitCosts !== false;
+
+    const v0 = Number(prop.valor || prop.valorAVista || 0) || 300000;
+    const area = Number(prop.areaConstruida || prop.areaTerreno || 0) || 275;
+    const full = normS([prop.titulo, prop.condominio, prop.bairro, prop.cidade, prop.descricao, prop.condoKey].join(" "));
+    const isLaunch = Boolean(prop.isLancamento || /lan[cç]amento|na planta|em obra|terracota|harmonis|guestier|new valley|vitta azure|mercad[aã]o/i.test(full));
+
+    // Perfis & Fatores Ativos
+    const isPiratininga = PIRATININGA_CONDO_RE.test(full);
+    const isHarmonis = /harmonis/i.test(full);
+    const isNewValley = /new valley/i.test(full);
+    const isTerracota = /terracota|recanto dos nobres|alameda|agudos/i.test(full);
+    const isNacoesAxis = /(na[cç][oõ]es|vila avia[cç][aã]o|new valley|vitta azure|inside|timburi|campo belo|zona sul|jardim estoril)/i.test(full);
+
+    // 1. Taxas base por ano (Obra: 38%..60% em 3 anos; Ano 4+: ~10%)
+    const launchRate3y = scenario === "conservador" ? 0.113 : (scenario === "acelerado" ? 0.170 : 0.145);
+    const postDeliveryRate = scenario === "conservador" ? 0.08 : (scenario === "acelerado" ? 0.115 : 0.10);
+    const readyRate = scenario === "conservador" ? 0.075 : (scenario === "acelerado" ? 0.11 : 0.092);
+
+    // 2. Efeito Alavancagem de Vizinhança (Eixo Nações Unidas até 5 km)
+    const alavRate = isNacoesAxis ? (scenario === "conservador" ? 0.04 : (scenario === "acelerado" ? 0.085 : 0.06)) : 0;
+
+    // 3. Fator Escassez / Produto Irreplicável
+    let scarcityMult = 1.0;
+    const activeFactors = [];
+    if (isLaunch) activeFactors.push("🏗️ Curva de Obra (38%–60% até entrega + desaceleração no 4º ano)");
+    if (isNacoesAxis) activeFactors.push("🚀 Alavancagem de Vizinhança (Eixo Nações / Zona Sul até 5 km)");
+    if (isHarmonis) { scarcityMult = 1.18; activeFactors.push("💎 Fator Escassez Harmonis (×1,18 — Rio Batalha, Golfe, Mata +90 anos)"); }
+    else if (isNewValley) { scarcityMult = 1.15; activeFactors.push("💎 Fator Escassez New Valley (×1,15 — Vitrine única na entrada de Bauru)"); }
+    else if (isTerracota) { scarcityMult = 1.08; activeFactors.push("🌿 Vetor Expansão SP-300 (×1,08 — 3 min Alameda + 135 mil m² verde)"); }
+
+    // 4. Dinâmica por Degraus / Gatilhos em Piratininga (+R$ 100/m² por marco entregue)
+    const piratiningaSteps = isPiratininga ? [
+      { year: 1, deltaM2: 100, label: "Entrega Casas Duplex / Fases" },
+      { year: 2, deltaM2: 100, label: "Street Mall beira de rodovia" },
+      { year: 3, deltaM2: 100, label: "Mercadão Gourmet (73 restaurantes)" },
+      { year: 5, deltaM2: 100, label: "Consolidação Guestier III & Harmonis" }
+    ] : [];
+    if (isPiratininga) activeFactors.push("🪜 Dinâmica por Degraus Piratininga (+R$ 100/m² por âncora entregue)");
+
+    // Calcula série ano a ano (t = 0 .. years)
+    const series = [{ year: 0, val: v0, cdiVal: v0, trigger: "Compra" }];
+    let cumFactor = 1.0;
+    let cumTriggersM2 = 0;
+    const cdiRate = 0.112; // Referência líquida anual CDI
+
+    for (let y = 1; y <= years; y++) {
+      let rBase = isLaunch ? (y <= 3 ? launchRate3y : postDeliveryRate) : readyRate;
+      if (isPiratininga) rBase = rBase * 0.55; // Em Piratininga parte da alta vem em degraus discretos
+      const rAlav = (y <= 2) ? alavRate : 0;
+      cumFactor *= (1 + rBase + rAlav);
+
+      let trigLabel = "";
+      piratiningaSteps.forEach(st => {
+        if (st.year === y) {
+          const multSc = scenario === "conservador" ? 0.8 : (scenario === "acelerado" ? 1.2 : 1.0);
+          cumTriggersM2 += st.deltaM2 * multSc;
+          trigLabel = st.label;
+        }
+      });
+      if (!trigLabel && isLaunch && y === 3) trigLabel = "Entrega / Habite-se";
+
+      const valOrganic = v0 * (1 + (cumFactor - 1) * scarcityMult);
+      const valTotal = Math.round(valOrganic + cumTriggersM2 * area);
+      const cdiVal = Math.round(v0 * Math.pow(1 + cdiRate, y));
+      series.push({ year: y, val: valTotal, cdiVal, trigger: trigLabel });
+    }
+
+    const finalVal = series[series.length - 1].val;
+    const grossGain = finalVal - v0;
+    const apprPct = (grossGain / v0) * 100;
+    const exitCosts = includeExitCosts ? Math.round(finalVal * 0.06 + Math.max(0, grossGain) * 0.15) : 0;
+    const netProfit = grossGain - exitCosts;
+    const capitalInvested = Math.round(v0 * (paidPct / 100));
+    const roiOnCapital = capitalInvested > 0 ? (netProfit / capitalInvested) * 100 : 0;
+
+    return {
+      v0, area, years, scenario, finalVal,
+      finalM2: area > 0 ? Math.round(finalVal / area) : 0,
+      grossGain, apprPct, exitCosts, netProfit, capitalInvested, roiOnCapital,
+      series, activeFactors
+    };
+  };
+
+  let valModalEl = null;
+  const openValorizacaoModal = (prop) => {
+    if (!prop) return;
+    if (!valModalEl) {
+      valModalEl = document.createElement("div");
+      valModalEl.id = "v974ValorizacaoModal";
+      valModalEl.style.cssText = "position:fixed;inset:0;z-index:99993;background:rgba(4,9,20,0.92);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:14px;";
+      document.body.appendChild(valModalEl);
+    }
+    valModalEl.style.display = "flex";
+    const uiState = { years: 3, scenario: "base", paidPct: prop.isLancamento ? 35 : 100, includeExitCosts: true };
+
+    const renderSim = () => {
+      const res = window.calcGuildValorizacao(prop, uiState);
+      valModalEl.innerHTML =
+        '<div style="width:100%;max-width:860px;max-height:92vh;background:#0a1628;border:1px solid rgba(212,175,55,0.45);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#f8fafc;">' +
+          '<div style="padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div><strong style="font-size:1.1rem;color:#f4d26a;">📈 Gráfico de Valorização &amp; Lucro na Revenda</strong>' +
+            '<div style="font-size:0.76rem;color:#94a3b8;">' + (prop.titulo || "Imóvel") + ' • Base ' + fmtBRL(res.v0) + '</div></div>' +
+            '<button type="button" id="v974CloseVal" class="btn-glass" style="padding:6px 11px;">✕</button>' +
+          '</div>' +
+          '<div style="padding:14px 18px;overflow-y:auto;flex:1;">' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">' +
+              '<div><label style="font-size:0.72rem;color:#94a3b8;display:block;margin-bottom:4px;">Horizonte: <strong style="color:#fff;">' + uiState.years + ' ano(s)</strong></label>' +
+              '<input type="range" id="v974RngY" min="1" max="6" value="' + uiState.years + '" style="width:100%;"></div>' +
+              '<div><label style="font-size:0.72rem;color:#94a3b8;display:block;margin-bottom:4px;">Cenário de Mercado</label>' +
+              '<select id="v974SelSc" class="select-field" style="padding:6px 8px;font-size:0.78rem;"><option value="conservador"' + (uiState.scenario==="conservador"?" selected":"") + '>Conservador</option><option value="base"' + (uiState.scenario==="base"?" selected":"") + '>Base (Histórico)</option><option value="acelerado"' + (uiState.scenario==="acelerado"?" selected":"") + '>Acelerado (Gatilhos)</option></select></div>' +
+              '<div><label style="font-size:0.72rem;color:#94a3b8;display:block;margin-bottom:4px;">Capital Desembolsado: <strong style="color:#6ee7b7;">' + uiState.paidPct + '%</strong></label>' +
+              '<input type="range" id="v974RngCap" min="15" max="100" step="5" value="' + uiState.paidPct + '" style="width:100%;"></div>' +
+              '<div style="display:flex;align-items:center;gap:6px;padding-top:14px;"><input type="checkbox" id="v974ChkCost"' + (uiState.includeExitCosts?" checked":"") + '><label for="v974ChkCost" style="font-size:0.74rem;color:#cbd5e1;">Descontar corretagem + IR</label></div>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:12px;">' +
+              '<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(212,175,55,0.35);border-radius:12px;padding:10px;"><div style="font-size:0.68rem;color:#94a3b8;">VALOR PROJETADO</div><div style="font-size:1.05rem;font-weight:800;color:#f4d26a;">' + fmtBRL(res.finalVal) + '</div><div style="font-size:0.7rem;color:#6ee7b7;">+' + res.apprPct.toFixed(1) + '% (' + fmtBRL(res.finalM2) + '/m²)</div></div>' +
+              '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.4);border-radius:12px;padding:10px;"><div style="font-size:0.68rem;color:#a7f3d0;">LUCRO LÍQUIDO EST.</div><div style="font-size:1.05rem;font-weight:800;color:#34d399;">' + fmtBRL(res.netProfit) + '</div><div style="font-size:0.7rem;color:#cbd5e1;">Custos saída: ' + fmtBRL(res.exitCosts) + '</div></div>' +
+              '<div style="background:rgba(34,211,238,0.10);border:1px solid rgba(34,211,238,0.4);border-radius:12px;padding:10px;"><div style="font-size:0.68rem;color:#a5f3fc;">ROI SOBRE CAPITAL</div><div style="font-size:1.05rem;font-weight:800;color:#67e8f9;">+' + res.roiOnCapital.toFixed(1) + '%</div><div style="font-size:0.7rem;color:#cbd5e1;">Investido: ' + fmtBRL(res.capitalInvested) + '</div></div>' +
+            '</div>' +
+            '<canvas id="v974ValChart" width="780" height="240" style="width:100%;height:220px;background:rgba(6,13,26,0.85);border:1px solid rgba(255,255,255,0.12);border-radius:14px;display:block;margin-bottom:10px;"></canvas>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
+              res.activeFactors.map(f => '<span style="padding:4px 9px;border-radius:999px;background:rgba(212,175,55,0.15);border:1px solid rgba(212,175,55,0.4);color:#fef3c7;font-size:0.71rem;font-weight:700;">' + f + '</span>').join("") +
+            '</div>' +
+            '<div style="font-size:0.7rem;color:#94a3b8;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:10px;">ℹ️ <strong>Transparência:</strong> Estimativa baseada em histórico de mercado, tabelas vigentes e gatilhos regionais (Bauru, Piratininga e divisa Agudos). Projeções não constituem garantia de rentabilidade futura.</div>' +
+          '</div>' +
+        '</div>';
+
+      // Draw crisp Canvas Chart
+      const cvs = document.getElementById("v974ValChart");
+      if (cvs && cvs.getContext) {
+        const ctx = cvs.getContext("2d");
+        const W = cvs.width, H = cvs.height, padL = 78, padR = 26, padT = 26, padB = 34;
+        ctx.clearRect(0, 0, W, H);
+        const vals = res.series.flatMap(s => [s.val, s.cdiVal]);
+        const minV = Math.min(...vals) * 0.94, maxV = Math.max(...vals) * 1.06;
+        const xOf = (i) => padL + (i / Math.max(1, res.series.length - 1)) * (W - padL - padR);
+        const yOf = (v) => H - padB - ((v - minV) / Math.max(1, maxV - minV)) * (H - padT - padB);
+
+        // Grid + Y labels
+        ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif";
+        for (let g = 0; g <= 3; g++) {
+          const gv = minV + (maxV - minV) * (g / 3);
+          const gy = yOf(gv);
+          ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+          ctx.fillText(fmtBRL(gv), 6, gy + 4);
+        }
+        // CDI dashed reference
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        res.series.forEach((s, i) => { const x = xOf(i), y = yOf(s.cdiVal); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke(); ctx.restore();
+
+        // Imóvel curve
+        ctx.strokeStyle = "#34d399"; ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        res.series.forEach((s, i) => { const x = xOf(i), y = yOf(s.val); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke();
+
+        // Points + Trigger labels + X axis
+        res.series.forEach((s, i) => {
+          const x = xOf(i), y = yOf(s.val);
+          ctx.fillStyle = s.trigger && i > 0 ? "#fbbf24" : "#34d399";
+          ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#cbd5e1"; ctx.font = "11px sans-serif";
+          ctx.fillText(i === 0 ? "Hoje" : `Ano ${s.year}`, x - 14, H - 12);
+          if (s.trigger && i > 0) {
+            ctx.fillStyle = "#fde68a"; ctx.font = "bold 10px sans-serif";
+            ctx.fillText(s.trigger.slice(0, 18), Math.max(padL, x - 44), Math.max(14, y - 10));
+          }
+        });
+      }
+
+      document.getElementById("v974CloseVal").onclick = () => { valModalEl.style.display = "none"; };
+      document.getElementById("v974RngY").oninput = (e) => { uiState.years = Number(e.target.value); renderSim(); };
+      document.getElementById("v974SelSc").onchange = (e) => { uiState.scenario = e.target.value; renderSim(); };
+      document.getElementById("v974RngCap").oninput = (e) => { uiState.paidPct = Number(e.target.value); renderSim(); };
+      document.getElementById("v974ChkCost").onchange = (e) => { uiState.includeExitCosts = e.target.checked; renderSim(); };
+    };
+    renderSim();
+  };
+
+  // Injeta botão "📈 Valorização & Lucro na Revenda" no modal de detalhes do imóvel
+  const injectValorizacaoButton = () => {
+    const dt = document.getElementById("detailTags");
+    if (!dt || document.getElementById("v974BtnOpenVal")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "v974BtnOpenVal";
+    btn.className = "btn-gold";
+    btn.style.cssText = "width:100%;margin:12px 0;padding:11px 14px;font-size:0.84rem;";
+    btn.textContent = "📈 Gráfico de Valorização & Simulador de Lucro na Revenda";
+    btn.onclick = () => {
+      if (window.state && window.state.selectedProperty) openValorizacaoModal(window.state.selectedProperty);
+    };
+    dt.insertAdjacentElement("afterend", btn);
+  };
+
+  // =========================================================================
+  // CMD 4 — MAPA DE CALOR E TENDÊNCIAS DE VALORIZAÇÃO FUTURA (NO MAPA ATUAL)
+  // =========================================================================
+  const GROWTH_VECTORS = [
+    {
+      id: "piratininga", nome: "Eixo Piratininga / Destino Guestier & Harmonis",
+      lat: -22.392, lng: -49.110, radiusM: 3200, color: "#10b981", filterTerm: "Guestier",
+      maturacao: "18 a 72 meses (em degraus)", appr12: "+16% a +24%", appr36: "+45% a +65%", appr72: "Projeção ~R$ 1.300/m²",
+      gatilhos: "Mercadão Gourmet (73 restaurantes), Street Mall beira de rodovia, Guestier Casas Duplex, Guestier III e Harmonis (fator escassez Rio Batalha/Golfe)."
+    },
+    {
+      id: "nacoes", nome: "Eixo Nações Unidas / Vila Aviação (Zona Sul)",
+      lat: -22.346, lng: -49.054, radiusM: 2500, color: "#ef4444", filterTerm: "Vila Aviação",
+      maturacao: "12 a 36 meses (aceleração rápida)", appr12: "+18% a +32%", appr36: "+48% a +62%", appr72: "+85% a +110%",
+      gatilhos: "Efeito alavancagem de vizinhança (raio 5 km): New Valley Bild, Vitta Azure, Inside/Bild, Timburi/Franzolin e Campo Belo."
+    },
+    {
+      id: "sp300", nome: "Divisa Agudos / Corredor SP-300 (Alameda & Terracota)",
+      lat: -22.393, lng: -49.024, radiusM: 2600, color: "#f59e0b", filterTerm: "Terracota",
+      maturacao: "24 a 48 meses", appr12: "+14% a +20%", appr36: "+40% a +55%", appr72: "+75% a +95%",
+      gatilhos: "Terracota Ecoliving (135 mil m² área verde), Recanto dos Nobres, acesso Rod. Marechal Rondon Km 333 e 3 min do Alameda Quality Center."
+    },
+    {
+      id: "zonasul", nome: "Zona Sul Consolidada (Estoril / Altos / América)",
+      lat: -22.336, lng: -49.064, radiusM: 1800, color: "#3b82f6", filterTerm: "Estoril",
+      maturacao: "Liquidez imediata (contínua)", appr12: "+9% a +12%", appr36: "+28% a +38%", appr72: "+58% a +72%",
+      gatilhos: "Alta demanda orgânica, grandes âncoras (Tauste, Confiança Max, Bauru Shopping) e escassez de terrenos."
+    },
+    {
+      id: "norte", nome: "Eixo Boulevard / Nações Norte",
+      lat: -22.313, lng: -49.060, radiusM: 2000, color: "#a855f7", filterTerm: "Nações",
+      maturacao: "24 a 48 meses", appr12: "+8% a +13%", appr36: "+26% a +40%", appr72: "+55% a +75%",
+      gatilhos: "Boulevard Shopping Nações, Tenda Atacado, CEAGESP e expansão de serviços."
+    }
+  ];
+
+  let heatModeOn = false;
+  let heatHorizon = "36";
+  let heatLayer = null;
+
+  const renderHeatmapLayer = () => {
+    const mp = window._v922Map || window._v98ExtMap;
+    if (!mp || typeof L === "undefined") return;
+    if (heatLayer) { try { mp.removeLayer(heatLayer); } catch (e) {} heatLayer = null; }
+    if (!heatModeOn) return;
+
+    heatLayer = L.layerGroup().addTo(mp);
+    const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
+
+    GROWTH_VECTORS.forEach((vec) => {
+      // Halo externo + núcleo de calor (GPU leve, sem plugins pesados)
+      L.circle([vec.lat, vec.lng], { radius: vec.radiusM, color: vec.color, weight: 1.5, fillColor: vec.color, fillOpacity: 0.14 }).addTo(heatLayer);
+      L.circle([vec.lat, vec.lng], { radius: vec.radiusM * 0.55, color: vec.color, weight: 2, fillColor: vec.color, fillOpacity: 0.28 }).addTo(heatLayer);
+
+      const appr = heatHorizon === "12" ? vec.appr12 : (heatHorizon === "72" ? vec.appr72 : vec.appr36);
+      const countHere = props.filter(p => normS([p.titulo, p.bairro, p.condominio, p.cidade].join(" ")).includes(normS(vec.filterTerm))).length;
+
+      const icon = L.divIcon({
+        className: "v974-heat-pin",
+        html: `<div style="background:rgba(6,13,26,0.92);border:2px solid ${vec.color};color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.5);">🔥 ${appr}</div>`,
+        iconSize: [120, 26], iconAnchor: [60, 13]
+      });
+      const mk = L.marker([vec.lat, vec.lng], { icon }).addTo(heatLayer);
+      mk.on("click", () => showVectorSummaryCard(vec, appr, countHere));
+    });
+  };
+
+  const showVectorSummaryCard = (vec, appr, countHere) => {
+    const modal = document.getElementById("v8MapaRegionModal");
+    if (!modal) return;
+    let card = document.getElementById("v974VectorCard");
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "v974VectorCard";
+      card.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99995;width:92%;max-width:520px;background:rgba(7,16,34,0.96);border:1px solid rgba(212,175,55,0.55);border-radius:18px;padding:14px 16px;color:#f8fafc;box-shadow:0 14px 36px rgba(0,0,0,0.65);";
+      modal.appendChild(card);
+    }
+    card.style.display = "block";
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">' +
+        '<div><strong style="color:#f4d26a;font-size:0.95rem;">🔥 ' + vec.nome + '</strong>' +
+        '<div style="font-size:0.74rem;color:#6ee7b7;font-weight:700;">Valorização estimada: ' + appr + ' • Maturação: ' + vec.maturacao + '</div></div>' +
+        '<button type="button" onclick="document.getElementById(\'v974VectorCard\').style.display=\'none\'" style="background:transparent;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button>' +
+      '</div>' +
+      '<p style="font-size:0.76rem;color:#cbd5e1;margin:0 0 10px;"><strong>Principais gatilhos:</strong> ' + vec.gatilhos + '</p>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" id="v974FilterRegionBtn" class="btn-gold" style="padding:8px 14px;font-size:0.78rem;">🏠 Ver ' + (countHere || "todos os") + ' imóveis disponíveis nesta área</button>' +
+        '<span style="font-size:0.65rem;color:#94a3b8;">Estimativa baseada em histórico e gatilhos regionais</span>' +
+      '</div>';
+
+    document.getElementById("v974FilterRegionBtn").onclick = () => {
+      card.style.display = "none";
+      modal.classList.remove("open");
+      const inp = document.getElementById("searchInput");
+      if (inp) {
+        inp.value = vec.filterTerm;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (typeof showToast === "function") showToast("📍 Vitrine filtrada para: " + vec.nome);
+    };
+  };
+
+  const injectHeatmapToggleBar = () => {
+    const modal = document.getElementById("v8MapaRegionModal");
+    if (!modal || document.getElementById("v974HeatBar")) return;
+    const header = modal.querySelector(".modal-header, header, div");
+    if (!header) return;
+    const bar = document.createElement("div");
+    bar.id = "v974HeatBar";
+    bar.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;background:rgba(11,21,40,0.9);border-bottom:1px solid rgba(212,175,55,0.25);";
+    bar.innerHTML =
+      '<button type="button" id="v974ModeM2" style="padding:5px 10px;border-radius:999px;border:1px solid #d4af37;background:rgba(212,175,55,0.22);color:#fef3c7;font-size:0.72rem;font-weight:800;cursor:pointer;">📊 Preço m² Atual</button>' +
+      '<button type="button" id="v974ModeHeat" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:transparent;color:#cbd5e1;font-size:0.72rem;font-weight:800;cursor:pointer;">🔥 Tendência Futura (Calor)</button>' +
+      '<span id="v974HeatHorizons" style="display:none;gap:4px;margin-left:auto;">' +
+        '<button type="button" class="v974-hz" data-h="12" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.68rem;cursor:pointer;">12–24m</button>' +
+        '<button type="button" class="v974-hz" data-h="36" style="padding:4px 8px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.25);color:#ecfdf5;font-size:0.68rem;font-weight:700;cursor:pointer;">36–48m</button>' +
+        '<button type="button" class="v974-hz" data-h="72" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.68rem;cursor:pointer;">5–6 anos</button>' +
+      '</span>';
+    header.insertAdjacentElement("afterend", bar);
+
+    document.getElementById("v974ModeM2").onclick = () => {
+      heatModeOn = false;
+      document.getElementById("v974HeatHorizons").style.display = "none";
+      const vc = document.getElementById("v974VectorCard"); if (vc) vc.style.display = "none";
+      renderHeatmapLayer();
+    };
+    document.getElementById("v974ModeHeat").onclick = () => {
+      heatModeOn = true;
+      document.getElementById("v974HeatHorizons").style.display = "inline-flex";
+      renderHeatmapLayer();
+    };
+    bar.querySelectorAll(".v974-hz").forEach(b => {
+      b.onclick = () => {
+        heatHorizon = b.getAttribute("data-h");
+        bar.querySelectorAll(".v974-hz").forEach(x => { x.style.borderColor = "rgba(255,255,255,0.2)"; x.style.background = "transparent"; });
+        b.style.borderColor = "#34d399"; b.style.background = "rgba(16,185,129,0.25)";
+        renderHeatmapLayer();
+      };
+    });
+  };
+
+  // Boot leve e não-intrusivo
+  const bootV974 = () => {
+    injectRadarButtonInEntorno();
+    injectValorizacaoButton();
+    injectHeatmapToggleBar();
+  };
+  document.addEventListener("DOMContentLoaded", bootV974);
+  setTimeout(bootV974, 900);
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest("#adminModal, #propertyModal, #v8MapaRegionModal, .prop-card, [data-orb], #btnOpenAdmin")) {
+      setTimeout(bootV974, 250);
+    }
+  }, { passive: true });
+})();
+</script>
+
 </body>
 </html>
