@@ -3835,6 +3835,36 @@
     padding: 7px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
     background: linear-gradient(135deg, #f3e5ab, #d4af37); color: #07130e; white-space: nowrap;
   }
+
+  /* === CHECK-UP V9.61: FIX COMPARAR vs PROPRIETARIO, TRUNCAMENTO CARD, 7 ORBES EM 1 LINHA === */
+  .v93-compare-btn {
+    top: auto !important;
+    bottom: 10px !important;
+    right: 10px !important;
+    left: auto !important;
+    z-index: 6 !important;
+  }
+  .quick-orbs-row {
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    gap: 14px !important;
+  }
+  @media (max-width: 768px) {
+    .quick-orbs-row {
+      justify-content: flex-start !important;
+      gap: 12px !important;
+    }
+  }
+  .prop-card .card-meta,
+  .prop-card .prop-card-sub,
+  .prop-card .prop-card-class,
+  .card-tier-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+    padding-right: 4px;
+  }
 </style>
 </head>
 <body>
@@ -22959,7 +22989,7 @@
         <h3 id="v956PaginasTitle">📄 Páginas &amp; Lançamentos</h3>
         <p>Landing pages oficiais de condomínios e lançamentos em Bauru e Piratininga.</p>
       </div>
-      <button type="button" class="v956-close" id="v956ClosePaginas" aria-label="Fechar">✕</button>
+      <button type="button" class="v956-close" id="v956ClosePaginas" aria-label="Fechar">&times;</button>
     </div>
     <input type="search" id="v956SearchPaginas" class="v956-search" placeholder="🔍 Pesquisar lançamento, condomínio ou bairro...">
     <div class="v956-list" id="v956PaginasList">
@@ -23037,7 +23067,7 @@
       badge: 'Guia de Mercado • 81 Imobiliárias',
       badgeClass: '',
       sub: 'Compare o preço médio do metro quadrado nos principais bairros e condomínios de Bauru.',
-      url: 'ranking-valor-m2-bauru.html',
+      url: '/preco-metro-quadrado-bauru.html',
       external: false,
       tags: 'ranking metro quadrado m2 bairros bauru valorizacao'
     }
