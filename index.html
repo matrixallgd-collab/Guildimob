@@ -24502,207 +24502,277 @@
   };
 
   // =========================================================================
-  // CMD 4 — MAPA DE CALOR E TENDÊNCIAS DE VALORIZAÇÃO FUTURA (NO MAPA ATUAL)
+  // CMD 4 (V9.80) — MAPA DE TEMPERATURA INDEPENDENTE (100% DESVINCULADO DO MAPA m²)
   // =========================================================================
   const GROWTH_VECTORS = [
     {
-      id: "piratininga", nome: "Eixo Piratininga / Destino Guestier & Harmonis",
-      lat: -22.392, lng: -49.110, radiusM: 3200, color: "#10b981", filterTerm: "Guestier",
+      id: "piratininga", shortName: "Piratininga / Guestier", tempLabel: "🔥 Muito Quente",
+      nome: "Eixo Piratininga / Destino Guestier & Harmonis",
+      lat: -22.392, lng: -49.110, radiusM: 3200, color: "#ef4444", filterTerm: "Guestier",
       maturacao: "18 a 72 meses (em degraus)", appr12: "+16% a +24%", appr36: "+45% a +65%", appr72: "+90% a +125%",
       gatilhos: "Mercadão Gourmet (73 restaurantes), Street Mall beira de rodovia, Guestier Casas Duplex, Guestier III e Harmonis (fator escassez Rio Batalha/Golfe)."
     },
     {
-      id: "nacoes", nome: "Eixo Nações Unidas / Vila Aviação (Zona Sul)",
-      lat: -22.346, lng: -49.054, radiusM: 2500, color: "#ef4444", filterTerm: "Vila Aviação",
+      id: "nacoes", shortName: "Nações / Vila Aviação", tempLabel: "🔥 Muito Quente",
+      nome: "Eixo Nações Unidas / Vila Aviação (Zona Sul)",
+      lat: -22.346, lng: -49.054, radiusM: 2500, color: "#f97316", filterTerm: "Vila Aviação",
       maturacao: "12 a 36 meses (aceleração rápida)", appr12: "+18% a +32%", appr36: "+48% a +62%", appr72: "+85% a +110%",
       gatilhos: "Efeito alavancagem de vizinhança (raio 5 km): New Valley Bild, Vitta Azure, Inside/Bild, Timburi/Franzolin e Campo Belo."
     },
     {
-      id: "sp300", nome: "Divisa Agudos / Corredor SP-300 (Alameda & Terracota)",
+      id: "sp300", shortName: "SP-300 / Terracota", tempLabel: "🟠 Quente",
+      nome: "Divisa Agudos / Corredor SP-300 (Alameda & Terracota)",
       lat: -22.393, lng: -49.024, radiusM: 2600, color: "#f59e0b", filterTerm: "Terracota",
       maturacao: "24 a 48 meses", appr12: "+14% a +20%", appr36: "+40% a +55%", appr72: "+75% a +95%",
       gatilhos: "Terracota Ecoliving (135 mil m² área verde), Recanto dos Nobres, acesso Rod. Marechal Rondon Km 333 e 3 min do Alameda Quality Center."
     },
     {
-      id: "zonasul", nome: "Zona Sul Consolidada (Estoril / Altos / América)",
-      lat: -22.336, lng: -49.064, radiusM: 1800, color: "#3b82f6", filterTerm: "Estoril",
+      id: "zonasul", shortName: "Zona Sul / Estoril", tempLabel: "🟡 Consolidada",
+      nome: "Zona Sul Consolidada (Estoril / Altos / América)",
+      lat: -22.336, lng: -49.064, radiusM: 1800, color: "#22c55e", filterTerm: "Estoril",
       maturacao: "Liquidez imediata (contínua)", appr12: "+9% a +12%", appr36: "+28% a +38%", appr72: "+58% a +72%",
       gatilhos: "Alta demanda orgânica, grandes âncoras (Tauste, Confiança Max, Bauru Shopping) e escassez de terrenos."
     },
     {
-      id: "norte", nome: "Eixo Boulevard / Nações Norte",
-      lat: -22.313, lng: -49.060, radiusM: 2000, color: "#a855f7", filterTerm: "Nações",
+      id: "norte", shortName: "Boulevard / Norte", tempLabel: "🔵 Em Expansão",
+      nome: "Eixo Boulevard / Nações Norte",
+      lat: -22.313, lng: -49.060, radiusM: 2000, color: "#38bdf8", filterTerm: "Nações",
       maturacao: "24 a 48 meses", appr12: "+8% a +13%", appr36: "+26% a +40%", appr72: "+55% a +75%",
       gatilhos: "Boulevard Shopping Nações, Tenda Atacado, CEAGESP e expansão de serviços."
     }
   ];
 
-  let heatModeOn = false;
-  let heatHorizon = "36";
-  let heatLayer = null;
+  let thermalModalEl = null;
+  let thermalMap = null;
+  let thermalTileLayer = null;
+  let thermalDataLayer = null;
+  let thermalHorizon = "36";
+  let thermalDarkMode = true;
+  let thermalLeafletLoading = false;
 
-  const renderHeatmapLayer = () => {
-    const mp = window._v922Map || window._v98ExtMap;
-    if (!mp || typeof L === "undefined") return;
-    if (heatLayer) { try { mp.removeLayer(heatLayer); } catch (e) {} heatLayer = null; }
-    const oldLeg = document.getElementById("v976ThermalLegend");
-    if (oldLeg) oldLeg.remove();
-    if (!heatModeOn) return;
-
-    heatLayer = L.layerGroup().addTo(mp);
-    const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
-
-    // Camada Térmica Real (múltiplos anéis suaves de temperatura: Azul -> Verde -> Amarelo -> Laranja -> Vermelho Incandescente)
-    const thermalSpots = [
-      // Eixo Nações Unidas / Vila Aviação (Explosão Vermelho-Laranja)
-      { lat: -22.346, lng: -49.054, r: 2800, temp: "hot" },
-      { lat: -22.352, lng: -49.058, r: 1900, temp: "hot" },
-      // Eixo Piratininga / Guestier / Harmonis (Explosão Vermelho-Laranja-Dourado)
-      { lat: -22.392, lng: -49.110, r: 3400, temp: "hot" },
-      { lat: -22.371, lng: -49.041, r: 2200, temp: "warm" },
-      // Divisa Agudos / SP-300 / Terracota / Alameda (Aquecido Laranja-Amarelo)
-      { lat: -22.393, lng: -49.024, r: 2900, temp: "warm" },
-      { lat: -22.372, lng: -49.027, r: 1800, temp: "warm" },
-      // Zona Sul Consolidada (Amarelo-Verde)
-      { lat: -22.336, lng: -49.064, r: 2100, temp: "mid" },
-      // Eixo Boulevard / Nações Norte (Verde-Ciano)
-      { lat: -22.313, lng: -49.060, r: 2200, temp: "cool" }
-    ];
-
-    const palettes = {
-      hot:  ["#ef4444", "#f97316", "#facc15", "#22c55e"],
-      warm: ["#f97316", "#facc15", "#84cc16", "#06b6d4"],
-      mid:  ["#facc15", "#22c55e", "#06b6d4", "#3b82f6"],
-      cool: ["#22c55e", "#06b6d4", "#3b82f6", "#6366f1"]
-    };
-
-    thermalSpots.forEach((sp) => {
-      const cols = palettes[sp.temp] || palettes.mid;
-      // 4 anéis concêntricos sem borda simulando mancha térmica suave de radar meteorológico
-      const radii = [sp.r * 1.15, sp.r * 0.82, sp.r * 0.52, sp.r * 0.26];
-      const ops   = [0.13, 0.20, 0.28, 0.38];
-      for (let i = 0; i < 4; i++) {
-        L.circle([sp.lat, sp.lng], {
-          radius: radii[i], stroke: false,
-          fillColor: cols[3 - i], fillOpacity: ops[i], interactive: false
-        }).addTo(heatLayer);
-      }
-    });
-
-    // Pinos clicáveis com taxa de valorização por vetor
-    GROWTH_VECTORS.forEach((vec) => {
-      const appr = heatHorizon === "12" ? vec.appr12 : (heatHorizon === "72" ? vec.appr72 : vec.appr36);
-      const countHere = props.filter(p => normS([p.titulo, p.bairro, p.condominio, p.cidade].join(" ")).includes(normS(vec.filterTerm))).length;
-      const icon = L.divIcon({
-        className: "v974-heat-pin",
-        html: `<div style="background:rgba(6,13,26,0.92);border:2px solid ${vec.color};color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,0.6);">🔥 ${appr}</div>`,
-        iconSize: [128, 26], iconAnchor: [64, 13]
-      });
-      const mk = L.marker([vec.lat, vec.lng], { icon }).addTo(heatLayer);
-      mk.on("click", () => showVectorSummaryCard(vec, appr, countHere));
-    });
-
-    // Ajusta zoom para enquadrar Bauru + Piratininga + Divisa Agudos
-    try { mp.fitBounds([[-22.415, -49.145], [-22.295, -49.005]], { padding: [24, 24] }); } catch (e) {}
-
-    // Barra de Legenda Térmica (Temperatura de Valorização)
-    const bar = document.getElementById("v974HeatBar");
-    if (bar) {
-      const leg = document.createElement("div");
-      leg.id = "v976ThermalLegend";
-      leg.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 12px;background:rgba(6,13,26,0.92);border-bottom:1px solid rgba(255,255,255,0.1);font-size:0.68rem;color:#cbd5e1;";
-      leg.innerHTML =
-        '<strong style="color:#f4d26a;">🌡️ Temperatura:</strong>' +
-        '<span style="display:inline-block;width:110px;height:8px;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#06b6d4,#22c55e,#facc15,#f97316,#ef4444);"></span>' +
-        '<span>Estável → <strong style="color:#fca5a5;">Explosão de Valorização</strong> (toque nos pinos 🔥)</span>';
-      bar.insertAdjacentElement("afterend", leg);
+  const ensureThermalLeaflet = (cb) => {
+    if (window.L && typeof window.L.map === "function") { cb(); return; }
+    if (typeof window.ensureLeafletLoaded === "function") { window.ensureLeafletLoaded(cb); return; }
+    if (thermalLeafletLoading) { setTimeout(() => ensureThermalLeaflet(cb), 250); return; }
+    thermalLeafletLoading = true;
+    if (!document.querySelector('link[href*="leaflet"]')) {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(css);
     }
+    const sc = document.createElement("script");
+    sc.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    sc.onload = () => { thermalLeafletLoading = false; cb(); };
+    sc.onerror = () => { thermalLeafletLoading = false; };
+    document.head.appendChild(sc);
   };
 
-  const showVectorSummaryCard = (vec, appr, countHere) => {
-    const modal = document.getElementById("v8MapaRegionModal");
-    if (!modal) return;
-    let card = document.getElementById("v974VectorCard");
-    if (!card) {
-      card = document.createElement("div");
-      card.id = "v974VectorCard";
-      card.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99995;width:92%;max-width:520px;background:rgba(7,16,34,0.96);border:1px solid rgba(212,175,55,0.55);border-radius:18px;padding:14px 16px;color:#f8fafc;box-shadow:0 14px 36px rgba(0,0,0,0.65);";
-      modal.appendChild(card);
-    }
-    card.style.display = "block";
-    card.innerHTML =
+  const applyThermalTiles = () => {
+    if (!thermalMap || !window.L) return;
+    if (thermalTileLayer) { try { thermalMap.removeLayer(thermalTileLayer); } catch (e) {} }
+    const url = thermalDarkMode
+      ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+      : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+    thermalTileLayer = window.L.tileLayer(url, {
+      maxZoom: 18,
+      attribution: thermalDarkMode ? "&copy; CARTO &copy; OpenStreetMap" : "&copy; OpenStreetMap"
+    }).addTo(thermalMap);
+  };
+
+  const renderThermalVectorDetail = (vec) => {
+    const box = document.getElementById("v980ThermalDetailBox");
+    if (!box || !vec) return;
+    const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
+    const appr = thermalHorizon === "12" ? vec.appr12 : (thermalHorizon === "72" ? vec.appr72 : vec.appr36);
+    const hzTxt = thermalHorizon === "12" ? "12–24 meses" : (thermalHorizon === "72" ? "5–6 anos" : "36–48 meses");
+    const countHere = props.filter(p => normS([p.titulo, p.bairro, p.condominio, p.cidade].join(" ")).includes(normS(vec.filterTerm))).length;
+    box.style.display = "block";
+    box.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">' +
-        '<div><strong style="color:#f4d26a;font-size:0.95rem;">🔥 ' + vec.nome + '</strong>' +
-        '<div style="font-size:0.74rem;color:#6ee7b7;font-weight:700;">Valorização estimada: ' + appr + ' • Maturação: ' + vec.maturacao + '</div></div>' +
-        '<button type="button" onclick="document.getElementById(\'v974VectorCard\').style.display=\'none\'" style="background:transparent;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button>' +
+        '<div>' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<span style="font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:999px;background:' + vec.color + '28;border:1px solid ' + vec.color + ';color:#fff;">' + vec.tempLabel + '</span>' +
+            '<strong style="color:#f4d26a;font-size:0.9rem;">' + vec.nome + '</strong>' +
+          '</div>' +
+          '<div style="font-size:0.74rem;color:#6ee7b7;font-weight:700;margin-top:4px;">Projeção (' + hzTxt + '): ' + appr + ' • Maturação: ' + vec.maturacao + '</div>' +
+        '</div>' +
+        '<button type="button" id="v980CloseDetailBtn" style="background:transparent;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:2px 6px;">✕</button>' +
       '</div>' +
-      '<p style="font-size:0.76rem;color:#cbd5e1;margin:0 0 10px;"><strong>Principais gatilhos:</strong> ' + vec.gatilhos + '</p>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-        '<button type="button" id="v974FilterRegionBtn" class="btn-gold" style="padding:8px 14px;font-size:0.78rem;">🏠 Ver ' + (countHere || "todos os") + ' imóveis disponíveis nesta área</button>' +
-        '<span style="font-size:0.65rem;color:#94a3b8;">Estimativa baseada em histórico e gatilhos regionais</span>' +
+      '<p style="font-size:0.75rem;color:#cbd5e1;margin:0 0 10px;line-height:1.45;"><strong>Gatilhos de valorização:</strong> ' + vec.gatilhos + '</p>' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" id="v980FilterRegionBtn" class="btn-gold" style="padding:7px 13px;font-size:0.76rem;">🏠 Ver ' + (countHere || "imóveis") + ' nesta região</button>' +
+        '<button type="button" id="v980OpenBolsaFromHeat" class="btn-glass" style="padding:7px 12px;font-size:0.75rem;border-color:rgba(212,175,55,0.45);color:#f4d26a;">📈 Ver Bolsa Imob</button>' +
       '</div>';
 
-    document.getElementById("v974FilterRegionBtn").onclick = () => {
-      card.style.display = "none";
-      modal.classList.remove("open");
+    document.getElementById("v980CloseDetailBtn").onclick = () => { box.style.display = "none"; };
+    document.getElementById("v980OpenBolsaFromHeat").onclick = () => {
+      if (thermalModalEl) thermalModalEl.style.display = "none";
+      openBolsaImobiliariaModal();
+    };
+    document.getElementById("v980FilterRegionBtn").onclick = () => {
+      if (thermalModalEl) thermalModalEl.style.display = "none";
       const inp = document.getElementById("searchInput");
       if (inp) {
         inp.value = vec.filterTerm;
         inp.dispatchEvent(new Event("input", { bubbles: true }));
         inp.dispatchEvent(new Event("change", { bubbles: true }));
       }
-      if (typeof showToast === "function") showToast("📍 Vitrine filtrada para: " + vec.nome);
+      if (typeof showToast === "function") showToast("📍 Vitrine filtrada para: " + vec.shortName);
     };
   };
 
-  const injectHeatmapToggleBar = () => {
-    const modal = document.getElementById("v8MapaRegionModal");
-    if (!modal || document.getElementById("v974HeatBar")) return;
-    const sheet = modal.querySelector(".v8-mapa-sheet") || modal; const header = sheet.firstElementChild || sheet;
-    if (!header) return;
-    const bar = document.createElement("div");
-    bar.id = "v974HeatBar";
-    bar.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;background:rgba(11,21,40,0.9);border-bottom:1px solid rgba(212,175,55,0.25);";
-    bar.innerHTML =
-      '<button type="button" id="v974ModeM2" style="padding:5px 10px;border-radius:999px;border:1px solid #d4af37;background:rgba(212,175,55,0.22);color:#fef3c7;font-size:0.72rem;font-weight:800;cursor:pointer;">📊 Preço m² Atual</button>' +
-      '<button type="button" id="v974ModeHeat" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:transparent;color:#cbd5e1;font-size:0.72rem;font-weight:800;cursor:pointer;">🌡️ Mapa de Temperatura</button>' +
-      '<span id="v974HeatHorizons" style="display:none;gap:4px;margin-left:auto;">' +
-        '<button type="button" class="v974-hz" data-h="12" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.68rem;cursor:pointer;">12–24m</button>' +
-        '<button type="button" class="v974-hz" data-h="36" style="padding:4px 8px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.25);color:#ecfdf5;font-size:0.68rem;font-weight:700;cursor:pointer;">36–48m</button>' +
-        '<button type="button" class="v974-hz" data-h="72" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.68rem;cursor:pointer;">5–6 anos</button>' +
-      '</span>';
-    header.insertAdjacentElement("afterend", bar);
+  const renderStandaloneThermalData = () => {
+    if (!thermalMap || !window.L) return;
+    if (thermalDataLayer) { try { thermalMap.removeLayer(thermalDataLayer); } catch (e) {} }
+    thermalDataLayer = window.L.layerGroup().addTo(thermalMap);
 
-    document.getElementById("v974ModeM2").onclick = () => {
-      heatModeOn = false;
-      modal.classList.remove("v979-thermal-clean");
-      document.getElementById("v974ModeM2").style.background = "rgba(212,175,55,0.22)";
-      document.getElementById("v974ModeM2").style.borderColor = "#d4af37";
-      document.getElementById("v974ModeHeat").style.background = "transparent";
-      document.getElementById("v974ModeHeat").style.borderColor = "rgba(255,255,255,0.22)";
-      document.getElementById("v974HeatHorizons").style.display = "none";
-      const vc = document.getElementById("v974VectorCard"); if (vc) vc.style.display = "none";
-      renderHeatmapLayer();
+    // Manchas térmicas puras em múltiplos anéis concêntricos (zero preço R$)
+    const thermalSpots = [
+      { lat: -22.346, lng: -49.054, r: 2900, temp: "hot" },
+      { lat: -22.353, lng: -49.058, r: 1950, temp: "hot" },
+      { lat: -22.392, lng: -49.110, r: 3500, temp: "hot" },
+      { lat: -22.371, lng: -49.041, r: 2200, temp: "warm" },
+      { lat: -22.393, lng: -49.024, r: 3000, temp: "warm" },
+      { lat: -22.372, lng: -49.027, r: 1850, temp: "warm" },
+      { lat: -22.336, lng: -49.064, r: 2100, temp: "mid" },
+      { lat: -22.313, lng: -49.060, r: 2200, temp: "cool" }
+    ];
+
+    const palettes = {
+      hot:  ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4"],
+      warm: ["#f97316", "#facc15", "#84cc16", "#22c55e", "#06b6d4"],
+      mid:  ["#facc15", "#84cc16", "#22c55e", "#06b6d4", "#3b82f6"],
+      cool: ["#22c55e", "#06b6d4", "#3b82f6", "#6366f1", "#4f46e5"]
     };
-    document.getElementById("v974ModeHeat").onclick = () => {
-      heatModeOn = true;
-      modal.classList.add("v979-thermal-clean");
-      document.getElementById("v974ModeHeat").style.background = "rgba(239,68,68,0.28)";
-      document.getElementById("v974ModeHeat").style.borderColor = "#f87171";
-      document.getElementById("v974ModeM2").style.background = "transparent";
-      document.getElementById("v974ModeM2").style.borderColor = "rgba(255,255,255,0.22)";
-      document.getElementById("v974HeatHorizons").style.display = "inline-flex";
-      renderHeatmapLayer();
-    };
-    bar.querySelectorAll(".v974-hz").forEach(b => {
-      b.onclick = () => {
-        heatHorizon = b.getAttribute("data-h");
-        bar.querySelectorAll(".v974-hz").forEach(x => { x.style.borderColor = "rgba(255,255,255,0.2)"; x.style.background = "transparent"; });
-        b.style.borderColor = "#34d399"; b.style.background = "rgba(16,185,129,0.25)";
-        renderHeatmapLayer();
-      };
+
+    thermalSpots.forEach((sp) => {
+      const cols = palettes[sp.temp] || palettes.mid;
+      const radii = [sp.r * 1.25, sp.r * 0.96, sp.r * 0.68, sp.r * 0.44, sp.r * 0.22];
+      const ops   = [0.10, 0.16, 0.23, 0.31, 0.42];
+      for (let i = 0; i < 5; i++) {
+        window.L.circle([sp.lat, sp.lng], {
+          radius: radii[i], stroke: false,
+          fillColor: cols[4 - i], fillOpacity: ops[i], interactive: false
+        }).addTo(thermalDataLayer);
+      }
+    });
+
+    // Somente os balões de temperatura em % (ZERO R$)
+    GROWTH_VECTORS.forEach((vec) => {
+      const appr = thermalHorizon === "12" ? vec.appr12 : (thermalHorizon === "72" ? vec.appr72 : vec.appr36);
+      const icon = window.L.divIcon({
+        className: "v980-thermal-pin",
+        html: `<div style="background:rgba(6,13,26,0.94);border:2px solid ${vec.color};color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.7);display:inline-flex;align-items:center;gap:4px;">🔥 ${appr}</div>`,
+        iconSize: [132, 28], iconAnchor: [66, 14]
+      });
+      const mk = window.L.marker([vec.lat, vec.lng], { icon }).addTo(thermalDataLayer);
+      mk.on("click", () => {
+        try { thermalMap.flyTo([vec.lat, vec.lng], 13, { duration: 0.55 }); } catch (e) {}
+        renderThermalVectorDetail(vec);
+      });
     });
   };
+
+  const openStandaloneThermalMap = () => {
+    if (!thermalModalEl) {
+      thermalModalEl = document.createElement("div");
+      thermalModalEl.id = "v980ThermalMapModal";
+      thermalModalEl.style.cssText = "position:fixed;inset:0;z-index:99995;background:rgba(4,9,20,0.92);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:10px;";
+      const chipsHtml = GROWTH_VECTORS.map(v =>
+        `<button type="button" class="v980-zone-chip" data-vid="${v.id}" style="flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid ${v.color}88;background:rgba(255,255,255,0.05);color:#f1f5f9;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;">${v.tempLabel.split(" ")[0]} ${v.shortName}</button>`
+      ).join("");
+
+      thermalModalEl.innerHTML =
+        '<div style="width:100%;max-width:920px;max-height:94vh;background:#091326;border:1px solid rgba(249,115,22,0.45);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#f8fafc;box-shadow:0 20px 55px rgba(0,0,0,0.75);">' +
+          '<div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div>' +
+              '<strong style="font-size:1.05rem;color:#fca5a5;">🔥 Mapa de Temperatura • Valorização Futura</strong>' +
+              '<div style="font-size:0.72rem;color:#94a3b8;">Vetores de crescimento e valorização — Bauru, Piratininga &amp; Agudos</div>' +
+            '</div>' +
+            '<button type="button" id="v980CloseThermal" class="btn-glass" style="padding:6px 12px;font-size:0.8rem;">✕ Fechar</button>' +
+          '</div>' +
+          '<div style="padding:8px 14px;background:rgba(12,24,46,0.92);border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<div style="display:flex;align-items:center;gap:5px;">' +
+              '<span style="font-size:0.7rem;color:#94a3b8;font-weight:700;">Horizonte:</span>' +
+              '<button type="button" class="v980-hz" data-h="12" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.72rem;font-weight:700;cursor:pointer;">12–24m</button>' +
+              '<button type="button" class="v980-hz" data-h="36" style="padding:5px 10px;border-radius:999px;border:1px solid #f97316;background:rgba(249,115,22,0.28);color:#fff;font-size:0.72rem;font-weight:800;cursor:pointer;">36–48m</button>' +
+              '<button type="button" class="v980-hz" data-h="72" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.72rem;font-weight:700;cursor:pointer;">5–6 anos</button>' +
+            '</div>' +
+            '<button type="button" id="v980ToggleMapTheme" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.06);color:#e2e8f0;font-size:0.7rem;font-weight:700;cursor:pointer;">🗺️ Ver Ruas</button>' +
+          '</div>' +
+          '<div style="padding:10px 14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;">' +
+            '<div id="v980ThermalLeafletBox" style="width:100%;height:370px;min-height:300px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:#071022;"></div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,0.04);font-size:0.7rem;color:#cbd5e1;">' +
+              '<strong style="color:#f4d26a;">🌡️ Temperatura:</strong>' +
+              '<span style="display:inline-block;width:110px;height:8px;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#06b6d4,#22c55e,#facc15,#f97316,#ef4444);"></span>' +
+              '<span>Estável → <strong style="color:#fca5a5;">Explosão de Valorização</strong> (toque nos balões 🔥 ou nas regiões abaixo)</span>' +
+            '</div>' +
+            '<div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;">' + chipsHtml + '</div>' +
+            '<div id="v980ThermalDetailBox" style="display:none;padding:12px 14px;border-radius:16px;background:rgba(15,28,52,0.92);border:1px solid rgba(212,175,55,0.45);"></div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(thermalModalEl);
+
+      document.getElementById("v980CloseThermal").onclick = () => { thermalModalEl.style.display = "none"; };
+      thermalModalEl.addEventListener("click", (e) => {
+        if (e.target === thermalModalEl) thermalModalEl.style.display = "none";
+      });
+
+      thermalModalEl.querySelectorAll(".v980-hz").forEach(b => {
+        b.onclick = () => {
+          thermalHorizon = b.getAttribute("data-h");
+          thermalModalEl.querySelectorAll(".v980-hz").forEach(x => {
+            x.style.borderColor = "rgba(255,255,255,0.2)";
+            x.style.background = "transparent";
+            x.style.color = "#cbd5e1";
+          });
+          b.style.borderColor = "#f97316";
+          b.style.background = "rgba(249,115,22,0.28)";
+          b.style.color = "#fff";
+          renderStandaloneThermalData();
+          const curBox = document.getElementById("v980ThermalDetailBox");
+          if (curBox && curBox.style.display !== "none" && window._v980ActiveVec) {
+            renderThermalVectorDetail(window._v980ActiveVec);
+          }
+        };
+      });
+
+      document.getElementById("v980ToggleMapTheme").onclick = (e) => {
+        thermalDarkMode = !thermalDarkMode;
+        e.currentTarget.textContent = thermalDarkMode ? "🗺️ Ver Ruas" : "🌙 Mapa Escuro";
+        applyThermalTiles();
+      };
+
+      thermalModalEl.querySelectorAll(".v980-zone-chip").forEach(chip => {
+        chip.onclick = () => {
+          const vec = GROWTH_VECTORS.find(v => v.id === chip.getAttribute("data-vid"));
+          if (!vec) return;
+          window._v980ActiveVec = vec;
+          if (thermalMap) { try { thermalMap.flyTo([vec.lat, vec.lng], 13, { duration: 0.55 }); } catch (e) {} }
+          renderThermalVectorDetail(vec);
+        };
+      });
+    }
+
+    thermalModalEl.style.display = "flex";
+    ensureThermalLeaflet(() => {
+      const box = document.getElementById("v980ThermalLeafletBox");
+      if (!box || !window.L) return;
+      if (!thermalMap) {
+        thermalMap = window.L.map(box, { zoomControl: true, attributionControl: true }).setView([-22.358, -49.062], 12);
+        applyThermalTiles();
+      }
+      renderStandaloneThermalData();
+      setTimeout(() => {
+        try {
+          thermalMap.invalidateSize(true);
+          thermalMap.fitBounds([[-22.415, -49.145], [-22.295, -49.005]], { padding: [22, 22] });
+        } catch (e) {}
+      }, 180);
+    });
+  };
+  window.openGuildThermalMap = openStandaloneThermalMap;
 
   // Boot leve e não-intrusivo
   // Modal Geral da Bolsa Imobiliária Regional (4 Eixos + Gatilhos)
@@ -24767,28 +24837,7 @@
     btnCalor.className = "btn-glass";
     btnCalor.style.cssText = "font-size:0.76rem;padding:7px 12px;border-color:rgba(239,68,68,0.55);color:#fca5a5;font-weight:800;";
     btnCalor.textContent = "🔥 Mapa de Calor";
-    btnCalor.onclick = () => {
-      const allOrbs = Array.from(document.querySelectorAll(".quick-orb-item, button"));
-      const orbMap = allOrbs.find(el => /mapa\s*m²|mapa\s*m2/i.test(el.textContent || ""));
-      if (orbMap) {
-        orbMap.click();
-      } else {
-        const m = document.getElementById("v8MapaRegionModal");
-        if (m) m.classList.add("open");
-      }
-      // Garante ativação da camada térmica assim que o Leaflet/MapLibre terminar de montar
-      [350, 750, 1200].forEach((ms) => {
-        setTimeout(() => {
-          injectHeatmapToggleBar();
-          if (!heatModeOn) {
-            const hmBtn = document.getElementById("v974ModeHeat");
-            if (hmBtn) hmBtn.click();
-          } else {
-            renderHeatmapLayer();
-          }
-        }, ms);
-      });
-    };
+    btnCalor.onclick = openStandaloneThermalMap;
 
     const btnBolsa = document.createElement("button");
     btnBolsa.type = "button";
@@ -24808,7 +24857,6 @@
   const bootV974 = () => {
     injectRadarButtonInEntorno();
     injectValorizacaoButton();
-    injectHeatmapToggleBar();
     injectHomeDirectButtons();
   };
   document.addEventListener("DOMContentLoaded", bootV974);
@@ -24823,18 +24871,7 @@
 
 
 <style id="guildimob-v977-carrossel-css">
-  /* V9.79: Modo Mapa Térmico 100% LIMPO — oculta todos os balões de preço R$ enquanto a temperatura está ativa */
-  #v8MapaRegionModal.v979-thermal-clean .leaflet-marker-icon:not(.v974-heat-pin),
-  #v8MapaRegionModal.v979-thermal-clean .leaflet-marker-shadow,
-  #v8MapaRegionModal.v979-thermal-clean .v95-mapa-mode-tabs {
-    display: none !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  #v8MapaRegionModal.v979-thermal-clean .v974-heat-pin {
-    z-index: 900 !important;
-  }
-
+  .v980-thermal-pin { background: transparent !important; border: none !important; }
   /* 1) Carrossel horizontal limpo em linha única para TODOS os botões redondos (incluindo Páginas) */
   .quick-orbs-row, .quick-orb-bar, .quick-orbs-track {
     display: flex !important;
