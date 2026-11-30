@@ -21504,7 +21504,16 @@
               (it.casaAltoM2 && !it.casaCompletaM2 ? ('✨ Casa Alto: <strong>' + fmtM2(it.casaAltoM2) + '/m²</strong><br>') : '') +
               (it.aptoSemMobM2 ? ('🏠 Apto Sem Mobília: <strong>' + fmtM2(it.aptoSemMobM2) + '/m²</strong>' + (it.aptoSemMobTicket ? ' (' + fmtK(it.aptoSemMobTicket) + ')' : '') + '<br>') : '') +
               (it.aptoMobM2 ? ('✨ Apto Mobiliado: <strong>' + fmtM2(it.aptoMobM2) + '/m²</strong>' + (it.aptoMobTicket ? ' (' + fmtK(it.aptoMobTicket) + ')' : '') + '<br>') : '') +
-              (it.aptoM2 && !it.aptoMobM2 && !it.aptoSemMobM2 ? ('🏢 Apto Geral: <strong>' + fmtM2(it.aptoM2) + '/m²</strong><br>') : '') +
+              (it.aptoM2 && !it.aptoMobM2 && !it.aptoSemMobM2 ? ('🏢 Apto Geral: <strong>' + fmtM2(it.aptoM2) + '/m²</strong>' + (it.aptoAvaliados ? (' <span style="color:#64748b;">(' + it.aptoAvaliados + ' aptos avaliados)</span>') : '') + '<br>') : '') +
+              (it.aptoPorAndar && Object.keys(it.aptoPorAndar).length ? (
+                '<div style="margin:4px 0;padding:5px 7px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;font-size:11px;">' +
+                '<strong>🏢 Preço/m² por Andar' + (it.aptoAvaliados ? (' (' + it.aptoAvaliados + ' aptos)') : '') + ':</strong><br>' +
+                (it.aptoPorAndar.baixo ? ('⬇️ Baixo (1º–4º): <strong>' + fmtM2(it.aptoPorAndar.baixo.m2) + '/m²</strong> (' + it.aptoPorAndar.baixo.qtd + ')<br>') : '') +
+                (it.aptoPorAndar.medio ? ('↕️ Médio (5º–10º): <strong>' + fmtM2(it.aptoPorAndar.medio.m2) + '/m²</strong> (' + it.aptoPorAndar.medio.qtd + ')<br>') : '') +
+                (it.aptoPorAndar.alto ? ('⬆️ Alto (11º+): <strong>' + fmtM2(it.aptoPorAndar.alto.m2) + '/m²</strong> (' + it.aptoPorAndar.alto.qtd + ')<br>') : '') +
+                (it.aptoPorAndar.cobertura ? ('👑 Cobertura: <strong>' + fmtM2(it.aptoPorAndar.cobertura.m2) + '/m²</strong> (' + it.aptoPorAndar.cobertura.qtd + ')') : '') +
+                '</div>'
+              ) : '') +
               (it.chacaraM2 ? ('🌿 Chácara / Sítio: <strong>' + fmtM2(it.chacaraM2) + '/m²</strong><br>') : '') +
               (it.casaTicketMed ? ('💰 Ticket Médio Casa: <strong>' + fmtK(it.casaTicketMed) + '</strong><br>') : '') +
               '</div>';
@@ -23247,6 +23256,51 @@
   if (closeBtn && modal) closeBtn.onclick = () => modal.classList.remove('open');
   if (modal) modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
   if (searchInp) searchInp.oninput = (e) => renderPaginasV956(e.target.value);
+})();
+</script>
+
+<script>
+/* === V9.64 MODO HÍBRIDO ANTI-DUPLICAÇÃO (GitHub mercado_bauru.json + Code.gs) === */
+(function(){
+  if (window.__GUILD_HYBRID_V964) return;
+  window.__GUILD_HYBRID_V964 = true;
+  const mergeDictNoDup = (baseDict, ghDict) => {
+    const out = Object.assign({}, baseDict || {});
+    if (!ghDict || typeof ghDict !== 'object') return out;
+    Object.keys(ghDict).forEach((k) => {
+      const gh = ghDict[k];
+      if (!gh) return;
+      if (!out[k]) {
+        out[k] = gh;
+      } else {
+        const cur = Object.assign({}, out[k]);
+        const aCur = Number(cur.amostras || 0);
+        const aGh = Number(gh.amostras || 0);
+        cur.amostras = Math.max(aCur, aGh);
+        ['casaProntaM2','terrenoInteiroM2','terrenoCondM2','casaCondM2','aptoM2','chacaraM2','aptoAvaliados'].forEach((f) => {
+          if (!Number(cur[f] || 0) && Number(gh[f] || 0)) cur[f] = gh[f];
+          else if (aGh > aCur && Number(gh[f] || 0)) cur[f] = gh[f];
+        });
+        if (gh.aptoPorAndar && Object.keys(gh.aptoPorAndar).length && (!cur.aptoPorAndar || !Object.keys(cur.aptoPorAndar).length)) {
+          cur.aptoPorAndar = gh.aptoPorAndar;
+        }
+        out[k] = cur;
+      }
+    });
+    return out;
+  };
+  fetch('./mercado_bauru.json?t=' + Math.floor(Date.now() / 600000))
+    .then((r) => (r.ok ? r.json() : null))
+    .then((gh) => {
+      if (!gh || !gh.ok) return;
+      window.__GUILD_GH_MARKET__ = gh;
+      const cur = window.__GUILD_LIVE_MARKET_V922__ || {};
+      window.__GUILD_LIVE_MARKET_V922__ = Object.assign({}, cur, {
+        bairros: mergeDictNoDup(cur.bairros, gh.bairros),
+        condominios: mergeDictNoDup(cur.condominios, gh.condominios)
+      });
+    })
+    .catch(() => {});
 })();
 </script>
 </body>
