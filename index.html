@@ -5142,6 +5142,23 @@
               <div style="padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,0.08);">
                 <div class="form-grid" style="margin-bottom:10px;">
                   <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="propIdadeFaixa">Idade do Imóvel (Tempo de Construção)</label>
+                    <select id="propIdadeFaixa" class="select-field">
+                      <option value="">Não informada (automático)</option>
+                      <option value="Na planta / Em construção">Na planta / Em construção</option>
+                      <option value="Novo (menos de 1 ano)">Novo (menos de 1 ano / 1ª moradia)</option>
+                      <option value="Recente (1 a 5 anos)">Recente (1 a 5 anos)</option>
+                      <option value="Seminovo (6 a 15 anos)">Seminovo (6 a 15 anos)</option>
+                      <option value="Usado (16 a 25 anos)">Usado / Tradicional (16 a 25 anos)</option>
+                      <option value="Antigo (26 a 35 anos)">Antigo (26 a 35 anos)</option>
+                      <option value="Muito Antigo (+35 anos)">Muito Antigo (+35 anos)</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="propAnoConstrucao">Ou Ano Exato (Opcional)</label>
+                    <input type="number" id="propAnoConstrucao" class="input-field" placeholder="Ex: 1995" min="1940" max="2035">
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
                     <label class="form-label" for="propEstadoGeral">Estado Geral do Imóvel</label>
                     <select id="propEstadoGeral" class="select-field">
                       <option value="">Padrão / Não informado</option>
@@ -5149,10 +5166,6 @@
                       <option value="Bem conservado">Bem conservado</option>
                       <option value="Reformado / Alto padrão interno">Reformado / Alto padrão interno</option>
                     </select>
-                  </div>
-                  <div class="form-group" style="margin-bottom:0;">
-                    <label class="form-label" for="propAnoConstrucao">Ano de Construção (Opcional)</label>
-                    <input type="number" id="propAnoConstrucao" class="input-field" placeholder="Ex: 1995" min="1940" max="2035">
                   </div>
                 </div>
                 <div class="form-group" style="margin-bottom:6px;">
@@ -23555,9 +23568,9 @@
           if (!Number(cur[f] || 0) && Number(gh[f] || 0)) cur[f] = gh[f];
           else if (aGh > aCur && Number(gh[f] || 0)) cur[f] = gh[f];
         });
-        if (gh.aptoPorAndar && Object.keys(gh.aptoPorAndar).length && (!cur.aptoPorAndar || !Object.keys(cur.aptoPorAndar).length)) {
-          cur.aptoPorAndar = gh.aptoPorAndar;
-        }
+        ['aptoPorAndar', 'aptoPorIdade', 'casaPorIdade', 'aptoPorQuartos', 'perfilLocal'].forEach((rf) => {
+          if (gh[rf] && Object.keys(gh[rf]).length) cur[rf] = gh[rf];
+        });
         out[k] = cur;
       }
     });
@@ -25754,8 +25767,50 @@
 
     const condoInfo = params._condoOverride || findCondoInBase(condoNome, bairro, titulo, desc, tipoRaw);
 
-    // Determina classe_idade e nivel_lazer reais (NUNCA assume "novo" para usado!)
-    let classeIdade = condoInfo ? condoInfo.classe_idade : "";
+    // V9.87: Lookup ao vivo no Radar das 81 Imobiliárias (GitHub mercado_bauru.json + Code.gs)
+    const lookupLiveRadar81 = (condoN, bairroN, titN) => {
+      try {
+        const lm = window.__GUILD_LIVE_MARKET_V922__ || window.__GUILD_GH_MARKET__ || null;
+        if (!lm) return null;
+        const dicts = [lm.condominios || {}, lm.bairros || {}];
+        const queries = [normStr(condoN), normStr((bairroN || "").split("—")[0]), normStr(bairroN), normStr(titN)].filter(q => q.length >= 3);
+        for (let qIdx = 0; qIdx < queries.length; qIdx++) {
+          const q = queries[qIdx];
+          for (let dIdx = 0; dIdx < dicts.length; dIdx++) {
+            const d = dicts[dIdx];
+            const keys = Object.keys(d);
+            for (let k = 0; k < keys.length; k++) {
+              const kn = normStr(keys[k]);
+              if (kn && (kn === q || (kn.length >= 5 && q.includes(kn)) || (q.length >= 5 && kn.includes(q)))) {
+                return d[keys[k]];
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      return null;
+    };
+
+    // Determina classe_idade e nivel_lazer reais (prioridade: Faixa escolhida > Ano exato > Base Condomínio > Texto)
+    const mapIdadeFaixaToClasse = (faixaRaw, anoNum) => {
+      const fx = normStr(faixaRaw || "");
+      if (fx.includes("planta") || fx.includes("menos de 1") || fx.includes("1 a 5") || fx.includes("recente")) return "Novo";
+      if (fx.includes("6 a 15") || fx.includes("seminovo")) return "Seminovo";
+      if (fx.includes("16 a 25") || fx.includes("26 a 35") || fx.includes("usado") || fx.includes("antigo (26")) return "Antigo";
+      if (fx.includes("muito antigo") || fx.includes("35")) return "Muito Antigo";
+      if (anoNum >= 1940 && anoNum <= 2035) {
+        const age = new Date().getFullYear() - anoNum;
+        if (age <= 5) return "Novo";
+        if (age <= 15) return "Seminovo";
+        if (age <= 32) return "Antigo";
+        return "Muito Antigo";
+      }
+      return "";
+    };
+
+    const idadeFaixaUser = String(params.idadeFaixa || "");
+    const anoConstUser = Number(params.anoConstrucao || 0);
+    let classeIdade = mapIdadeFaixaToClasse(idadeFaixaUser, anoConstUser) || (condoInfo ? condoInfo.classe_idade : "");
     let nivelLazer = condoInfo ? condoInfo.nivel_lazer : "";
     let temElevador = condoInfo ? Boolean(condoInfo.tem_elevador) : !allTxt.includes("sem elevador");
     let baseM2 = condoInfo ? Number(condoInfo.media_m2_real || 0) : 0;
@@ -25779,7 +25834,40 @@
       else nivelLazer = "Básico";
     }
 
-    // Fallback de baseM2 quando condomínio não está cadastrado (por tipologia + classe_idade + bairro)
+    // V9.87: Consulta primeiro o Radar Diário das 81 Imobiliárias (mercado_bauru.json + Code.gs) antes do fallback estático!
+    const live81 = lookupLiveRadar81(condoNome, bairro, titulo);
+    if (!baseM2 && live81) {
+      const idadeKey = classeIdade === "Novo" ? "novo" : (classeIdade === "Antigo" || classeIdade === "Muito Antigo" ? "antigo" : "seminovo");
+      let radarM2 = 0;
+      if (isTerreno) {
+        radarM2 = Number(live81.terrenoCondM2 || live81.terrenoInteiroM2 || 0);
+      } else if (isChacara) {
+        radarM2 = Number(live81.chacaraM2 || 0);
+      } else if (isApto) {
+        const seg = live81.aptoPorIdade && live81.aptoPorIdade[idadeKey] ? Number(live81.aptoPorIdade[idadeKey].m2 || 0) : 0;
+        const geral = Number(live81.aptoM2 || 0);
+        if (seg > 0) radarM2 = seg;
+        else if (geral > 0) {
+          const adj = classeIdade === "Novo" ? 1.06 : (classeIdade === "Muito Antigo" ? 0.76 : (classeIdade === "Antigo" ? 0.86 : 1.0));
+          radarM2 = Math.round(geral * adj);
+        }
+      } else if (!isComercial) {
+        const seg = live81.casaPorIdade && live81.casaPorIdade[idadeKey] ? Number(live81.casaPorIdade[idadeKey].m2 || 0) : 0;
+        const geral = Number(live81.casaCondM2 || live81.casaProntaM2 || 0);
+        if (seg > 0) radarM2 = seg;
+        else if (geral > 0) {
+          const adj = classeIdade === "Novo" ? 1.06 : (classeIdade === "Muito Antigo" ? 0.74 : (classeIdade === "Antigo" ? 0.84 : 1.0));
+          radarM2 = Math.round(geral * adj);
+        }
+      }
+      if (radarM2 >= 280) {
+        baseM2 = radarM2;
+        fonte = "RADAR_81_IMOBILIARIAS_AO_VIVO";
+        refLabel = (isApto ? "Apartamento" : tipoRaw) + " • " + classeIdade + " (" + (live81.nome || bairro.split("—")[0].trim()) + " • Radar 81 Imob.)";
+      }
+    }
+
+    // Fallback de baseM2 quando nem condomínio nem Radar 81 têm amostra suficiente
     if (!baseM2) {
       const isZonaNobre = /(vila aviacao|jardim america|estoril|altos da cidade|infante|tambore|villaggio|harmonis|guestier|villa de leon|lago sul)/.test(allTxt);
       const isCentro = /(centro|higienopolis|vila universitaria|jardim europa|jardim brasil)/.test(allTxt);
@@ -26050,10 +26138,38 @@
 
     // 5) Estado & Acabamentos (ex: São Gabriel, Porcelanato, Marcenaria planejada, Ar-condicionado)
     const anoEl = document.getElementById("propAnoConstrucao");
+    const fxEl = document.getElementById("propIdadeFaixa");
     if (anoEl) {
-      const mAno = txt.match(/(?:constru[ií]da?\s+em|ano\s*(?:de\s*constru[cç][aã]o)?|entrega\s*em|desde)\s*(19[5-9]\d|20[0-2]\d)/i);
+      const mAno = txt.match(/(?:constru[ií]da?\s+em|ano\s*(?:de\s*constru[cç][aã]o)?|entrega\s*em|desde|de)\s*(19[5-9]\d|20[0-2]\d)/i);
       if (mAno) {
         anoEl.value = mAno[1];
+        const ageY = new Date().getFullYear() - Number(mAno[1]);
+        if (fxEl) {
+          if (ageY <= 1) fxEl.value = "Novo (menos de 1 ano)";
+          else if (ageY <= 5) fxEl.value = "Recente (1 a 5 anos)";
+          else if (ageY <= 15) fxEl.value = "Seminovo (6 a 15 anos)";
+          else if (ageY <= 25) fxEl.value = "Usado (16 a 25 anos)";
+          else if (ageY <= 35) fxEl.value = "Antigo (26 a 35 anos)";
+          else fxEl.value = "Muito Antigo (+35 anos)";
+        }
+        const dr = document.getElementById("v984DrawerAcabamentos");
+        if (dr) dr.open = true;
+      }
+    }
+    if (fxEl && !fxEl.value) {
+      const mAnos = low.match(/(\d{1,2})\s*anos\s*(?:de\s*(?:construcao|uso|idade))?/);
+      if (/(na planta|em construcao)/.test(low)) fxEl.value = "Na planta / Em construção";
+      else if (/(menos de 6 meses|menos de 1 ano|recem construido|primeira moradia|nunca habitado)/.test(low)) fxEl.value = "Novo (menos de 1 ano)";
+      else if (mAnos) {
+        const a = Number(mAnos[1]);
+        if (a <= 1) fxEl.value = "Novo (menos de 1 ano)";
+        else if (a <= 5) fxEl.value = "Recente (1 a 5 anos)";
+        else if (a <= 15) fxEl.value = "Seminovo (6 a 15 anos)";
+        else if (a <= 25) fxEl.value = "Usado (16 a 25 anos)";
+        else if (a <= 35) fxEl.value = "Antigo (26 a 35 anos)";
+        else fxEl.value = "Muito Antigo (+35 anos)";
+      }
+      if (fxEl.value) {
         const dr = document.getElementById("v984DrawerAcabamentos");
         if (dr) dr.open = true;
       }
@@ -26120,6 +26236,24 @@
 
   // Chips rápidos de acabamento
   const bindAcabQuickChips = () => {
+    const anoInp = document.getElementById("propAnoConstrucao");
+    const fxSel = document.getElementById("propIdadeFaixa");
+    if (anoInp && fxSel && !anoInp.__v987Bound) {
+      anoInp.__v987Bound = true;
+      anoInp.addEventListener("input", () => {
+        const y = Number(anoInp.value || 0);
+        if (y >= 1940 && y <= 2035) {
+          const age = new Date().getFullYear() - y;
+          if (age < 0) fxSel.value = "Na planta / Em construção";
+          else if (age <= 1) fxSel.value = "Novo (menos de 1 ano)";
+          else if (age <= 5) fxSel.value = "Recente (1 a 5 anos)";
+          else if (age <= 15) fxSel.value = "Seminovo (6 a 15 anos)";
+          else if (age <= 25) fxSel.value = "Usado (16 a 25 anos)";
+          else if (age <= 35) fxSel.value = "Antigo (26 a 35 anos)";
+          else fxSel.value = "Muito Antigo (+35 anos)";
+        }
+      });
+    }
     document.querySelectorAll(".v984-acab-chip").forEach(btn => {
       if (btn.__v984Bound) return;
       btn.__v984Bound = true;
@@ -26148,6 +26282,8 @@
     if (document.getElementById("propExtAreaServ")?.checked) window.state.selectedTags.add("Área de Serviço Separada");
     if (document.getElementById("propExtSacada")?.checked) window.state.selectedTags.add("Sacada / Varanda");
     if (document.getElementById("propExtDespensa")?.checked) window.state.selectedTags.add("Despensa");
+    const idFx = (document.getElementById("propIdadeFaixa") || {}).value || "";
+    if (idFx) window.state.selectedTags.add("Idade: " + idFx);
     if (est) window.state.selectedTags.add(est);
     if (acab) {
       acab.split(/,\s*/).map(s => s.trim()).filter(Boolean).slice(0, 8).forEach(item => {
@@ -26185,7 +26321,7 @@
   const resetAvaliacaoSessionFlag = () => {
     avisoPrecoJaExibido = false;
     bypassSubmitOnce = false;
-    ["propSalaTipo", "propCozinhaTipo", "propTaxaCondominio", "propEstadoGeral", "propAcabamentosTexto"].forEach(id => {
+    ["propSalaTipo", "propCozinhaTipo", "propTaxaCondominio", "propEstadoGeral", "propIdadeFaixa", "propAnoConstrucao", "propAcabamentosTexto"].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = "";
     });
     ["propExtLavabo", "propExtAreaServ", "propExtSacada", "propExtDespensa"].forEach(id => {
@@ -26302,6 +26438,7 @@
         const taxaCondominio = typeof parseBRNumber === "function" ? parseBRNumber(document.getElementById("propTaxaCondominio")?.value) : 0;
         const estadoGeral = document.getElementById("propEstadoGeral")?.value || "";
         const anoConstrucao = Number(document.getElementById("propAnoConstrucao")?.value || 0);
+        const idadeFaixa = document.getElementById("propIdadeFaixa")?.value || "";
         const salaTipo = document.getElementById("propSalaTipo")?.value || "";
         const cozinhaTipo = document.getElementById("propCozinhaTipo")?.value || "";
         const acabamentosTexto = document.getElementById("propAcabamentosTexto")?.value || "";
@@ -26334,7 +26471,7 @@
         const av = avaliarImovelReal({
           tipo, bairro, condominio, titulo, descricao, valor,
           areaConstruida, areaTerreno, taxaCondominio,
-          estadoGeral, anoConstrucao, salaTipo, cozinhaTipo, acabamentosTexto,
+          estadoGeral, anoConstrucao, idadeFaixa, salaTipo, cozinhaTipo, acabamentosTexto,
           tags: Array.from(window.state?.selectedTags || []),
           _condoOverride: condoOverride,
           _forceRecalc: true
