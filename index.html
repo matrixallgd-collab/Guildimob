@@ -4993,6 +4993,7 @@
               <label class="form-label" for="propCondominio">Condomínio (Opcional — Bauru e Piratininga)</label>
               <div style="display:flex;gap:6px;">
                 <input type="text" id="propCondominio" class="input-field" autocomplete="off" placeholder="Digite para buscar condomínio...">
+                <button type="button" class="btn-glass" id="btnSearchCondoLive" style="white-space:nowrap;border-color:rgba(56,189,248,0.55);color:#bae6fd;padding:0 10px;font-size:0.76rem;" title="Pesquisar condomínio ao vivo (CNPJ + Google) e preencher lazer automaticamente">🔍 Pesquisar</button>
                 <button type="button" class="btn-glass" id="btnAddNewCondo" style="display:none;white-space:nowrap;border-color:var(--emerald-400);color:#a7f3d0;" title="Adicionar novo condomínio à lista">+ Novo</button>
               </div>
               <div id="condoSuggestionsDropdown" class="glass-soft" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:40;max-height:180px;overflow-y:auto;border-radius:12px;margin-top:4px;padding:4px;background:rgba(8,16,34,0.96);border:1px solid rgba(212,175,55,0.4);"></div>
@@ -5088,6 +5089,86 @@
               <label class="form-label" for="propSalas">Salas</label>
               <input type="number" id="propSalas" class="input-field" placeholder="1">
             </div>
+          </div>
+
+          <!-- BLOCO 1 (V9.84): GAVETAS RETRÁTEIS DE CÔMODOS & PLANTA + ESTADO & ACABAMENTOS -->
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+            <details id="v984DrawerComodos" class="glass-soft" style="border-radius:var(--radius-md);border:1px solid rgba(212,175,55,0.28);overflow:hidden;">
+              <summary style="padding:10px 14px;cursor:pointer;font-size:0.84rem;font-weight:700;color:var(--gold-300);display:flex;align-items:center;justify-content:space-between;list-style:none;">
+                <span>📐 Cômodos &amp; Planta (Sala, Cozinha, Condomínio &amp; Extras)</span>
+                <span style="font-size:0.72rem;color:#94a3b8;">abrir ▾</span>
+              </summary>
+              <div style="padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,0.08);">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="propSalaTipo">Tipo de Sala</label>
+                    <select id="propSalaTipo" class="select-field">
+                      <option value="">Não informado</option>
+                      <option value="Pequena">Pequena</option>
+                      <option value="Padrão">Padrão</option>
+                      <option value="Ampla (2 ambientes)">Ampla (2 ambientes)</option>
+                      <option value="Integrada">Integrada</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="propCozinhaTipo">Tipo de Cozinha</label>
+                    <select id="propCozinhaTipo" class="select-field">
+                      <option value="">Não informado</option>
+                      <option value="Independente">Independente</option>
+                      <option value="Americana">Americana</option>
+                      <option value="Com Ilha">Com Ilha</option>
+                      <option value="Planejada">Planejada</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="propTaxaCondominio">Taxa de Condomínio (R$/mês)</label>
+                    <input type="text" inputmode="decimal" id="propTaxaCondominio" class="input-field" placeholder="Ex: 580,00">
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;">
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="propExtLavabo"> Lavabo</label>
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="propExtAreaServ"> Área de Serviço Separada</label>
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="propExtSacada"> Sacada / Varanda</label>
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="propExtDespensa"> Despensa</label>
+                </div>
+              </div>
+            </details>
+
+            <details id="v984DrawerAcabamentos" class="glass-soft" style="border-radius:var(--radius-md);border:1px solid rgba(52,211,153,0.28);overflow:hidden;">
+              <summary style="padding:10px 14px;cursor:pointer;font-size:0.84rem;font-weight:700;color:#6ee7b7;display:flex;align-items:center;justify-content:space-between;list-style:none;">
+                <span>✨ Estado &amp; Acabamentos (Conservação e Diferenciais Nobres)</span>
+                <span style="font-size:0.72rem;color:#94a3b8;">abrir ▾</span>
+              </summary>
+              <div style="padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,0.08);">
+                <div class="form-grid" style="margin-bottom:10px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="propEstadoGeral">Estado Geral do Imóvel</label>
+                    <select id="propEstadoGeral" class="select-field">
+                      <option value="">Padrão / Não informado</option>
+                      <option value="Original de época (precisa reforma)">Original de época (precisa reforma)</option>
+                      <option value="Bem conservado">Bem conservado</option>
+                      <option value="Reformado / Alto padrão interno">Reformado / Alto padrão interno</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="propAnoConstrucao">Ano de Construção (Opcional)</label>
+                    <input type="number" id="propAnoConstrucao" class="input-field" placeholder="Ex: 1995" min="1940" max="2035">
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:6px;">
+                  <label class="form-label" for="propAcabamentosTexto">Diferenciais de Acabamento (ex: Granito/Mármore São Gabriel, Porcelanato, Marcenaria planejada, Ar-condicionado)</label>
+                  <input type="text" id="propAcabamentosTexto" class="input-field" placeholder="Ex: Granito São Gabriel, Porcelanato, Marcenaria planejada, Ar-condicionado">
+                </div>
+                <div id="v984AcabQuickChips" style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn-glass v984-acab-chip" data-acab="Granito/Mármore São Gabriel" style="padding:4px 9px;font-size:0.72rem;">+ São Gabriel</button>
+                  <button type="button" class="btn-glass v984-acab-chip" data-acab="Porcelanato" style="padding:4px 9px;font-size:0.72rem;">+ Porcelanato</button>
+                  <button type="button" class="btn-glass v984-acab-chip" data-acab="Marcenaria planejada" style="padding:4px 9px;font-size:0.72rem;">+ Marcenaria planejada</button>
+                  <button type="button" class="btn-glass v984-acab-chip" data-acab="Ar-condicionado" style="padding:4px 9px;font-size:0.72rem;">+ Ar-condicionado</button>
+                  <button type="button" class="btn-glass v984-acab-chip" data-acab="Box Blindex" style="padding:4px 9px;font-size:0.72rem;">+ Box Blindex</button>
+                  <button type="button" class="btn-glass v984-acab-chip" data-acab="Sanca / Gesso" style="padding:4px 9px;font-size:0.72rem;">+ Sanca / Gesso</button>
+                </div>
+              </div>
+            </details>
           </div>
 
           <div class="form-group">
@@ -6883,13 +6964,17 @@
     }
 
     function getPropertyRankClass_(p) {
-      const full = String((p.tipo || '') + ' ' + (p.titulo || '') + ' ' + (p.condominio || '') + ' ' + (p.bairro || '') + ' ' + (p.descricao || '') + ' ' + (Array.isArray(p.tags) ? p.tags.join(' ') : '')).toLowerCase();
-      const isChac = /(ch[aá]cara|s[ií]tio|fazenda|gleba)/.test(full);
-      const isTerr = !isChac && /(terreno|lote\b|loteamento)/.test(full);
-      const isApto = /(apartamento|\bapto\b|cobertura|flat|studio|edif[ií]cio)/.test(full);
+      const tipoStr = String(p.tipo || '').toLowerCase();
+      const titStr = String(p.titulo || '').toLowerCase();
+      const locStr = String((p.condominio || '') + ' ' + (p.bairro || '') + ' ' + titStr).toLowerCase();
+      const areaC = Number(p.areaConstruida || 0);
+      const isChac = /(ch[aá]cara|s[ií]tio|fazenda|gleba)/.test(tipoStr + ' ' + titStr);
+      const isApto = /(apartamento|\bapto\b|cobertura|flat|studio|loft)/.test(tipoStr + ' ' + titStr);
+      const isCasa = /(casa|sobrado|duplex|resid[eê]ncia)/.test(tipoStr + ' ' + titStr) || areaC >= 35;
+      const isTerr = !isChac && !isApto && (/(terreno|lote)/.test(tipoStr) || (!isCasa && /(terreno|lote\b|loteamento)/.test(titStr)));
       const isCond = Boolean(
         (p.condominio && String(p.condominio).trim().length >= 3) ||
-        /(condom[ií]nio|cond\.|villaggio|tambor[eé]|alphaville|harmonis|guestier|lago sul|spazio verde|quinta ranieri|villa de le[oó]n|vale florido|recanto dos nobres|terracota|terre di toscana|vale do igap[oó]|portaria 24h)/.test(full)
+        /(condom[ií]nio|cond\.|villaggio|tambor[eé]|alphaville|harmonis|guestier|lago sul|spazio verde|quinta ranieri|villa de le[oó]n|vale florido|recanto dos nobres|terracota|terre di toscana|vale do igap[oó])/.test(locStr)
       );
       if (isChac) return { key: 'chacara', nome: 'Chácara / Área' };
       if (isApto) return { key: 'apto', nome: 'Apartamento' };
@@ -19277,6 +19362,11 @@
   };
 
   const computeMarketBenchmark = (params) => {
+    // V9.84: Motor de Avaliação Real (por condomínio/classe/idade/lazer/taxa/acabamentos)
+    if (window.GUILD_AVALIACAO_REAL && typeof window.GUILD_AVALIACAO_REAL.benchmarkParaVitrine === 'function') {
+      const realBm = window.GUILD_AVALIACAO_REAL.benchmarkParaVitrine(params);
+      if (realBm) return realBm;
+    }
     const bairroNorm = norm(params.bairro || params.condominio || '');
     const condoNorm = norm(params.condominio || params.titulo || params.bairro || '');
     const cidadeNorm = norm(params.cidade || 'bauru');
@@ -19507,6 +19597,8 @@
   // 2. PREÇO SUGERIDO AUTOMÁTICO NO CADASTRO (PROPRIETÁRIO, PARCEIRO & CORRETOR)
   // =========================================================================
   const attachSmartPriceSuggester = (cfg) => {
+    // V9.84 (BLOCO 2.1): Desligado cálculo automático de "Preço Sugerido" enquanto preenche a ficha
+    return;
     const valEl = document.getElementById(cfg.valId);
     if (!valEl || document.getElementById(cfg.boxId)) return;
     const box = document.createElement('div');
@@ -25531,6 +25623,865 @@
 
   document.addEventListener("DOMContentLoaded", scheduleMount);
   setTimeout(mountLaunchSpotlight, 900);
+})();
+</script>
+
+
+<script id="guildimob-v984-avaliacao-real-suite" data-cfasync="false">
+(function() {
+  if (window.__GUILD_V984_REAL_INIT__) return;
+  window.__GUILD_V984_REAL_INIT__ = true;
+
+  const CONDOMINIOS_BAURU_BASE = [{"nome": "Residencial Pitangueiras", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 1994, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4650, "lazer": ["Salão de Festas", "Churrasqueira", "Playground", "Portaria"]}, {"nome": "Edifício Monte Carlo", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1986, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3850, "lazer": ["Portaria", "Salão de Festas"]}, {"nome": "Edifício Saint Germain", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1992, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4700, "lazer": ["Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Versailles", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1995, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4850, "lazer": ["Piscina", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Villa Lobos", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 1996, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4750, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Ouro Verde", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1984, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3600, "lazer": ["Portaria"]}, {"nome": "Edifício Panorama", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1988, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4100, "lazer": ["Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Solar das Palmeiras", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 1993, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4350, "lazer": ["Salão de Festas", "Churrasqueira", "Portaria"]}, {"nome": "Edifício Itália", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1982, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3550, "lazer": ["Portaria"]}, {"nome": "Edifício Dona Flora", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1985, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3700, "lazer": ["Portaria", "Salão de Festas"]}, {"nome": "Edifício São Lucas", "bairro": "Higienópolis", "tipologia": "Apartamento", "ano_entrega": 1994, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4450, "lazer": ["Salão de Festas", "Portaria"]}, {"nome": "Edifício Santa Catarina", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1987, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3800, "lazer": ["Portaria"]}, {"nome": "Edifício Dom Pedro", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1990, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4200, "lazer": ["Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Esplanada", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1983, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3650, "lazer": ["Portaria"]}, {"nome": "Edifício Estoril", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 1997, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4800, "lazer": ["Piscina", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Edifício Bela Vista", "bairro": "Vila Falcão", "tipologia": "Apartamento", "ano_entrega": 1992, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3400, "lazer": ["Churrasqueira", "Playground"]}, {"nome": "Edifício Bandeirantes", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1980, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3500, "lazer": ["Portaria"]}, {"nome": "Edifício Rio Branco", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1989, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3900, "lazer": ["Portaria", "Salão de Festas"]}, {"nome": "Edifício Duque de Caxias", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1995, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4900, "lazer": ["Piscina", "Salão de Festas", "Quadra", "Portaria 24h"]}, {"nome": "Edifício Nações Unidas", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 1996, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4400, "lazer": ["Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Copacabana", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 1994, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4300, "lazer": ["Salão de Festas", "Churrasqueira"]}, {"nome": "Edifício Ipanema", "bairro": "Jardim América", "tipologia": "Apartamento", "ano_entrega": 1998, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5100, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Flamboyant", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 1999, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4950, "lazer": ["Piscina", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Edifício Ipê Amarelo", "bairro": "Vila Cardia", "tipologia": "Apartamento", "ano_entrega": 1997, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4200, "lazer": ["Salão de Festas", "Churrasqueira"]}, {"nome": "Edifício Jatobá", "bairro": "Jardim Aeroporto", "tipologia": "Apartamento", "ano_entrega": 2001, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4350, "lazer": ["Salão de Festas", "Playground", "Portaria"]}, {"nome": "Edifício Araucária", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1998, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4900, "lazer": ["Piscina", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Paineiras", "bairro": "Jardim Infante Dom Henrique", "tipologia": "Apartamento", "ano_entrega": 2002, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4950, "lazer": ["Piscina", "Salão de Festas", "Quadra", "Portaria 24h"]}, {"nome": "Edifício Jacarandá", "bairro": "Higienópolis", "tipologia": "Apartamento", "ano_entrega": 1999, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4500, "lazer": ["Salão de Festas", "Churrasqueira", "Portaria"]}, {"nome": "Edifício Residencial Bauru XVI", "bairro": "Jardim Brasil", "tipologia": "Apartamento", "ano_entrega": 1993, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3450, "lazer": ["Playground", "Quadra"]}, {"nome": "Condomínio Morada do Sol", "bairro": "Núcleo Presidente Geisel", "tipologia": "Apartamento", "ano_entrega": 1996, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3300, "lazer": ["Playground", "Salão de Festas"]}, {"nome": "Residencial Parque das Nações", "bairro": "Parque das Nações", "tipologia": "Apartamento", "ano_entrega": 2004, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3550, "lazer": ["Salão de Festas", "Churrasqueira", "Playground", "Portaria 24h"]}, {"nome": "Residencial Parque dos Sabiás", "bairro": "Jardim Pagani", "tipologia": "Apartamento", "ano_entrega": 2006, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3600, "lazer": ["Churrasqueira", "Playground", "Portaria 24h"]}, {"nome": "Residencial Vivendas do Sol", "bairro": "Jardim Europa", "tipologia": "Apartamento", "ano_entrega": 2003, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4700, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Maison de France", "bairro": "Jardim América", "tipologia": "Apartamento", "ano_entrega": 2001, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5300, "lazer": ["Piscina", "Salão de Festas", "Quadra", "Portaria 24h"]}, {"nome": "Edifício San Remo", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1996, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4550, "lazer": ["Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Portofino", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2003, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5100, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Vila Rica", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 1998, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4300, "lazer": ["Salão de Festas", "Portaria"]}, {"nome": "Edifício Tropical", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1988, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3750, "lazer": ["Portaria"]}, {"nome": "Edifício Guarujá", "bairro": "Higienópolis", "tipologia": "Apartamento", "ano_entrega": 1991, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4150, "lazer": ["Salão de Festas", "Portaria"]}, {"nome": "Edifício Atlântico", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1986, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3650, "lazer": ["Portaria"]}, {"nome": "Edifício Plaza Mayor", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 2004, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5200, "lazer": ["Piscina", "Academia", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Torre de Pisa", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2002, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4950, "lazer": ["Piscina", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Ilha Bela", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 2000, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4450, "lazer": ["Salão de Festas", "Churrasqueira", "Portaria"]}, {"nome": "Edifício Portal do Sol", "bairro": "Jardim Infante Dom Henrique", "tipologia": "Apartamento", "ano_entrega": 2005, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5100, "lazer": ["Piscina", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Residencial Eldorado", "bairro": "Núcleo Mary Dota", "tipologia": "Apartamento", "ano_entrega": 2007, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3200, "lazer": ["Playground", "Churrasqueira", "Portaria"]}, {"nome": "Spazio Campo di Bauru", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2014, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5100, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Playground", "Portaria 24h"]}, {"nome": "Spazio Belvedere", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5400, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Playground", "Portaria 24h"]}, {"nome": "Spazio di Siena", "bairro": "Jardim Colonial", "tipologia": "Apartamento", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 4300, "lazer": ["Salão de Festas", "Churrasqueira", "Playground", "Portaria 24h"]}, {"nome": "Spazio di Trento", "bairro": "Parque Santa Cândida", "tipologia": "Apartamento", "ano_entrega": 2014, "classe_idade": "Seminovo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 4100, "lazer": ["Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Spazio di Verona", "bairro": "Jardim Pagani", "tipologia": "Apartamento", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 4150, "lazer": ["Piscina", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Spazio di Milano", "bairro": "Núcleo Presidente Geisel", "tipologia": "Apartamento", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 4200, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Parque Bauru", "bairro": "Jardim Pagani", "tipologia": "Apartamento", "ano_entrega": 2017, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 4250, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Playground", "Portaria 24h"]}, {"nome": "Parque das Flores", "bairro": "Parque Jaraguá", "tipologia": "Apartamento", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3950, "lazer": ["Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Parque das Orquídeas", "bairro": "Jardim Brasil", "tipologia": "Apartamento", "ano_entrega": 2018, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4700, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Parque das Árvores", "bairro": "Núcleo Presidente Geisel", "tipologia": "Apartamento", "ano_entrega": 2017, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 4200, "lazer": ["Piscina", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Vitta Residencial Bauru", "bairro": "Núcleo Presidente Geisel", "tipologia": "Apartamento", "ano_entrega": 2019, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 4900, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Playground", "Portaria 24h"]}, {"nome": "Vitta Parque", "bairro": "Parque das Nações", "tipologia": "Apartamento", "ano_entrega": 2020, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 4950, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Pet Place", "Portaria 24h"]}, {"nome": "Vitta Jardim", "bairro": "Jardim Redentor", "tipologia": "Apartamento", "ano_entrega": 2020, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 4850, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Vitta Solaris", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2021, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 5650, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Coworking", "Portaria 24h"]}, {"nome": "Vitta Reserva", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2022, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 5800, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Pet Place", "Portaria 24h"]}, {"nome": "Vitta Azure Residencial", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2026, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6350, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Coworking", "Pet Place", "Minimercado", "Portaria 24h"]}, {"nome": "Reserva dos Pássaros", "bairro": "Jardim Contorno", "tipologia": "Apartamento", "ano_entrega": 2018, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 5100, "lazer": ["Piscina", "Academia", "Salão de Festas", "Quadra", "Playground", "Portaria 24h"]}, {"nome": "Residencial Vivace", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5450, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Residencial Allegra", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2017, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 5850, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Brinquedoteca", "Portaria 24h"]}, {"nome": "Brisa da Mata", "bairro": "Jardim Aeroporto", "tipologia": "Apartamento", "ano_entrega": 2019, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5300, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Academia", "Portaria 24h"]}, {"nome": "Residencial Altos do Bosque", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5950, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Residencial Vila Aviação", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5700, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Vitale", "bairro": "Jardim Infante Dom Henrique", "tipologia": "Apartamento", "ano_entrega": 2014, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5750, "lazer": ["Piscina", "Academia", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Elegance", "bairro": "Jardim América", "tipologia": "Apartamento", "ano_entrega": 2013, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6400, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Quadra", "Portaria 24h"]}, {"nome": "Edifício Splendore", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6200, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Sauna", "Portaria 24h"]}, {"nome": "Edifício Liberty", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2018, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6500, "lazer": ["Piscina", "Academia", "Salão de Festas", "Coworking", "Portaria 24h"]}, {"nome": "Edifício Piazza", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5900, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Concept", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 2019, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6700, "lazer": ["Piscina", "Academia", "Espaço Gourmet", "Lavanderia", "Portaria 24h"]}, {"nome": "Edifício Unique", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2017, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6900, "lazer": ["Piscina Aquecida", "Academia", "Salão de Festas", "Espaço Gourmet", "Quadra", "Portaria 24h"]}, {"nome": "Edifício Acqua", "bairro": "Jardim Infante Dom Henrique", "tipologia": "Apartamento", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6600, "lazer": ["Piscina", "Academia", "Salão de Festas", "Sauna", "Portaria 24h"]}, {"nome": "Edifício Boulevard Residence", "bairro": "Jardim Brasil", "tipologia": "Apartamento", "ano_entrega": 2018, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 5600, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Mirante da Aviação", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2019, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6500, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Portaria 24h"]}, {"nome": "Edifício Varandas do Sul", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2018, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6750, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Brinquedoteca", "Portaria 24h"]}, {"nome": "Edifício Jardins do Sul", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2020, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6900, "lazer": ["Piscina", "Academia", "Salão de Festas", "Quadra", "Pet Place", "Portaria 24h"]}, {"nome": "Edifício Royal Park", "bairro": "Jardim América", "tipologia": "Apartamento", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 7400, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Quadra", "Portaria 24h"]}, {"nome": "New Valley Bild", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2030, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 10800, "lazer": ["Piscina com Solarium", "Academia", "Coworking", "Wine Bar", "Steakhouse", "Cokitchen Gourmet", "Lavanderia", "Minimercado", "Valley Park", "Portaria 24h"]}, {"nome": "Bild Inside", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2024, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 8600, "lazer": ["Piscina", "Academia", "Coworking", "Espaço Gourmet", "Pet Place", "Minimercado", "Portaria 24h"]}, {"nome": "Bild Oásis", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2025, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 8900, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Beach Tennis", "Coworking", "Portaria 24h"]}, {"nome": "Bild Aura", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2025, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 9200, "lazer": ["Piscina Aquecida", "Academia", "Spa", "Espaço Gourmet", "Coworking", "Portaria 24h"]}, {"nome": "Bild Vértice", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 2023, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 8300, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Coworking", "Portaria 24h"]}, {"nome": "Bild Lume", "bairro": "Jardim América", "tipologia": "Apartamento", "ano_entrega": 2024, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 9500, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Brinquedoteca", "Portaria 24h"]}, {"nome": "Bild Grand Club", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2023, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 8100, "lazer": ["Piscina", "Academia", "Salão de Festas", "Quadra", "Churrasqueira", "Portaria 24h"]}, {"nome": "Bild Vivaz", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2022, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 7800, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Portaria 24h"]}, {"nome": "Edifício Timburi Franzolin", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2025, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 9800, "lazer": ["Piscina", "Academia", "Espaço Gourmet", "Salão de Festas", "Quadra", "Portaria 24h"]}, {"nome": "Edifício Campo Belo", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2024, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 8800, "lazer": ["Piscina", "Academia", "Espaço Gourmet", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Maison Blanche", "bairro": "Jardim América", "tipologia": "Apartamento", "ano_entrega": 2022, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 9600, "lazer": ["Piscina Aquecida", "Academia", "Spa", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Grand Palais", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 2023, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 9400, "lazer": ["Piscina", "Academia", "Espaço Gourmet", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Lumière", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2024, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 9100, "lazer": ["Piscina", "Academia", "Espaço Gourmet", "Coworking", "Portaria 24h"]}, {"nome": "Edifício Icon", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2025, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 9500, "lazer": ["Piscina", "Academia", "Rooftop", "Coworking", "Minimercado", "Portaria 24h"]}, {"nome": "Edifício Sky", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 2023, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 8400, "lazer": ["Piscina", "Academia", "Espaço Gourmet", "Coworking", "Portaria 24h"]}, {"nome": "Edifício Prime", "bairro": "Jardim Infante Dom Henrique", "tipologia": "Apartamento", "ano_entrega": 2022, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 8200, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Terraço Aviação", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2024, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 8700, "lazer": ["Piscina", "Academia", "Espaço Gourmet", "Salão de Festas", "Portaria 24h"]}, {"nome": "Harmonis Parque Residencial", "bairro": "Piratininga", "tipologia": "Casa", "ano_entrega": 2025, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7800, "lazer": ["5 Clubes Completos", "Clube de Golfe", "Lago Contemplativo", "Piscina", "Academia", "Beach Tennis", "Quadra de Tênis", "Energia Subterrânea", "Portaria 24h"]}, {"nome": "Guestier Residencial Boutique I", "bairro": "Piratininga", "tipologia": "Casa", "ano_entrega": 2021, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7400, "lazer": ["Guestier Club Resort", "Praia Privativa", "Piscina Borda Infinita 50m", "Buddha Spa", "Cinema", "Quadra de Tênis", "Portaria 24h"]}, {"nome": "Guestier Residencial Boutique II", "bairro": "Piratininga", "tipologia": "Casa", "ano_entrega": 2023, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7600, "lazer": ["Guestier Club Resort", "Praia Privativa", "Piscina Borda Infinita 50m", "Buddha Spa", "Cinema", "Quadra de Tênis", "Portaria 24h"]}, {"nome": "Guestier Residencial Boutique III", "bairro": "Piratininga", "tipologia": "Casa", "ano_entrega": 2026, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7900, "lazer": ["Guestier Club Resort", "Praia Privativa", "Piscina Borda Infinita 50m", "Buddha Spa", "Cinema ao Ar Livre", "Quadras de Saibro", "Portaria 24h"]}, {"nome": "Guestier Casas Duplex", "bairro": "Piratininga", "tipologia": "Casa", "ano_entrega": 2026, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7650, "lazer": ["Lazer Privativo Interno", "Acesso Resort Guestier Club 5 Estrelas", "Piscina Borda Infinita 50m", "Buddha Spa", "Academia", "Beach Tennis", "Portaria 24h"]}, {"nome": "Terracota Ecoliving Residence", "bairro": "Divisa Bauru / Agudos", "tipologia": "Casa", "ano_entrega": 2027, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 6900, "lazer": ["Piscinas Climatizadas", "Market 24h", "Espaço Food Truck", "Quadra de Tênis", "Beach Tennis", "Academia Panorâmica", "Pet Place", "135 mil m² Área Verde", "Portaria 24h"]}, {"nome": "Tamboré Bauru", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2012, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 8200, "lazer": ["Piscina", "Academia", "Quadra de Tênis", "Salão de Festas", "Trilha Ecológica", "Segurança 24h"]}, {"nome": "Residencial Villaggio I", "bairro": "Vila Aviação", "tipologia": "Casa", "ano_entrega": 2004, "classe_idade": "Antigo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7400, "lazer": ["Piscina", "Quadra de Tênis", "Salão de Festas", "Academia", "Portaria 24h"]}, {"nome": "Residencial Villaggio II", "bairro": "Vila Aviação", "tipologia": "Casa", "ano_entrega": 2008, "classe_idade": "Antigo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7600, "lazer": ["Piscina", "Quadra de Tênis", "Salão de Festas", "Academia", "Portaria 24h"]}, {"nome": "Residencial Villaggio III", "bairro": "Vila Aviação", "tipologia": "Casa", "ano_entrega": 2014, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7900, "lazer": ["Piscina", "Quadra de Tênis", "Salão de Festas", "Academia", "Portaria 24h"]}, {"nome": "Villa de León", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7500, "lazer": ["Piscina", "Academia", "Quadra de Tênis", "Beach Tennis", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Lago Sul", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2010, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7200, "lazer": ["Lago", "Piscina", "Quadra de Tênis", "Salão de Festas", "Academia", "Portaria 24h"]}, {"nome": "Residencial Shangri-lá", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2005, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6700, "lazer": ["Quadra", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Estância Lago Azul", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2008, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6500, "lazer": ["Lago", "Quadra", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Tivoli I", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2006, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6400, "lazer": ["Quadra", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Residencial Tivoli II", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2011, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6650, "lazer": ["Quadra", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Residencial Spazio Verde", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2013, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 6900, "lazer": ["Piscina", "Academia", "Quadra", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Camélias", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2014, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6600, "lazer": ["Piscina", "Salão de Festas", "Quadra", "Portaria 24h"]}, {"nome": "Quinta da Bela Olinda", "bairro": "Jardim Bela Olinda", "tipologia": "Casa", "ano_entrega": 2009, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 5800, "lazer": ["Quadra", "Playground", "Salão de Festas", "Portaria 24h"]}, {"nome": "Recanto dos Nobres", "bairro": "Rod. Marechal Rondon", "tipologia": "Casa", "ano_entrega": 2018, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 6600, "lazer": ["Piscina", "Academia", "Quadra de Tênis", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Nova Quinta", "bairro": "Bauru", "tipologia": "Casa", "ano_entrega": 2026, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 6400, "lazer": ["Piscina", "Academia", "Quadras", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Terre di Toscana", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2025, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7100, "lazer": ["Piscina", "Academia", "Beach Tennis", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Samambaia", "bairro": "Parque Residencial Samambaia", "tipologia": "Casa", "ano_entrega": 2002, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 5900, "lazer": ["Quadra", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Residencial dos Ipês", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6350, "lazer": ["Piscina", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Vale do Igapó", "bairro": "Rod. Marechal Rondon", "tipologia": "Casa", "ano_entrega": 1998, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 5200, "lazer": ["Área Verde", "Quadra", "Portaria 24h"]}, {"nome": "Condomínio das Acácias", "bairro": "Jardim Contorno", "tipologia": "Casa", "ano_entrega": 2012, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6100, "lazer": ["Piscina", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Condomínio das Palmeiras", "bairro": "Jardim Contorno", "tipologia": "Casa", "ano_entrega": 2010, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 5950, "lazer": ["Quadra", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Florença", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2017, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 6800, "lazer": ["Piscina", "Academia", "Salão de Festas", "Quadra", "Portaria 24h"]}, {"nome": "Residencial Veneza", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6450, "lazer": ["Piscina", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Residencial Santorini", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2020, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7000, "lazer": ["Piscina", "Academia", "Beach Tennis", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Mont Blanc", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 2019, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 7150, "lazer": ["Piscina", "Academia", "Quadra", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Vila do Golf", "bairro": "Piratininga", "tipologia": "Casa", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 6800, "lazer": ["Piscina", "Quadra", "Salão de Festas", "Portaria 24h"]}, {"nome": "Residencial Jardim Contorno", "bairro": "Jardim Contorno", "tipologia": "Casa", "ano_entrega": 2014, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6200, "lazer": ["Quadra", "Playground", "Salão de Festas", "Portaria 24h"]}, {"nome": "Mercadão Gourmet Bauru", "bairro": "Piratininga / Rodovia", "tipologia": "Comercial", "ano_entrega": 2026, "classe_idade": "Novo", "nivel_lazer": "Clube", "tem_elevador": false, "media_m2_real": 9500, "lazer": ["73 Operações Gastronômicas", "Estacionamento", "Segurança 24h"]}, {"nome": "Edifício San Marco", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1995, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4600, "lazer": ["Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício San Marino", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 1998, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4800, "lazer": ["Piscina", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Solar dos Bandeirantes", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1991, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4200, "lazer": ["Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Solar da Colina", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 1996, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4550, "lazer": ["Salão de Festas", "Churrasqueira", "Portaria"]}, {"nome": "Edifício Residencial Araçatuba", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1985, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3600, "lazer": ["Portaria"]}, {"nome": "Edifício Santa Helena", "bairro": "Higienópolis", "tipologia": "Apartamento", "ano_entrega": 1993, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4400, "lazer": ["Salão de Festas", "Portaria"]}, {"nome": "Edifício Santa Clara", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 1997, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4350, "lazer": ["Salão de Festas", "Portaria"]}, {"nome": "Edifício Monte Líbano", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 1994, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4750, "lazer": ["Piscina", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Terra Nova", "bairro": "Jardim América", "tipologia": "Apartamento", "ano_entrega": 2006, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5350, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Palazzo", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2012, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6300, "lazer": ["Piscina", "Academia", "Salão de Festas", "Espaço Gourmet", "Portaria 24h"]}, {"nome": "Edifício Chateau", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 2011, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6400, "lazer": ["Piscina", "Academia", "Salão de Festas", "Quadra", "Portaria 24h"]}, {"nome": "Residencial das Flores", "bairro": "Núcleo Presidente Geisel", "tipologia": "Apartamento", "ano_entrega": 2008, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3550, "lazer": ["Playground", "Churrasqueira", "Portaria"]}, {"nome": "Residencial Beija-Flor", "bairro": "Jardim Redentor", "tipologia": "Apartamento", "ano_entrega": 2011, "classe_idade": "Seminovo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3850, "lazer": ["Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Residencial Vila Nova", "bairro": "Vila Falcão", "tipologia": "Apartamento", "ano_entrega": 2013, "classe_idade": "Seminovo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 3950, "lazer": ["Churrasqueira", "Playground", "Portaria 24h"]}, {"nome": "Residencial Pacaembu", "bairro": "Parque Santa Cândida", "tipologia": "Apartamento", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 4050, "lazer": ["Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Residencial Colina Verde", "bairro": "Jardim Contorno", "tipologia": "Apartamento", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4800, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Metropolitan", "bairro": "Vila Universitária", "tipologia": "Apartamento", "ano_entrega": 2017, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6300, "lazer": ["Piscina", "Academia", "Salão de Festas", "Coworking", "Portaria 24h"]}, {"nome": "Edifício Cosmopolitan", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2019, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6850, "lazer": ["Piscina", "Academia", "Espaço Gourmet", "Lavanderia", "Portaria 24h"]}, {"nome": "Edifício Manhattan", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2021, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 7500, "lazer": ["Piscina", "Academia", "Coworking", "Espaço Gourmet", "Portaria 24h"]}, {"nome": "Edifício Central Park", "bairro": "Altos da Cidade", "tipologia": "Apartamento", "ano_entrega": 2018, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 7200, "lazer": ["Piscina", "Academia", "Salão de Festas", "Quadra", "Portaria 24h"]}, {"nome": "Edifício Vila das Artes", "bairro": "Jardim Infante Dom Henrique", "tipologia": "Apartamento", "ano_entrega": 2017, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6400, "lazer": ["Piscina", "Academia", "Salão de Festas", "Brinquedoteca", "Portaria 24h"]}, {"nome": "Condomínio Villa Toscana", "bairro": "Vila Aviação", "tipologia": "Apartamento", "ano_entrega": 2016, "classe_idade": "Seminovo", "nivel_lazer": "Clube", "tem_elevador": true, "media_m2_real": 6100, "lazer": ["Piscina", "Academia", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Residencial Parque dos Pássaros", "bairro": "Jardim Contorno", "tipologia": "Apartamento", "ano_entrega": 2015, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 4150, "lazer": ["Salão de Festas", "Playground", "Churrasqueira", "Portaria 24h"]}, {"nome": "Residencial Jardim América", "bairro": "Jardim América", "tipologia": "Apartamento", "ano_entrega": 2004, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5250, "lazer": ["Piscina", "Salão de Festas", "Portaria 24h"]}, {"nome": "Edifício Dona Amélia", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1989, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3850, "lazer": ["Portaria", "Salão de Festas"]}, {"nome": "Edifício São Paulo", "bairro": "Centro", "tipologia": "Apartamento", "ano_entrega": 1981, "classe_idade": "Muito Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 3500, "lazer": ["Portaria"]}, {"nome": "Edifício Alvorada", "bairro": "Vila Cardia", "tipologia": "Apartamento", "ano_entrega": 1995, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4150, "lazer": ["Salão de Festas", "Portaria"]}, {"nome": "Edifício Horizonte", "bairro": "Higienópolis", "tipologia": "Apartamento", "ano_entrega": 1997, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": true, "media_m2_real": 4500, "lazer": ["Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Edifício Mirante do Vale", "bairro": "Jardim Estoril", "tipologia": "Apartamento", "ano_entrega": 2005, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 5050, "lazer": ["Piscina", "Salão de Festas", "Playground", "Portaria 24h"]}, {"nome": "Edifício Vista Alegre", "bairro": "Jardim Aeroporto", "tipologia": "Apartamento", "ano_entrega": 2009, "classe_idade": "Antigo", "nivel_lazer": "Tradicional", "tem_elevador": true, "media_m2_real": 4650, "lazer": ["Piscina", "Salão de Festas", "Churrasqueira", "Portaria 24h"]}, {"nome": "Residencial Vila Santa Maria", "bairro": "Vila Santa Maria", "tipologia": "Casa", "ano_entrega": 2012, "classe_idade": "Seminovo", "nivel_lazer": "Tradicional", "tem_elevador": false, "media_m2_real": 6300, "lazer": ["Quadra", "Playground", "Portaria 24h"]}, {"nome": "Chácaras Bauruenses", "bairro": "Zona Sul", "tipologia": "Casa", "ano_entrega": 1995, "classe_idade": "Antigo", "nivel_lazer": "Básico", "tem_elevador": false, "media_m2_real": 4900, "lazer": ["Área Verde", "Portaria"]}];
+
+  const normStr = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  const fmtBRL = (v) => "R$ " + Math.round(Number(v || 0)).toLocaleString("pt-BR");
+
+  // Mapa dinâmico de condomínios (base embarcada + condomínios aprendidos na aba Condominios_Bauru)
+  const condoCache = CONDOMINIOS_BAURU_BASE.slice();
+
+  const findCondoInBase = (condoNome, bairro, titulo, desc, tipoProp) => {
+    const rawC = normStr(condoNome);
+    const hayText = normStr([condoNome, titulo, desc].join(" "));
+    if (!rawC && !hayText) return null;
+    const tp = normStr(tipoProp || "");
+    const wantApto = tp.includes("apartamento") || tp.includes("cobertura") || tp.includes("studio") || tp.includes("loft");
+    const wantCasa = tp.includes("casa") || tp.includes("sobrado");
+
+    const tipoOk = (c) => {
+      if (!tp) return true;
+      const ct = normStr(c.tipologia || "");
+      if (wantApto && ct === "casa") return false;
+      if (wantCasa && ct === "apartamento") return false;
+      return true;
+    };
+
+    // 1) Match exato ou quase-exato pelo campo condomínio
+    if (rawC && rawC.length >= 3) {
+      for (let i = 0; i < condoCache.length; i++) {
+        if (!tipoOk(condoCache[i])) continue;
+        const cn = normStr(condoCache[i].nome);
+        const cnShort = cn.replace(/^(edificio|residencial|condominio|parque)\s+/, "").trim();
+        if (cn === rawC || cnShort === rawC || (cnShort.length >= 5 && rawC.includes(cnShort)) || (rawC.length >= 5 && cn.includes(rawC))) {
+          return condoCache[i];
+        }
+      }
+    }
+    // 2) Match no título/descrição usando o nome completo do condomínio (nunca confunde nome de bairro com Edifício!)
+    let best = null, bestLen = 0;
+    for (let i = 0; i < condoCache.length; i++) {
+      if (!tipoOk(condoCache[i])) continue;
+      const cn = normStr(condoCache[i].nome);
+      if (cn.length >= 7 && hayText.includes(cn) && cn.length > bestLen) {
+        best = condoCache[i]; bestLen = cn.length;
+      }
+    }
+    return best;
+  };
+
+  const upsertCondoCache = (obj) => {
+    if (!obj || !obj.nome) return;
+    const key = normStr(obj.nome);
+    const idx = condoCache.findIndex(c => normStr(c.nome) === key);
+    if (idx >= 0) condoCache[idx] = Object.assign({}, condoCache[idx], obj);
+    else condoCache.push(obj);
+    if (window.state && Array.isArray(window.state.condominios)) {
+      if (!window.state.condominios.some(x => normStr(x) === key)) {
+        window.state.condominios.push(obj.nome);
+      }
+    }
+  };
+
+  // Mescla os 100+ condomínios reais de Bauru no autocomplete do formulário
+  const syncCondoAutocomplete = () => {
+    if (!window.state) return;
+    if (!Array.isArray(window.state.condominios)) window.state.condominios = [];
+    const existing = new Set(window.state.condominios.map(normStr));
+    condoCache.forEach(c => {
+      if (!existing.has(normStr(c.nome))) {
+        window.state.condominios.push(c.nome);
+        existing.add(normStr(c.nome));
+      }
+    });
+  };
+
+  // Carrega novos condomínios salvos dinamicamente na aba Condominios_Bauru do Google Sheets (se live)
+  const loadRemoteCondominiosBauru = async () => {
+    try {
+      if (!window.state || !window.state.isLive || !window.state.apiUrl) return;
+      const resp = await fetch(window.state.apiUrl + "?action=getCondominiosBauru", { method: "GET" });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data && data.ok && Array.isArray(data.condominios)) {
+        data.condominios.forEach(upsertCondoCache);
+        syncCondoAutocomplete();
+      }
+    } catch (e) {}
+  };
+
+  // =========================================================================
+  // MOTOR DE AVALIAÇÃO REAL (3 FAIXAS: PISO / NEUTRO / TETO + TRAVA DE ESTAGNAÇÃO)
+  // =========================================================================
+  const avaliarImovelReal = (params) => {
+    params = params || {};
+    const tipoRaw = String(params.tipo || "Apartamento");
+    const tipoNorm = normStr(tipoRaw);
+    const isTerreno = tipoNorm.includes("terreno") || tipoNorm.includes("lote");
+    const isChacara = tipoNorm.includes("chacara") || tipoNorm.includes("sitio");
+    const isApto = tipoNorm.includes("apartamento") || tipoNorm.includes("cobertura") || tipoNorm.includes("studio") || tipoNorm.includes("loft") || tipoNorm.includes("flat");
+    const isComercial = tipoNorm.includes("comercial") || tipoNorm.includes("sala") || tipoNorm.includes("loja");
+
+    const areaC = Number(params.areaConstruida || 0);
+    const areaT = Number(params.areaTerreno || 0);
+    const area = isTerreno ? (areaT || areaC) : (areaC || areaT);
+    if (area < 15) return null;
+
+    // 1) Se o imóvel já possui referência real gravada (__REFREAL__:), usa diretamente!
+    const tagsArr = Array.isArray(params.tags) ? params.tags : [];
+    const savedRefTag = tagsArr.find(t => String(t || "").startsWith("__REFREAL__:"));
+    if (savedRefTag && !params._forceRecalc) {
+      try {
+        const meta = JSON.parse(String(savedRefTag).slice("__REFREAL__:".length));
+        if (meta && meta.neutro > 0) return meta;
+      } catch (e) {}
+    }
+
+    const condoNome = String(params.condominio || "");
+    const bairro = String(params.bairro || "");
+    const titulo = String(params.titulo || "");
+    const desc = String(params.descricao || "");
+    const allTxt = normStr([condoNome, bairro, titulo, desc, tagsArr.join(" ")].join(" "));
+
+    const condoInfo = params._condoOverride || findCondoInBase(condoNome, bairro, titulo, desc, tipoRaw);
+
+    // Determina classe_idade e nivel_lazer reais (NUNCA assume "novo" para usado!)
+    let classeIdade = condoInfo ? condoInfo.classe_idade : "";
+    let nivelLazer = condoInfo ? condoInfo.nivel_lazer : "";
+    let temElevador = condoInfo ? Boolean(condoInfo.tem_elevador) : !allTxt.includes("sem elevador");
+    let baseM2 = condoInfo ? Number(condoInfo.media_m2_real || 0) : 0;
+    let refLabel = condoInfo ? (condoInfo.nome + " • " + condoInfo.classe_idade) : "";
+    let fonte = condoInfo ? (condoInfo.fonte || "BASE_CONDOMINIOS_BAURU") : "ESTIMATIVA_REGIONAL_REAL";
+
+    if (!classeIdade) {
+      if (/(lancamento|pre lancamento|na planta|novo|entregue 2024|entregue 2025|entregue 2026|primeira locacao)/.test(allTxt)) {
+        classeIdade = "Novo";
+      } else if (/(muito antigo|decada de 80|anos 80|anos 70|197\d|198\d|precisa reforma|original de epoca)/.test(allTxt)) {
+        classeIdade = "Muito Antigo";
+      } else if (/(antigo|anos 90|199\d|200[0-8]|tradicional|sem elevador)/.test(allTxt)) {
+        classeIdade = "Antigo";
+      } else {
+        classeIdade = "Seminovo";
+      }
+    }
+    if (!nivelLazer) {
+      if (/(clube|resort|coworking|wine bar|beach tennis|piscina aquecida|lazer completo)/.test(allTxt)) nivelLazer = "Clube";
+      else if (/(piscina|quadra|academia)/.test(allTxt)) nivelLazer = "Tradicional";
+      else nivelLazer = "Básico";
+    }
+
+    // Fallback de baseM2 quando condomínio não está cadastrado (por tipologia + classe_idade + bairro)
+    if (!baseM2) {
+      const isZonaNobre = /(vila aviacao|jardim america|estoril|altos da cidade|infante|tambore|villaggio|harmonis|guestier|villa de leon|lago sul)/.test(allTxt);
+      const isCentro = /(centro|higienopolis|vila universitaria|jardim europa|jardim brasil)/.test(allTxt);
+      if (isTerreno) {
+        baseM2 = isZonaNobre ? 1250 : (isCentro ? 880 : 580);
+      } else if (isChacara) {
+        baseM2 = 950;
+      } else if (isComercial) {
+        baseM2 = isZonaNobre ? 6800 : 4800;
+      } else if (isApto) {
+        const tabelaApto = {
+          "Muito Antigo": isZonaNobre ? 4300 : (isCentro ? 3750 : 3200),
+          "Antigo":       isZonaNobre ? 4850 : (isCentro ? 4400 : 3550),
+          "Seminovo":     isZonaNobre ? 6200 : (isCentro ? 5200 : 4250),
+          "Novo":         isZonaNobre ? 8200 : (isCentro ? 6400 : 5100)
+        };
+        baseM2 = tabelaApto[classeIdade] || 4800;
+      } else {
+        // Casa / Sobrado — Física Real de Liquidez de Bauru (Condomínio vs 3 Tiers de Bairro)
+        const locOnly = normStr([condoNome, bairro, titulo].join(" "));
+        const inCond = Boolean(condoInfo) || /(condominio|villaggio|tambore|harmonis|guestier|tivoli|spazio verde|shangri|lago sul|terracota|villa de leon|recanto dos nobres|terre di toscana|nova quinta|quinta da bela olinda|vale do igapo|mont blanc|santorini|florenca|veneza|acacias|palmeiras)/.test(locOnly);
+        const isTier1Nobre = /(altos da cidade|jardim estoril|estoril|praca do aviao|vila aviacao|jardim america|infante|higienopolis|jardim europa)/.test(locOnly);
+        const isTier2Interm = /(terra branca|vila universitaria|jardim aeroporto|jardim brasil|vila santa maria|jardim contorno|jardim panorama|parque das nacoes|samambaia)/.test(locOnly);
+
+        if (inCond) {
+          const tabelaCasaCond = { "Muito Antigo": 5200, "Antigo": 6100, "Seminovo": 6900, "Novo": 7600 };
+          baseM2 = tabelaCasaCond[classeIdade] || 6600;
+        } else if (isTier1Nobre) {
+          const tabelaT1 = { "Muito Antigo": 3600, "Antigo": 4100, "Seminovo": 4900, "Novo": 5700 };
+          baseM2 = tabelaT1[classeIdade] || 4600;
+        } else if (isTier2Interm) {
+          const tabelaT2 = { "Muito Antigo": 3100, "Antigo": 3550, "Seminovo": 4200, "Novo": 4900 };
+          baseM2 = tabelaT2[classeIdade] || 3950;
+        } else {
+          // Tier 3 (Vila Souto, Vila Falcão, Vila Cardia, Bela Vista, Geisel, Mary Dota, Redentor, etc.)
+          const tabelaT3 = { "Muito Antigo": 2850, "Antigo": 3300, "Seminovo": 3750, "Novo": 4400 };
+          baseM2 = tabelaT3[classeIdade] || 3550;
+        }
+      }
+      refLabel = (isApto ? "Apartamento" : tipoRaw) + " • " + classeIdade + (bairro ? " (" + bairro.split("—")[0].trim() + ")" : "");
+    }
+
+    // TRAVA DE ESTAGNAÇÃO: prédios antigos/sem lazer moderno NUNCA herdam média de lançamentos novos!
+    if (isApto) {
+      if (classeIdade === "Muito Antigo") {
+        const cap = temElevador ? 4550 : 3800;
+        if (baseM2 > cap) baseM2 = cap;
+      } else if (classeIdade === "Antigo") {
+        const cap = nivelLazer === "Clube" ? 5900 : (nivelLazer === "Tradicional" ? 5450 : 4950);
+        if (baseM2 > cap) baseM2 = cap;
+      }
+      if (!temElevador && baseM2 > 4400) baseM2 = Math.min(baseM2, 4400);
+    }
+
+    // Peso da Taxa de Condomínio (taxa/m²)
+    const taxaCond = Number(params.taxaCondominio || 0);
+    let fatorCondo = 1.0;
+    if (taxaCond > 0 && area > 0 && isApto) {
+      const taxaM2 = taxaCond / area;
+      if (taxaM2 >= 13) fatorCondo = 0.93;
+      else if (taxaM2 >= 10) fatorCondo = 0.96;
+      else if (taxaM2 <= 6) fatorCondo = 1.02;
+    }
+
+    // Peso da Gaveta de Estado & Acabamentos
+    const estado = normStr(params.estadoGeral || "");
+    const acab = normStr([params.acabamentosTexto, params.cozinhaTipo, params.salaTipo, tagsArr.join(" "), desc].join(" "));
+    let fatorAcab = 1.0;
+    const isOriginal = estado.includes("original") || estado.includes("reforma") || /(precisa reforma|original de epoca)/.test(allTxt);
+    const isReformado = estado.includes("reformado") || estado.includes("alto padrao") || /(todo reformado|recem reformado|alto padrao interno)/.test(allTxt);
+    const hasNobres = /(sao gabriel|porcelanato|marcenaria planejada|cozinha planejada|com ilha|ar condicionado)/.test(acab);
+
+    if (isOriginal) fatorAcab = 0.91;
+    else if (isReformado) fatorAcab = hasNobres ? 1.11 : 1.08;
+    else if (hasNobres) fatorAcab = 1.04;
+
+    // V9.85: Curva de Área Excedente + Teto de Liquidez Real por Bairro para Casas fora de Condomínio
+    const locCheck = normStr([condoNome, bairro, titulo].join(" "));
+    const inCondHouse = Boolean(condoInfo) || /(condominio|villaggio|tambore|harmonis|guestier|tivoli|spazio verde|shangri|lago sul|terracota|villa de leon|recanto dos nobres|terre di toscana|nova quinta|quinta da bela olinda|vale do igapo|mont blanc|santorini|florenca|veneza)/.test(locCheck);
+    const isHouseOutsideCondo = !isApto && !isTerreno && !isChacara && !isComercial && !inCondHouse;
+
+    let areaEfetiva = area;
+    if (isHouseOutsideCondo && area > 150) {
+      // Metragem excedente acima de 150 m² em casa fora de condomínio tem retorno marginal decrescente (não vale m² de obra nova!)
+      const exc1 = Math.min(area, 250) - 150;
+      const exc2 = Math.max(0, area - 250);
+      areaEfetiva = 150 + (exc1 * 0.42) + (exc2 * 0.22);
+    }
+
+    // Fator de idade se anoConstrucao foi informado (ex: 1995 = 30 anos)
+    const anoConst = Number(params.anoConstrucao || 0);
+    let fatorIdadeCasa = 1.0;
+    if (isHouseOutsideCondo && anoConst >= 1950 && anoConst <= 2012 && !isReformado) {
+      const idadeAnos = new Date().getFullYear() - anoConst;
+      if (idadeAnos >= 25) fatorIdadeCasa = 0.88;
+      else if (idadeAnos >= 16) fatorIdadeCasa = 0.93;
+    }
+
+    const m2Neutro = Math.round(baseM2 * fatorCondo * fatorIdadeCasa);
+    let neutro = Math.round((m2Neutro * areaEfetiva) / 1000) * 1000;
+
+    // Teto de Liquidez Real por Bairro fora de Condomínio (concorrência direta com condomínios fechados de Piratininga/Zona Sul)
+    if (isHouseOutsideCondo) {
+      const isTier1Nobre = /(altos da cidade|jardim estoril|estoril|praca do aviao|vila aviacao|jardim america|infante|higienopolis|jardim europa)/.test(locCheck);
+      const isTier2Interm = /(terra branca|vila universitaria|jardim aeroporto|jardim brasil|vila santa maria|jardim contorno|jardim panorama|parque das nacoes|samambaia)/.test(locCheck);
+      const isCasaNova = classeIdade === "Novo" || isReformado;
+      if (!isTier1Nobre && !isTier2Interm) {
+        // Tier 3 (Vila Souto, Vila Falcão, Vila Cardia, Bela Vista, Geisel, Mary Dota, etc.)
+        const capT3 = isCasaNova ? 700000 : 650000;
+        if (neutro > capT3) neutro = capT3;
+      } else if (isTier2Interm) {
+        const capT2 = isCasaNova ? 820000 : 730000;
+        if (neutro > capT2) neutro = capT2;
+      } else if (isTier1Nobre) {
+        const capT1 = isCasaNova ? 1150000 : 960000;
+        if (neutro > capT1) neutro = capT1;
+      }
+    }
+
+    const piso = Math.round((neutro * 0.89) / 1000) * 1000;
+    const teto = Math.round((neutro * (hasNobres || isReformado ? 1.11 : 1.07)) / 1000) * 1000;
+    const alvoUnitario = Math.round((neutro * fatorAcab) / 1000) * 1000;
+
+    return {
+      piso,
+      neutro,
+      teto,
+      alvoUnitario,
+      m2: m2Neutro,
+      refLabel,
+      classeIdade,
+      nivelLazer,
+      temElevador,
+      taxaCondominio: taxaCond,
+      condoNome: condoInfo ? condoInfo.nome : condoNome,
+      lazerCondo: condoInfo && Array.isArray(condoInfo.lazer) ? condoInfo.lazer : [],
+      fonte
+    };
+  };
+
+  // Adapter para o selo "% abaixo" / "% acima do mercado" na vitrine pública
+  const benchmarkParaVitrine = (params) => {
+    const valor = Number(params.valor || 0);
+    const areaC = Number(params.areaConstruida || 0);
+    const areaT = Number(params.areaTerreno || 0);
+    const tipoNorm = normStr(params.tipo || "");
+    const isTerreno = tipoNorm.includes("terreno") || tipoNorm.includes("lote");
+    const area = isTerreno ? (areaT || areaC) : (areaC || areaT);
+    if (area < 15 || valor < 30000) return null;
+
+    const av = avaliarImovelReal(params);
+    if (!av || !av.neutro) return null;
+
+    const refPrice = av.alvoUnitario || av.neutro;
+    const diffPct = ((valor - refPrice) / refPrice) * 100;
+    // Trava de sanidade: ignora distorções extremas (>150% ou <-75%)
+    if (diffPct > 150 || diffPct < -75) return null;
+
+    let cls = "mkt-eq", arrow = "→", shortTxt = "→ Equilíbrio";
+    let fullTxt = "Preço equilibrado com a média real de " + av.refLabel;
+    if (diffPct <= -5) {
+      cls = "mkt-down"; arrow = "▼";
+      shortTxt = "▼ " + Math.abs(Math.round(diffPct)) + "%";
+      fullTxt = Math.abs(Math.round(diffPct)) + "% abaixo da média real de " + av.refLabel + " (Oportunidade)";
+    } else if (diffPct >= 5) {
+      cls = "mkt-up"; arrow = "▲";
+      shortTxt = "▲ +" + Math.round(diffPct) + "%";
+      fullTxt = Math.round(diffPct) + "% acima da média real de " + av.refLabel;
+    }
+
+    return {
+      refLabel: av.refLabel,
+      baseM2: av.m2,
+      propM2: Math.round(valor / area),
+      suggestedPrice: refPrice,
+      minFair: av.piso,
+      maxFair: av.teto,
+      diffPct: Math.round(diffPct),
+      cls, arrow, shortTxt, fullTxt,
+      hasRealLocalRef: true
+    };
+  };
+
+  window.GUILD_AVALIACAO_REAL = {
+    CONDOMINIOS_BAURU: condoCache,
+    findCondoInBase,
+    upsertCondoCache,
+    avaliar: avaliarImovelReal,
+    benchmarkParaVitrine
+  };
+
+  // =========================================================================
+  // BLOCO 1.2 — EXPANSÃO DO "DETECTAR CAMPOS & TAGS DO TEXTO"
+  // =========================================================================
+  const parseExtraFieldsFromText = (rawText) => {
+    const txt = String(rawText || "");
+    if (!txt.trim()) return;
+    const low = normStr(txt);
+
+    // 1) Tipologia
+    const tipoEl = document.getElementById("propTipo");
+    if (tipoEl) {
+      if (/(apartamento|apto|ap|flat|studio|loft)/.test(low)) tipoEl.value = "Apartamento";
+      else if (/cobertura/.test(low)) tipoEl.value = "Cobertura";
+      else if (/sobrado/.test(low)) tipoEl.value = "Sobrado";
+      else if (/(casa terrea|casa em condominio|casa)/.test(low) && !/casa de maquinas/.test(low)) tipoEl.value = "Casa Térrea";
+      else if (/(terreno|lote)/.test(low) && !/area do terreno/.test(low)) tipoEl.value = "Terreno";
+      else if (/(chacara|sitio)/.test(low)) tipoEl.value = "Chácara";
+      else if (/(sala comercial|loja|galpao|ponto comercial)/.test(low)) tipoEl.value = "Comercial";
+    }
+
+    // 2) Valor de venda (ex: R$ 360.000, R$ 360 mil, 360k, valor 420.000)
+    const valEl = document.getElementById("propValor");
+    if (valEl && !valEl.value.trim()) {
+      const mMil = txt.match(/(?:valor|venda|pre[cç]o|r\$)\s*[:=]?\s*r?\$?\s*(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:mil|k)/i);
+      const mFull = txt.match(/(?:valor|venda|pre[cç]o|r\$)\s*[:=]?\s*r?\$?\s*(\d{1,3}(?:\.\d{3})+(?:,\d{2})?)/i);
+      if (mMil) {
+        const n = Math.round(parseFloat(mMil[1].replace(",", ".")) * 1000);
+        if (n >= 50000) valEl.value = String(n);
+      } else if (mFull) {
+        const n = parseFloat(mFull[1].replace(/\./g, "").replace(",", "."));
+        if (n >= 50000) valEl.value = String(Math.round(n));
+      }
+    }
+
+    // 3) Taxa de condomínio (ex: condomínio R$ 580, cond. 650, taxa de condomínio 490)
+    const taxaEl = document.getElementById("propTaxaCondominio");
+    if (taxaEl) {
+      const mCond = txt.match(/(?:taxa\s*de\s*)?condom[ií]nio\s*[:=]?\s*r?\$?\s*(\d{3,4}(?:[.,]\d{2})?)/i)
+        || txt.match(/cond\.?\s*[:=]?\s*r?\$?\s*(\d{3,4}(?:[.,]\d{2})?)/i);
+      if (mCond) {
+        taxaEl.value = mCond[1].replace(".", ",");
+        const dr = document.getElementById("v984DrawerComodos");
+        if (dr) dr.open = true;
+      }
+    }
+
+    // 4) Cômodos & Planta (Sala, Cozinha, Extras)
+    const salaEl = document.getElementById("propSalaTipo");
+    if (salaEl) {
+      if (/(sala ampla|2 ambientes|dois ambientes|sala grande)/.test(low)) salaEl.value = "Ampla (2 ambientes)";
+      else if (/(sala integrada|living integrado|conceito aberto)/.test(low)) salaEl.value = "Integrada";
+      else if (/(sala pequena|sala compacta)/.test(low)) salaEl.value = "Pequena";
+      else if (/sala/.test(low) && !salaEl.value) salaEl.value = "Padrão";
+    }
+    const cozEl = document.getElementById("propCozinhaTipo");
+    if (cozEl) {
+      if (/(cozinha com ilha|ilha gourmet|ilha na cozinha)/.test(low)) cozEl.value = "Com Ilha";
+      else if (/(cozinha planejada|cozinha rica em armarios|cozinha modulada)/.test(low)) cozEl.value = "Planejada";
+      else if (/(cozinha americana|balcao americano)/.test(low)) cozEl.value = "Americana";
+      else if (/(cozinha independente|cozinha fechada|cozinha separada)/.test(low)) cozEl.value = "Independente";
+    }
+    const chkMap = [
+      ["propExtLavabo", /lavabo/],
+      ["propExtAreaServ", /(area de servico separada|lavanderia separada|area de servico independente)/],
+      ["propExtSacada", /(sacada|varanda)/],
+      ["propExtDespensa", /despensa/]
+    ];
+    let anyComodo = false;
+    chkMap.forEach(([id, rx]) => {
+      const el = document.getElementById(id);
+      if (el && rx.test(low)) { el.checked = true; anyComodo = true; }
+    });
+    if (anyComodo || (salaEl && salaEl.value) || (cozEl && cozEl.value)) {
+      const dr = document.getElementById("v984DrawerComodos");
+      if (dr) dr.open = true;
+    }
+
+    // 5) Estado & Acabamentos (ex: São Gabriel, Porcelanato, Marcenaria planejada, Ar-condicionado)
+    const anoEl = document.getElementById("propAnoConstrucao");
+    if (anoEl) {
+      const mAno = txt.match(/(?:constru[ií]da?\s+em|ano\s*(?:de\s*constru[cç][aã]o)?|entrega\s*em|desde)\s*(19[5-9]\d|20[0-2]\d)/i);
+      if (mAno) {
+        anoEl.value = mAno[1];
+        const dr = document.getElementById("v984DrawerAcabamentos");
+        if (dr) dr.open = true;
+      }
+    }
+    const estEl = document.getElementById("propEstadoGeral");
+    if (estEl) {
+      if (/(todo reformado|recem reformado|reformado|alto padrao interno|acabamento de luxo)/.test(low)) estEl.value = "Reformado / Alto padrão interno";
+      else if (/(original de epoca|precisa reforma|para reforma|estado original)/.test(low)) estEl.value = "Original de época (precisa reforma)";
+      else if (/(bem conservado|otimo estado|muito bem conservado)/.test(low)) estEl.value = "Bem conservado";
+    }
+    const acabFound = [];
+    const acabDict = [
+      ["Granito/Mármore São Gabriel", /(sao gabriel|granito sao gabriel|marmore sao gabriel)/],
+      ["Porcelanato", /porcelanato/],
+      ["Marcenaria planejada", /(marcenaria planejada|armarios planejados|moveis planejados|rico em armarios)/],
+      ["Ar-condicionado", /(ar condicionado|ar-condicionado|climatizado|split)/],
+      ["Box Blindex", /blindex/],
+      ["Sanca / Gesso", /(sanca|rebaixamento em gesso|teto em gesso)/],
+      ["Piso laminado / vinílico", /(piso laminado|piso vinilico)/]
+    ];
+    acabDict.forEach(([label, rx]) => { if (rx.test(low)) acabFound.push(label); });
+    const acabEl = document.getElementById("propAcabamentosTexto");
+    if (acabEl && acabFound.length) {
+      const prev = acabEl.value.trim();
+      const merged = Array.from(new Set((prev ? prev.split(/,\s*/) : []).concat(acabFound))).filter(Boolean);
+      acabEl.value = merged.join(", ");
+      const dr = document.getElementById("v984DrawerAcabamentos");
+      if (dr) dr.open = true;
+    }
+
+    // 6) Condomínio & Bairro pela base CONDOMINIOS_BAURU (mantendo separação rigorosa Imóvel vs Condomínio!)
+    const matchedCondo = findCondoInBase("", "", "", txt);
+    if (matchedCondo) {
+      const cInp = document.getElementById("propCondominio");
+      const bInp = document.getElementById("propBairro");
+      if (cInp && !cInp.value.trim()) cInp.value = matchedCondo.nome;
+      if (bInp && !bInp.value.trim() && matchedCondo.bairro) bInp.value = matchedCondo.bairro;
+      if (tipoEl && matchedCondo.tipologia === "Apartamento" && tipoEl.value === "Casa Térrea") {
+        tipoEl.value = "Apartamento";
+      }
+      // Adiciona áreas de lazer do condomínio ESTRITAMENTE com prefixo "Condomínio: "
+      if (window.state && window.state.selectedTags && Array.isArray(matchedCondo.lazer)) {
+        matchedCondo.lazer.forEach(lz => {
+          window.state.selectedTags.add("Condomínio: " + lz);
+        });
+        if (typeof renderSelectedTags === "function") try { renderSelectedTags(); } catch (e) {}
+      }
+    }
+  };
+
+  // Envolve parseVoiceTextToFields mantendo o wrapper V9.73 intacto
+  const wrapVoiceParserV984 = () => {
+    if (typeof window.parseVoiceTextToFields === "function" && !window.parseVoiceTextToFields.__v984Wrapped) {
+      const prevFn = window.parseVoiceTextToFields;
+      const nextFn = function(rawText, silent) {
+        const out = prevFn.apply(this, arguments);
+        try { parseExtraFieldsFromText(rawText); } catch (e) {}
+        return out;
+      };
+      nextFn.__v984Wrapped = true;
+      window.parseVoiceTextToFields = nextFn;
+    }
+  };
+
+  // Chips rápidos de acabamento
+  const bindAcabQuickChips = () => {
+    document.querySelectorAll(".v984-acab-chip").forEach(btn => {
+      if (btn.__v984Bound) return;
+      btn.__v984Bound = true;
+      btn.onclick = () => {
+        const inp = document.getElementById("propAcabamentosTexto");
+        if (!inp) return;
+        const val = btn.getAttribute("data-acab");
+        const arr = inp.value.split(/,\s*/).map(s => s.trim()).filter(Boolean);
+        if (!arr.includes(val)) arr.push(val);
+        inp.value = arr.join(", ");
+      };
+    });
+  };
+
+  // Injeta tags das 2 gavetas (Privativo) + tag oculta __REFREAL__: antes de salvar
+  const syncDrawerTagsAndRefToState = (av) => {
+    if (!window.state || !window.state.selectedTags) return;
+    const sala = (document.getElementById("propSalaTipo") || {}).value || "";
+    const coz = (document.getElementById("propCozinhaTipo") || {}).value || "";
+    const est = (document.getElementById("propEstadoGeral") || {}).value || "";
+    const acab = ((document.getElementById("propAcabamentosTexto") || {}).value || "").trim();
+
+    if (sala) window.state.selectedTags.add("Sala " + sala);
+    if (coz) window.state.selectedTags.add("Cozinha " + coz);
+    if (document.getElementById("propExtLavabo")?.checked) window.state.selectedTags.add("Lavabo");
+    if (document.getElementById("propExtAreaServ")?.checked) window.state.selectedTags.add("Área de Serviço Separada");
+    if (document.getElementById("propExtSacada")?.checked) window.state.selectedTags.add("Sacada / Varanda");
+    if (document.getElementById("propExtDespensa")?.checked) window.state.selectedTags.add("Despensa");
+    if (est) window.state.selectedTags.add(est);
+    if (acab) {
+      acab.split(/,\s*/).map(s => s.trim()).filter(Boolean).slice(0, 8).forEach(item => {
+        window.state.selectedTags.add(item);
+      });
+    }
+
+    // Remove qualquer __REFREAL__ anterior e grava a referência real atual
+    Array.from(window.state.selectedTags).forEach(t => {
+      if (String(t || "").startsWith("__REFREAL__:")) window.state.selectedTags.delete(t);
+    });
+    if (av && av.neutro > 0) {
+      const compact = {
+        piso: av.piso,
+        neutro: av.neutro,
+        teto: av.teto,
+        alvoUnitario: av.alvoUnitario,
+        m2: av.m2,
+        refLabel: av.refLabel,
+        classeIdade: av.classeIdade,
+        nivelLazer: av.nivelLazer,
+        taxaCondominio: av.taxaCondominio || 0,
+        fonte: av.fonte
+      };
+      window.state.selectedTags.add("__REFREAL__:" + JSON.stringify(compact));
+    }
+  };
+
+  // =========================================================================
+  // BLOCO 3 — FLUXO SILENCIOSO NO BOTÃO "SALVAR" (AVISO ÚNICO)
+  // =========================================================================
+  let avisoPrecoJaExibido = false;
+  let bypassSubmitOnce = false;
+
+  const resetAvaliacaoSessionFlag = () => {
+    avisoPrecoJaExibido = false;
+    bypassSubmitOnce = false;
+    ["propSalaTipo", "propCozinhaTipo", "propTaxaCondominio", "propEstadoGeral", "propAcabamentosTexto"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = "";
+    });
+    ["propExtLavabo", "propExtAreaServ", "propExtSacada", "propExtDespensa"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.checked = false;
+    });
+  };
+
+  const openSinglePriceWarningModal = (diffPct, valorAtual, av, onConfirm, onChangePrice) => {
+    let modal = document.getElementById("v984PriceWarnModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "v984PriceWarnModal";
+      modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(4,9,20,0.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:16px;";
+      document.body.appendChild(modal);
+    }
+    modal.style.display = "flex";
+    modal.innerHTML =
+      '<div style="width:100%;max-width:440px;background:#0a1628;border:1px solid rgba(212,175,55,0.5);border-radius:20px;padding:20px;color:#f8fafc;box-shadow:0 20px 55px rgba(0,0,0,0.75);">' +
+        '<div style="font-size:1.05rem;font-weight:800;color:#f4d26a;margin-bottom:8px;">⚠️ Conferência de Valor de Mercado</div>' +
+        '<p style="font-size:0.88rem;color:#e2e8f0;line-height:1.5;margin:0 0 10px;">Deseja realmente anunciar por este valor? Pela nossa análise, ele está cerca de <strong style="color:#fca5a5;">' + Math.round(diffPct) + '%</strong> acima do valor praticado no mercado para este padrão.</p>' +
+        '<div style="font-size:0.74rem;color:#94a3b8;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:9px 11px;margin-bottom:14px;">' +
+          '<div><strong>Padrão analisado:</strong> ' + av.refLabel + '</div>' +
+          '<div><strong>Referência real:</strong> ' + fmtBRL(av.piso) + ' (piso) • ' + fmtBRL(av.neutro) + ' (neutro) • ' + fmtBRL(av.teto) + ' (teto)</div>' +
+        '</div>' +
+        '<div id="v984WarnBtns" style="display:flex;flex-direction:column;gap:8px;">' +
+          '<button type="button" id="v984BtnKeepPrice" class="btn-gold" style="width:100%;padding:11px;font-size:0.86rem;font-weight:800;">Continuar com esse preço</button>' +
+          '<button type="button" id="v984BtnEditPrice" class="btn-glass" style="width:100%;padding:10px;font-size:0.84rem;border-color:rgba(52,211,153,0.5);color:#a7f3d0;font-weight:700;">Alterar o preço</button>' +
+        '</div>' +
+        '<div id="v984QuickEditWrap" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">' +
+          '<label style="display:block;font-size:0.76rem;color:#cbd5e1;margin-bottom:5px;font-weight:700;">Digite o novo valor de anúncio (R$):</label>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<input type="text" inputmode="decimal" id="v984QuickPriceInput" class="input-field" value="' + Math.round(valorAtual) + '" style="flex:1;">' +
+            '<button type="button" id="v984BtnQuickOk" class="btn-gold" style="padding:10px 16px;font-weight:800;white-space:nowrap;">OK / Salvar</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("v984BtnKeepPrice").onclick = () => {
+      modal.style.display = "none";
+      onConfirm();
+    };
+    document.getElementById("v984BtnEditPrice").onclick = () => {
+      document.getElementById("v984WarnBtns").style.display = "none";
+      document.getElementById("v984QuickEditWrap").style.display = "block";
+      const inp = document.getElementById("v984QuickPriceInput");
+      if (inp) { inp.focus(); inp.select(); }
+    };
+    document.getElementById("v984BtnQuickOk").onclick = () => {
+      const raw = (document.getElementById("v984QuickPriceInput") || {}).value || "";
+      const num = typeof parseBRNumber === "function" ? parseBRNumber(raw) : parseFloat(String(raw).replace(/[^0-9.,]/g, "").replace(/\./g, "").replace(",", "."));
+      modal.style.display = "none";
+      onChangePrice(num > 0 ? num : valorAtual);
+    };
+  };
+
+  const attachSilentSaveInterceptor = () => {
+    const form = document.getElementById("propertyForm");
+    if (!form || form.__v984SaveBound) return;
+    form.__v984SaveBound = true;
+
+    const resetBtn = document.getElementById("btnResetPropForm");
+    if (resetBtn) resetBtn.addEventListener("click", resetAvaliacaoSessionFlag);
+
+    form.addEventListener("submit", async (e) => {
+      if (bypassSubmitOnce) {
+        bypassSubmitOnce = false;
+        return; // deixa o listener original de salvar rodar normalmente!
+      }
+
+      const btn = document.getElementById("btnSaveProperty");
+      const origTxt = btn ? btn.textContent : "💾 Salvar & Publicar Imóvel";
+
+      // Se o aviso já foi exibido nesta sessão, NUNCA exibe novamente — apenas atualiza tags/ref e salva direto!
+      if (avisoPrecoJaExibido) {
+        try {
+          const valNow = typeof parseBRNumber === "function" ? parseBRNumber(document.getElementById("propValor")?.value) : 0;
+          const avNow = avaliarImovelReal({
+            tipo: document.getElementById("propTipo")?.value,
+            bairro: document.getElementById("propBairro")?.value,
+            condominio: document.getElementById("propCondominio")?.value,
+            titulo: document.getElementById("propTitulo")?.value,
+            descricao: document.getElementById("propDescricao")?.value,
+            areaConstruida: typeof parseBRNumber === "function" ? parseBRNumber(document.getElementById("propConstruida")?.value) : 0,
+            areaTerreno: typeof parseBRNumber === "function" ? parseBRNumber(document.getElementById("propTerreno")?.value) : 0,
+            taxaCondominio: typeof parseBRNumber === "function" ? parseBRNumber(document.getElementById("propTaxaCondominio")?.value) : 0,
+            estadoGeral: document.getElementById("propEstadoGeral")?.value,
+            salaTipo: document.getElementById("propSalaTipo")?.value,
+            cozinhaTipo: document.getElementById("propCozinhaTipo")?.value,
+            acabamentosTexto: document.getElementById("propAcabamentosTexto")?.value,
+            valor: valNow,
+            tags: Array.from(window.state?.selectedTags || []),
+            _forceRecalc: true
+          });
+          syncDrawerTagsAndRefToState(avNow);
+        } catch (err) {}
+        return;
+      }
+
+      // Intercepta para validação silenciosa no clique de SALVAR
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Validando dados..."; }
+
+      try {
+        const tipo = document.getElementById("propTipo")?.value || "";
+        const bairro = document.getElementById("propBairro")?.value || "";
+        const condominio = document.getElementById("propCondominio")?.value || "";
+        const titulo = document.getElementById("propTitulo")?.value || "";
+        const descricao = document.getElementById("propDescricao")?.value || "";
+        const valor = typeof parseBRNumber === "function" ? parseBRNumber(document.getElementById("propValor")?.value) : 0;
+        const areaConstruida = typeof parseBRNumber === "function" ? parseBRNumber(document.getElementById("propConstruida")?.value) : 0;
+        const areaTerreno = typeof parseBRNumber === "function" ? parseBRNumber(document.getElementById("propTerreno")?.value) : 0;
+        const taxaCondominio = typeof parseBRNumber === "function" ? parseBRNumber(document.getElementById("propTaxaCondominio")?.value) : 0;
+        const estadoGeral = document.getElementById("propEstadoGeral")?.value || "";
+        const anoConstrucao = Number(document.getElementById("propAnoConstrucao")?.value || 0);
+        const salaTipo = document.getElementById("propSalaTipo")?.value || "";
+        const cozinhaTipo = document.getElementById("propCozinhaTipo")?.value || "";
+        const acabamentosTexto = document.getElementById("propAcabamentosTexto")?.value || "";
+
+        let condoOverride = findCondoInBase(condominio, bairro, titulo, descricao, tipo);
+
+        // Pesquisa silenciosa CNPJ + Google Search no backend se o condomínio não estiver na base
+        if (!condoOverride && condominio.trim().length >= 3 && window.state?.isLive && window.state?.apiUrl && typeof apiPost === "function") {
+          try {
+            const ctrlPromise = apiPost({
+              action: "avaliarCondominioReal",
+              nome: condominio.trim(),
+              bairro: bairro.trim(),
+              cidade: document.getElementById("propCidade")?.value || "Bauru - SP",
+              tipologia: tipo
+            });
+            const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(null), 6500));
+            const remoteRes = await Promise.race([ctrlPromise, timeoutPromise]);
+            if (remoteRes && remoteRes.ok && remoteRes.condominio) {
+              condoOverride = remoteRes.condominio;
+              upsertCondoCache(condoOverride);
+              // Auto-preenche áreas de lazer do condomínio descobertas
+              if (Array.isArray(condoOverride.lazer) && window.state?.selectedTags) {
+                condoOverride.lazer.forEach(lz => window.state.selectedTags.add("Condomínio: " + lz));
+              }
+            }
+          } catch (errNet) {}
+        }
+
+        const av = avaliarImovelReal({
+          tipo, bairro, condominio, titulo, descricao, valor,
+          areaConstruida, areaTerreno, taxaCondominio,
+          estadoGeral, anoConstrucao, salaTipo, cozinhaTipo, acabamentosTexto,
+          tags: Array.from(window.state?.selectedTags || []),
+          _condoOverride: condoOverride,
+          _forceRecalc: true
+        });
+
+        syncDrawerTagsAndRefToState(av);
+
+        const triggerRealSave = () => {
+          if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+          bypassSubmitOnce = true;
+          form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        };
+
+        // Compara preço digitado com Neutro / Teto (com trava de sanidade!)
+        if (av && valor >= 40000 && av.neutro >= 40000) {
+          const isAltoAcab = normStr(estadoGeral).includes("reformado") || normStr(estadoGeral).includes("alto padrao");
+          const refCompare = isAltoAcab ? av.teto : av.neutro;
+          const diffPct = ((valor - refCompare) / refCompare) * 100;
+
+          // Aviso único SOMENTE se > +10% acima da referência real (e dentro da trava de sanidade <= 220%)
+          if (diffPct > 10 && diffPct <= 220) {
+            avisoPrecoJaExibido = true;
+            if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+            openSinglePriceWarningModal(
+              diffPct,
+              valor,
+              av,
+              () => { triggerRealSave(); },
+              (novoValor) => {
+                const vEl = document.getElementById("propValor");
+                if (vEl && novoValor > 0) vEl.value = String(Math.round(novoValor));
+                // Regrava referência e salva direto sem NUNCA avisar de novo
+                triggerRealSave();
+              }
+            );
+            return;
+          }
+        }
+
+        // Abaixo do mercado ou dentro da faixa (até +10%): salva direto sem nenhum aviso!
+        triggerRealSave();
+      } catch (err) {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+        bypassSubmitOnce = true;
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      }
+    }, true); // capture=true para rodar antes do listener original!
+  };
+
+  // Oculta qualquer chip visual que contenha __REFREAL__: na tela pública ou admin
+  const cleanHiddenRefChips = () => {
+    document.querySelectorAll(".chip, .tag-chip, .detail-tag, [data-tag]").forEach(el => {
+      if ((el.textContent || "").includes("__REFREAL__:")) el.style.display = "none";
+    });
+  };
+
+  const bindLiveCondoSearchBtn = () => {
+    const btn = document.getElementById("btnSearchCondoLive");
+    if (!btn || btn.__v986Bound) return;
+    btn.__v986Bound = true;
+    btn.onclick = async () => {
+      const cInp = document.getElementById("propCondominio");
+      const bInp = document.getElementById("propBairro");
+      const tipo = document.getElementById("propTipo")?.value || "Apartamento";
+      const nome = (cInp?.value || "").trim();
+      if (nome.length < 3) {
+        if (typeof showToast === "function") showToast("Digite pelo menos 3 letras do nome do condomínio para pesquisar.");
+        if (cInp) cInp.focus();
+        return;
+      }
+
+      // 1) Verifica primeiro na base local de 163 condomínios
+      const localMatch = findCondoInBase(nome, bInp?.value || "", "", "", tipo);
+      if (localMatch) {
+        if (cInp) cInp.value = localMatch.nome;
+        if (bInp && localMatch.bairro && !bInp.value.trim()) bInp.value = localMatch.bairro;
+        if (window.state?.selectedTags && Array.isArray(localMatch.lazer)) {
+          localMatch.lazer.forEach(lz => window.state.selectedTags.add("Condomínio: " + lz));
+          if (typeof renderSelectedTags === "function") try { renderSelectedTags(); } catch (e) {}
+        }
+        if (typeof showToast === "function") {
+          showToast("✅ " + localMatch.nome + " (" + localMatch.classe_idade + " • Lazer " + localMatch.nivel_lazer + ") — " + (localMatch.lazer?.length || 0) + " itens de lazer aplicados!");
+        }
+        return;
+      }
+
+      // 2) Não encontrado localmente -> Pesquisa ao vivo no backend (CNPJ + Google Search) e salva na aba Condominios_Bauru!
+      if (!window.state?.isLive || !window.state?.apiUrl || typeof apiPost !== "function") {
+        if (typeof showToast === "function") showToast("⚠️ Conecte ao Google Apps Script V8.6 para pesquisar novos condomínios ao vivo.");
+        return;
+      }
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Buscando...";
+      try {
+        const res = await apiPost({
+          action: "avaliarCondominioReal",
+          nome,
+          bairro: (bInp?.value || "").trim(),
+          cidade: document.getElementById("propCidade")?.value || "Bauru - SP",
+          tipologia: tipo
+        });
+        if (res && res.ok && res.condominio) {
+          const cd = res.condominio;
+          upsertCondoCache(cd);
+          if (bInp && cd.bairro && !bInp.value.trim()) bInp.value = cd.bairro;
+          if (cd.ano_entrega && document.getElementById("propAnoConstrucao") && !document.getElementById("propAnoConstrucao").value) {
+            document.getElementById("propAnoConstrucao").value = String(cd.ano_entrega);
+          }
+          if (window.state?.selectedTags && Array.isArray(cd.lazer)) {
+            cd.lazer.forEach(lz => window.state.selectedTags.add("Condomínio: " + lz));
+            if (typeof renderSelectedTags === "function") try { renderSelectedTags(); } catch (e) {}
+          }
+          if (typeof showToast === "function") {
+            showToast("✅ Encontrado e salvo em Condominios_Bauru: " + cd.nome + " (" + cd.classe_idade + (cd.ano_entrega ? " • " + cd.ano_entrega : "") + ", " + (cd.lazer?.length || 0) + " itens de lazer)!");
+          }
+        } else {
+          if (typeof showToast === "function") showToast("ℹ️ Não encontramos ficha completa online para '" + nome + "'. Você pode seguir o cadastro normalmente.");
+        }
+      } catch (err) {
+        if (typeof showToast === "function") showToast("⚠️ Falha na pesquisa ao vivo. Confira se o Code.gs V8.6 foi publicado como Nova Versão.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    };
+  };
+
+  const bootV984 = () => {
+    syncCondoAutocomplete();
+    wrapVoiceParserV984();
+    bindAcabQuickChips();
+    bindLiveCondoSearchBtn();
+    attachSilentSaveInterceptor();
+    cleanHiddenRefChips();
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    bootV984();
+    setTimeout(loadRemoteCondominiosBauru, 1400);
+  });
+  setTimeout(bootV984, 650);
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest("#adminModal, #propertyModal, .prop-card, #btnOpenAdmin, #btnNewProperty")) {
+      setTimeout(bootV984, 220);
+    }
+  }, { passive: true });
 })();
 </script>
 
