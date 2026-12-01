@@ -24090,23 +24090,41 @@
 
     document.getElementById("v973CloseAudit").onclick = () => { auditModalEl.style.display = "none"; };
     document.getElementById("v973AutoFixAll").onclick = () => {
+      let fixedCount = 0;
       auditData.report.forEach((entry) => {
+        const tipoLow = String((entry.prop.tipo || "") + " " + (entry.prop.titulo || "")).toLowerCase();
+        const isApto = /(apartamento|\bapto\b|studio|loft|flat|cobertura)/.test(tipoLow);
         const remaining = [];
         entry.conflicts.forEach((cf) => {
           if (cf.type === "ENTORNO_NA_C1") {
             entry.editedTags = entry.editedTags.filter(t => t !== cf.tag);
             if (!entry.editedTags.includes("Entorno: " + cf.tag)) entry.editedTags.push("Entorno: " + cf.tag);
-            entry.dirty = true;
-          } else if (cf.type === "VAZAMENTO_CONDO") {
+            entry.dirty = true; fixedCount++;
+          } else if (cf.type === "VAZAMENTO_CONDO" || cf.type === "DUPLICADO") {
             entry.editedTags = entry.editedTags.filter(t => t !== cf.tag);
-            if (!entry.editedTags.includes("Condomínio: " + cf.tag)) entry.editedTags.push("Condomínio: " + cf.tag);
-            entry.dirty = true;
+            if (cf.type === "VAZAMENTO_CONDO" && !entry.editedTags.includes("Condomínio: " + cf.tag)) {
+              entry.editedTags.push("Condomínio: " + cf.tag);
+            }
+            entry.dirty = true; fixedCount++;
+          } else if (cf.type === "POSSIVEL_VAZAMENTO") {
+            if (isApto) {
+              // Em apartamento, piscina/churrasqueira/sauna sem "privativa" é área comum do condomínio
+              entry.editedTags = entry.editedTags.filter(t => t !== cf.tag);
+              if (!entry.editedTags.includes("Condomínio: " + cf.tag)) entry.editedTags.push("Condomínio: " + cf.tag);
+            } else {
+              // Em casa/sobrado de condomínio, mantém como privativo explícito
+              entry.editedTags = entry.editedTags.map(t => t === cf.tag ? (cf.tag + " Privativa") : t);
+            }
+            entry.dirty = true; fixedCount++;
           } else {
             remaining.push(cf);
           }
         });
         entry.conflicts = remaining;
       });
+      if (typeof showToast === "function") {
+        showToast(fixedCount > 0 ? ("⚡ " + fixedCount + " itens corrigidos! Agora clique em Salvar.") : "✓ Todos os itens já estão corrigidos.");
+      }
       renderAuditModalBody();
     };
 
@@ -24139,30 +24157,40 @@
     });
 
     document.getElementById("v973SaveAuditAll").onclick = async () => {
-      const toSave = auditData.report.filter(r => r.dirty);
+      // Trava anti-duplicação: só atualiza imóveis reais existentes na planilha (id IMV_...)
+      const toSave = auditData.report.filter(r => r.dirty && r.prop && String(r.prop.id || "").startsWith("IMV_"));
       if (!toSave.length) {
-        if (typeof showToast === "function") showToast("Nenhuma alteração pendente para salvar.");
+        if (typeof showToast === "function") showToast("Clique primeiro em '⚡ Auto-Corrigir Óbvios' para preparar os ajustes.");
         return;
       }
       const btn = document.getElementById("v973SaveAuditAll");
-      btn.disabled = true; btn.textContent = "⏳ Salvando " + toSave.length + " imóveis...";
+      btn.disabled = true;
       let okCount = 0;
-      for (const entry of toSave) {
-        entry.prop.tags = entry.editedTags.slice();
-        if (window.state && window.state.isLive && window.state.apiUrl && window.state.authUser && typeof apiPost === "function") {
-          try {
-            const payloadImovel = Object.assign({}, entry.prop, { tags: entry.editedTags.slice(), midiasExistentes: entry.prop.midias || [] });
-            const res = await apiPost({ action: "salvarImovel", login: window.state.authUser.login, senha: window.state.authUser.senha, imovel: payloadImovel, midiasBase64: [] });
-            if (res && res.ok) okCount++;
-          } catch (e) {}
-        } else {
-          okCount++;
-        }
-        entry.dirty = false;
+      const batchSize = 4;
+      for (let i = 0; i < toSave.length; i += batchSize) {
+        const chunk = toSave.slice(i, i + batchSize);
+        btn.textContent = "⏳ Salvando " + Math.min(i + chunk.length, toSave.length) + "/" + toSave.length + "...";
+        await Promise.all(chunk.map(async (entry) => {
+          entry.prop.tags = entry.editedTags.slice();
+          if (window.state && window.state.isLive && window.state.apiUrl && window.state.authUser && typeof apiPost === "function") {
+            try {
+              const payloadImovel = Object.assign({}, entry.prop, {
+                id: String(entry.prop.id),
+                tags: entry.editedTags.slice(),
+                midiasExistentes: entry.prop.midias || []
+              });
+              const res = await apiPost({ action: "salvarImovel", login: window.state.authUser.login, senha: window.state.authUser.senha, imovel: payloadImovel, midiasBase64: [] });
+              if (res && res.ok) okCount++;
+            } catch (e) {}
+          } else {
+            okCount++;
+          }
+          entry.dirty = false;
+        }));
       }
       if (typeof computePortfolioRanks === "function" && window.state) computePortfolioRanks(window.state.properties);
       if (typeof renderPropertyGrid === "function") renderPropertyGrid();
-      if (typeof showToast === "function") showToast("✓ " + okCount + " imóveis atualizados nas 3 camadas e ranking recalculado!");
+      if (typeof showToast === "function") showToast("✓ " + okCount + " imóveis atualizados sem duplicar e ranking recalculado!");
       auditModalEl.style.display = "none";
     };
   };
@@ -27027,14 +27055,71 @@
     cleanHiddenRefChips();
   };
 
+  let remoteCondosLoaded = false;
   document.addEventListener("DOMContentLoaded", () => {
     bootV984();
-    setTimeout(loadRemoteCondominiosBauru, 1400);
   });
   setTimeout(bootV984, 650);
+  const injectDuplicateLaunchCleaner = () => {
+    const tab = document.getElementById("tabImoveis");
+    if (!tab) return;
+    const oldBar = document.getElementById("v991CleanupBar");
+    const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
+    // Detecta APENAS lotes virtuais que foram gravados por engano na aba IMOVEIS (possuem id IMV_... e código HM-/G3-/TC-/GDX-/NV-)
+    const dupes = props.filter(p => {
+      if (!p) return false;
+      const cid = String(p.id || "");
+      const cod = String(p.codigo || "").toUpperCase().trim();
+      return cid.startsWith("IMV_") && /^(HM|G3|TC|GDX|NV|VA|MG)[-_]/.test(cod);
+    });
+    if (!dupes.length) { if (oldBar) oldBar.remove(); return; }
+
+    let bar = oldBar;
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "v991CleanupBar";
+      bar.style.cssText = "margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.55);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
+      tab.insertBefore(bar, tab.firstChild);
+    }
+    bar.innerHTML =
+      '<div><strong style="color:#fca5a5;font-size:0.86rem;">🧹 ' + dupes.length + ' lotes de lançamento duplicados na planilha</strong>' +
+      '<div style="font-size:0.72rem;color:#cbd5e1;">Essas linhas extras deixam o carregamento da vitrine mais lento. Seus imóveis reais (GD...) não serão tocados.</div></div>' +
+      '<button type="button" id="v991BtnCleanDupes" class="btn-gold" style="padding:8px 14px;font-size:0.76rem;font-weight:800;">🧹 Remover ' + dupes.length + ' Duplicados Agora</button>';
+
+    document.getElementById("v991BtnCleanDupes").onclick = async () => {
+      const btn = document.getElementById("v991BtnCleanDupes");
+      if (!window.state?.authUser || typeof apiPost !== "function") return;
+      btn.disabled = true;
+      let done = 0;
+      const batchSize = 5;
+      for (let i = 0; i < dupes.length; i += batchSize) {
+        const chunk = dupes.slice(i, i + batchSize);
+        await Promise.all(chunk.map(d =>
+          apiPost({
+            action: "excluirImovel",
+            login: window.state.authUser.login,
+            senha: window.state.authUser.senha,
+            id: d.id
+          }).catch(() => null)
+        ));
+        done += chunk.length;
+        btn.textContent = "⏳ Removendo " + done + "/" + dupes.length + "...";
+      }
+      if (typeof showToast === "function") showToast("✅ " + dupes.length + " lotes duplicados removidos! Recarregando estoque limpo...");
+      setTimeout(() => { window.location.reload(); }, 900);
+    };
+  };
+
   document.addEventListener("click", (e) => {
-    if (e.target && e.target.closest("#adminModal, #propertyModal, .prop-card, #btnOpenAdmin, #btnNewProperty")) {
-      setTimeout(bootV984, 220);
+    if (e.target && e.target.closest("#adminModal, #propertyModal, .prop-card, #btnOpenAdmin, #btnNewProperty, [data-v6-target='tabImoveis']")) {
+      setTimeout(() => {
+        bootV984();
+        injectDuplicateLaunchCleaner();
+        if (!remoteCondosLoaded && e.target.closest("#adminModal, #btnOpenAdmin")) {
+          remoteCondosLoaded = true;
+          loadRemoteCondominiosBauru();
+        }
+      }, 220);
     }
   }, { passive: true });
 })();
