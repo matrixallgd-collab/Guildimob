@@ -23984,7 +23984,16 @@
   // 4) AUDITORIA DOS 35 IMÓVEIS ATUAIS (CONFLITOS ENTRE CAMADA 1, 2 E 3 + CORREÇÃO 1-CLIQUE + RECÁLCULO RANKING)
   const auditAllProperties = () => {
     const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
-    const ownProps = props.filter(p => !p.isLancamento && String(p.status || "ATIVO").toUpperCase() !== "EXCLUIDO");
+    const isLaunchVirtual = (p) => {
+      if (!p) return true;
+      if (p.isLancamento || p.isLancamentoVirtual || p.isTabelaConstrutora || p.condoKey) return true;
+      const cid = String(p.id || "").toUpperCase();
+      const cod = String(p.codigo || "").toUpperCase();
+      if (/^(LANC|HARMONIS|GUESTIER|TERRACOTA|NV|GDX|VA|MG)[-_]/.test(cid)) return true;
+      if (/^(HM|G3|TC|GDX|NV|VA|MG|LANC)[-_]/.test(cod)) return true;
+      return false;
+    };
+    const ownProps = props.filter(p => !isLaunchVirtual(p) && String(p.status || "ATIVO").toUpperCase() !== "EXCLUIDO");
     const report = [];
 
     ownProps.forEach((p) => {
@@ -23993,7 +24002,7 @@
       const isCondoProp = Boolean(p.condominio && String(p.condominio).trim().length >= 2) || /condom[ií]nio|portaria 24h/i.test(descLow + " " + rawTags.join(" "));
       const conflicts = [];
 
-      const privRaw = rawTags.filter(t => !/^(Condomínio:|Entorno:|__P_)/i.test(String(t)));
+      const privRaw = rawTags.filter(t => !/^(Condomínio:|Entorno:|__P_|__REFREAL__:)/i.test(String(t)));
       const condoRaw = rawTags.filter(t => /^Condomínio:\s*/i.test(String(t))).map(t => String(t).replace(/^Condomínio:\s*/i, "").trim());
 
       privRaw.forEach((t) => {
@@ -25941,7 +25950,14 @@
   const fmtBRL = (v) => "R$ " + Math.round(Number(v || 0)).toLocaleString("pt-BR");
 
   // Mapa dinâmico de condomínios (base embarcada + condomínios aprendidos na aba Condominios_Bauru)
-  const condoCache = CONDOMINIOS_BAURU_BASE.slice();
+  const prepCondo = (c) => {
+    const cn = normStr(c.nome);
+    c._cn = cn;
+    c._cnShort = cn.replace(/^(edificio|residencial|condominio|parque)\s+/, "").trim();
+    c._ct = normStr(c.tipologia || "");
+    return c;
+  };
+  const condoCache = CONDOMINIOS_BAURU_BASE.map(c => prepCondo(Object.assign({}, c)));
 
   const findCondoInBase = (condoNome, bairro, titulo, desc, tipoProp) => {
     const rawC = normStr(condoNome);
@@ -25953,7 +25969,7 @@
 
     const tipoOk = (c) => {
       if (!tp) return true;
-      const ct = normStr(c.tipologia || "");
+      const ct = c._ct || normStr(c.tipologia || "");
       if (wantApto && ct === "casa") return false;
       if (wantCasa && ct === "apartamento") return false;
       return true;
@@ -25963,8 +25979,8 @@
     if (rawC && rawC.length >= 3) {
       for (let i = 0; i < condoCache.length; i++) {
         if (!tipoOk(condoCache[i])) continue;
-        const cn = normStr(condoCache[i].nome);
-        const cnShort = cn.replace(/^(edificio|residencial|condominio|parque)\s+/, "").trim();
+        const cn = condoCache[i]._cn;
+        const cnShort = condoCache[i]._cnShort;
         if (cn === rawC || cnShort === rawC || (cnShort.length >= 5 && rawC.includes(cnShort)) || (rawC.length >= 5 && cn.includes(rawC))) {
           return condoCache[i];
         }
@@ -25974,7 +25990,7 @@
     let best = null, bestLen = 0;
     for (let i = 0; i < condoCache.length; i++) {
       if (!tipoOk(condoCache[i])) continue;
-      const cn = normStr(condoCache[i].nome);
+      const cn = condoCache[i]._cn;
       if (cn.length >= 7 && hayText.includes(cn) && cn.length > bestLen) {
         best = condoCache[i]; bestLen = cn.length;
       }
@@ -25986,8 +26002,8 @@
     if (!obj || !obj.nome) return;
     const key = normStr(obj.nome);
     const idx = condoCache.findIndex(c => normStr(c.nome) === key);
-    if (idx >= 0) condoCache[idx] = Object.assign({}, condoCache[idx], obj);
-    else condoCache.push(obj);
+    if (idx >= 0) condoCache[idx] = prepCondo(Object.assign({}, condoCache[idx], obj));
+    else condoCache.push(prepCondo(Object.assign({}, obj)));
     if (window.state && Array.isArray(window.state.condominios)) {
       if (!window.state.condominios.some(x => normStr(x) === key)) {
         window.state.condominios.push(obj.nome);
@@ -26155,29 +26171,36 @@
       }
     }
 
-    // V9.89: Cruzamento dinâmico com comparáveis ativos da própria vitrine no mesmo bairro/condomínio (70% Radar 81 + 30% Vitrine)
+    // V9.90 TURBO O(1): Índice pré-calculado de comparáveis ativos da vitrine (zero lentidão ao carregar 600+ cards!)
     try {
       const allActive = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
-      const bKey = normStr((bairro || "").split("—")[0]);
-      if (bKey.length >= 4 && allActive.length >= 3) {
-        const compsM2 = [];
-        for (let ci = 0; ci < allActive.length; ci++) {
-          const cp = allActive[ci];
-          if (!cp || (params.id && cp.id === params.id) || (params.codigo && cp.codigo === params.codigo)) continue;
-          const cVal = Number(cp.valor || 0);
-          const cArea = isTerreno ? Number(cp.areaTerreno || 0) : Number(cp.areaConstruida || 0);
-          if (cVal < 40000 || cArea < 20) continue;
-          const cTipoN = normStr(cp.tipo || "");
-          const sameType = (isApto && (cTipoN.includes("apartamento") || cTipoN.includes("studio"))) ||
-                           (isTerreno && (cTipoN.includes("terreno") || cTipoN.includes("lote"))) ||
-                           (!isApto && !isTerreno && !isChacara && (cTipoN.includes("casa") || cTipoN.includes("sobrado")));
-          if (!sameType) continue;
-          const cLoc = normStr((cp.bairro || "") + " " + (cp.condominio || ""));
-          if (cLoc.includes(bKey)) compsM2.push(cVal / cArea);
+      if (allActive.length >= 3) {
+        if (!window.__v990CompsIdx || window.__v990CompsLen !== allActive.length) {
+          const idxMap = Object.create(null);
+          for (let ci = 0; ci < allActive.length; ci++) {
+            const cp = allActive[ci];
+            if (!cp || cp.isLancamento || cp.isLancamentoVirtual) continue;
+            const cVal = Number(cp.valor || 0);
+            if (cVal < 40000) continue;
+            const cTipoN = normStr(cp.tipo || "");
+            const cat = (cTipoN.includes("apartamento") || cTipoN.includes("studio")) ? "apto" : ((cTipoN.includes("terreno") || cTipoN.includes("lote")) ? "terr" : "casa");
+            const cArea = cat === "terr" ? Number(cp.areaTerreno || 0) : Number(cp.areaConstruida || 0);
+            if (cArea < 20) continue;
+            const bk = normStr((cp.bairro || "").split("—")[0]);
+            if (bk.length < 4) continue;
+            const mk = cat + "|" + bk;
+            if (!idxMap[mk]) idxMap[mk] = [];
+            idxMap[mk].push(cVal / cArea);
+          }
+          window.__v990CompsIdx = idxMap;
+          window.__v990CompsLen = allActive.length;
         }
-        if (compsM2.length >= 2) {
-          compsM2.sort((a, b) => a - b);
-          const medVitrine = compsM2[Math.floor(compsM2.length / 2)];
+        const bKey = normStr((bairro || "").split("—")[0]);
+        const myCat = isApto ? "apto" : (isTerreno ? "terr" : "casa");
+        const arr = window.__v990CompsIdx[myCat + "|" + bKey];
+        if (arr && arr.length >= 3) {
+          const sorted = arr.slice().sort((a, b) => a - b);
+          const medVitrine = sorted[Math.floor(sorted.length / 2)];
           if (baseM2 > 0) baseM2 = Math.round(baseM2 * 0.72 + medVitrine * 0.28);
           else { baseM2 = Math.round(medVitrine); fonte = "VITRINE_ATIVA_REGIONAL"; }
         }
@@ -26377,7 +26400,12 @@
   };
 
   // Adapter para o selo "% abaixo" / "% acima do mercado" na vitrine pública
+  const __v990BmCache = new Map();
   const benchmarkParaVitrine = (params) => {
+    const cacheKey = (params && (params.id || params.codigo))
+      ? String(params.id || params.codigo) + "|" + Number(params.valor || 0) + "|" + (window.__GUILD_LIVE_MARKET_V922__ ? "L1" : "L0")
+      : "";
+    if (cacheKey && __v990BmCache.has(cacheKey)) return __v990BmCache.get(cacheKey);
     const valor = Number(params.valor || 0);
     const areaC = Number(params.areaConstruida || 0);
     const areaT = Number(params.areaTerreno || 0);
@@ -26406,7 +26434,7 @@
       fullTxt = Math.round(diffPct) + "% acima da média real de " + av.refLabel;
     }
 
-    return {
+    const bmOut = {
       refLabel: av.refLabel,
       baseM2: av.m2,
       propM2: Math.round(valor / area),
@@ -26417,6 +26445,8 @@
       cls, arrow, shortTxt, fullTxt,
       hasRealLocalRef: true
     };
+    if (cacheKey) __v990BmCache.set(cacheKey, bmOut);
+    return bmOut;
   };
 
   window.GUILD_AVALIACAO_REAL = {
