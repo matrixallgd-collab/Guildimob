@@ -5167,6 +5167,25 @@
                       <option value="Reformado / Alto padrão interno">Reformado / Alto padrão interno</option>
                     </select>
                   </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="propMobilia">Mobília</label>
+                    <select id="propMobilia" class="select-field">
+                      <option value="">Vazio / Sem mobília</option>
+                      <option value="Pré-mobiliado / Semi-mobiliado">Pré-mobiliado / Semi-mobiliado</option>
+                      <option value="Mobiliado">Mobiliado</option>
+                      <option value="Porteira Fechada">Porteira Fechada (completo)</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="propPadraoAcab">Padrão de Acabamento</label>
+                    <select id="propPadraoAcab" class="select-field">
+                      <option value="">Automático / Padrão</option>
+                      <option value="Econômico / MCMV">Econômico / Minha Casa Minha Vida</option>
+                      <option value="Padrão">Padrão</option>
+                      <option value="Médio Padrão">Médio Padrão</option>
+                      <option value="Alto Padrão">Alto Padrão / Luxo</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="form-group" style="margin-bottom:6px;">
                   <label class="form-label" for="propAcabamentosTexto">Diferenciais de Acabamento (ex: Granito/Mármore São Gabriel, Porcelanato, Marcenaria planejada, Ar-condicionado)</label>
@@ -9884,7 +9903,7 @@
       const onlyHarmonis = /harmonis/.test(lower);
       const onlyGuestier = /guestier/.test(lower);
       const onlyEsquina = /esquina/.test(lower);
-      const qlMatch = lower.match(/quadra\s*([a-z0-9]+)\s*(?:e\s*)?lote\s*(\d+)/i) || lower.match(/([a-s])\s*[-\s]\s*(\d{1,2})/i);
+      const qlMatch = lower.match(/quadra\s*([a-z0-9]+)\s*(?:e\s*)?lote\s*(\d+)/i) || lower.match(/\b([a-s])\s*[-\s]\s*(\d{1,2})\b/i);
 
       if (onlySold) pool = pool.filter(x => x.status === "VENDIDO");
       if (onlyHarmonis) pool = pool.filter(x => (x.condoKey || "").includes("harmonis") || (x.bairro || "").toLowerCase().includes("harmonis"));
@@ -21553,36 +21572,36 @@
         const canonicalCondo = (rawName) => {
           const s = normS(rawName).replace(/^(condominio|cond|residencial|res|loteamento|parque residencial|prq res)\s+/g, '').trim();
           if (!s) return { key: '', label: '' };
-          if (/^(guestier\s+)?(residencial\s+)?boutique\s*(iii|3)|^guestier\s*(iii|3)/.test(s)) return { key: 'guestier_3', label: 'Guestier III' };
-          if (/^(guestier\s+)?(residencial\s+)?boutique\s*(ii|2)|^guestier\s*(ii|2)/.test(s)) return { key: 'guestier_2', label: 'Guestier II' };
-          if (/^(guestier\s+)?(residencial\s+)?boutique\s*(i|1)|^guestier\s*(i|1)/.test(s)) return { key: 'guestier_1', label: 'Guestier I' };
+          if (/^(guestier\s+)?(residencial\s+)?boutique\s*(iii|3)\b|^guestier\s*(iii|3)\b/.test(s)) return { key: 'guestier_3', label: 'Guestier III' };
+          if (/^(guestier\s+)?(residencial\s+)?boutique\s*(ii|2)\b|^guestier\s*(ii|2)\b/.test(s)) return { key: 'guestier_2', label: 'Guestier II' };
+          if (/^(guestier\s+)?(residencial\s+)?boutique\s*(i|1)\b|^guestier\s*(i|1)\b/.test(s)) return { key: 'guestier_1', label: 'Guestier I' };
           if (/guestier.*duplex|duplex.*guestier/.test(s)) return { key: 'guestier_duplex', label: 'Guestier Casas Duplex' };
           if (/^destino\s+guestier$|^guestier$/.test(s)) return { key: 'guestier_1', label: 'Guestier I' };
-          if (/^harmonis/.test(s)) return { key: 'harmonis', label: 'Harmonis Parque Residencial' };
-          if (/^tambore/.test(s)) return { key: 'tambore_bauru', label: 'Tamboré Bauru' };
-          if (/^alphaville/.test(s)) return { key: 'alphaville_bauru', label: 'Alphaville Bauru' };
-          if (/^lago\s+sul/.test(s)) return { key: 'lago_sul', label: 'Residencial Lago Sul' };
-          if (/^vil+a\s+de\s+leon\s*(ii|2)/.test(s)) return { key: 'villa_de_leon_2', label: 'Villa de León II' };
-          if (/^vil+a\s+de\s+leon\s*(i|1)?/.test(s)) return { key: 'villa_de_leon_1', label: 'Villa de León I' };
-          if (/^vil+a\s+dumont\s*(ii|2)/.test(s)) return { key: 'villa_dumont_2', label: 'Villa Dumont II' };
-          if (/^vil+a\s+dumont\s*(i|1)?/.test(s)) return { key: 'villa_dumont_1', label: 'Villa Dumont I' };
-          if (/^villaggio\s+di\s+roma/.test(s)) return { key: 'villaggio_di_roma', label: 'Villaggio Di Roma' };
-          if (/^villaggio\s*(iii|3)/.test(s)) return { key: 'villaggio_3', label: 'Villaggio III' };
-          if (/^villaggio\s*(ii|2)/.test(s)) return { key: 'villaggio_2', label: 'Villaggio II' };
-          if (/^villaggio\s*(i|1)?/.test(s)) return { key: 'villaggio_1', label: 'Villaggio I' };
-          if (/^spazio\s+verde/.test(s) && !/comendador/.test(s)) return { key: 'spazio_verde', label: 'Spazio Verde' };
-          if (/^nova\s+quinta/.test(s)) return { key: 'nova_quinta', label: 'Residencial Nova Quinta' };
-          if (/^terre\s+di\s+toscana/.test(s)) return { key: 'terre_di_toscana', label: 'Terre di Toscana' };
-          if (/^quinta\s+ranieri\s+green/.test(s)) return { key: 'quinta_ranieri_green', label: 'Quinta Ranieri Green' };
-          if (/^quinta\s+ranieri\s+gold/.test(s)) return { key: 'quinta_ranieri_gold', label: 'Quinta Ranieri Gold' };
-          if (/^quinta\s+ranieri\s+blue/.test(s)) return { key: 'quinta_ranieri_blue', label: 'Quinta Ranieri Blue' };
+          if (/^harmonis\b/.test(s)) return { key: 'harmonis', label: 'Harmonis Parque Residencial' };
+          if (/^tambore\b/.test(s)) return { key: 'tambore_bauru', label: 'Tamboré Bauru' };
+          if (/^alphaville\b/.test(s)) return { key: 'alphaville_bauru', label: 'Alphaville Bauru' };
+          if (/^lago\s+sul\b/.test(s)) return { key: 'lago_sul', label: 'Residencial Lago Sul' };
+          if (/^vil+a\s+de\s+leon\s*(ii|2)\b/.test(s)) return { key: 'villa_de_leon_2', label: 'Villa de León II' };
+          if (/^vil+a\s+de\s+leon\s*(i|1)?\b/.test(s)) return { key: 'villa_de_leon_1', label: 'Villa de León I' };
+          if (/^vil+a\s+dumont\s*(ii|2)\b/.test(s)) return { key: 'villa_dumont_2', label: 'Villa Dumont II' };
+          if (/^vil+a\s+dumont\s*(i|1)?\b/.test(s)) return { key: 'villa_dumont_1', label: 'Villa Dumont I' };
+          if (/^villaggio\s+di\s+roma\b/.test(s)) return { key: 'villaggio_di_roma', label: 'Villaggio Di Roma' };
+          if (/^villaggio\s*(iii|3)\b/.test(s)) return { key: 'villaggio_3', label: 'Villaggio III' };
+          if (/^villaggio\s*(ii|2)\b/.test(s)) return { key: 'villaggio_2', label: 'Villaggio II' };
+          if (/^villaggio\s*(i|1)?\b/.test(s)) return { key: 'villaggio_1', label: 'Villaggio I' };
+          if (/^spazio\s+verde\b/.test(s) && !/comendador/.test(s)) return { key: 'spazio_verde', label: 'Spazio Verde' };
+          if (/^nova\s+quinta\b/.test(s)) return { key: 'nova_quinta', label: 'Residencial Nova Quinta' };
+          if (/^terre\s+di\s+toscana\b/.test(s)) return { key: 'terre_di_toscana', label: 'Terre di Toscana' };
+          if (/^quinta\s+ranieri\s+green\b/.test(s)) return { key: 'quinta_ranieri_green', label: 'Quinta Ranieri Green' };
+          if (/^quinta\s+ranieri\s+gold\b/.test(s)) return { key: 'quinta_ranieri_gold', label: 'Quinta Ranieri Gold' };
+          if (/^quinta\s+ranieri\s+blue\b/.test(s)) return { key: 'quinta_ranieri_blue', label: 'Quinta Ranieri Blue' };
           if (/^quinta\s+ranieri$/.test(s)) return { key: 'quinta_ranieri', label: 'Quinta Ranieri' };
-          if (/^avila/.test(s)) return { key: 'avila_piratininga', label: 'Residencial Ávila' };
-          if (/^altaris/.test(s)) return { key: 'altaris', label: 'Altaris Residencial' };
-          if (/^vale\s+florido/.test(s)) return { key: 'vale_florido', label: 'Vale Florido' };
-          if (/^tivoli/.test(s)) return { key: 'tivoli', label: 'Residencial Tivoli' };
-          if (/^samambaia/.test(s)) return { key: 'samambaia', label: 'Residencial Samambaia' };
-          if (/^sauipe/.test(s)) return { key: 'sauipe', label: 'Residencial Sauípe' };
+          if (/^avila\b/.test(s)) return { key: 'avila_piratininga', label: 'Residencial Ávila' };
+          if (/^altaris\b/.test(s)) return { key: 'altaris', label: 'Altaris Residencial' };
+          if (/^vale\s+florido\b/.test(s)) return { key: 'vale_florido', label: 'Vale Florido' };
+          if (/^tivoli\b/.test(s)) return { key: 'tivoli', label: 'Residencial Tivoli' };
+          if (/^samambaia\b/.test(s)) return { key: 'samambaia', label: 'Residencial Samambaia' };
+          if (/^sauipe\b/.test(s)) return { key: 'sauipe', label: 'Residencial Sauípe' };
           return { key: s, label: fixPtCase(rawName) };
         };
         const dedupMapList = (arr) => {
@@ -25818,7 +25837,7 @@
     let fonte = condoInfo ? (condoInfo.fonte || "BASE_CONDOMINIOS_BAURU") : "ESTIMATIVA_REGIONAL_REAL";
 
     if (!classeIdade) {
-      if (/(lancamento|pre lancamento|na planta|novo|entregue 2024|entregue 2025|entregue 2026|primeira locacao)/.test(allTxt)) {
+      if (/(lancamento|pre lancamento|na planta|imovel novo|casa nova|apartamento novo|apto novo|recem construido|entregue 2024|entregue 2025|entregue 2026|primeira locacao|primeira moradia)/.test(allTxt)) {
         classeIdade = "Novo";
       } else if (/(muito antigo|decada de 80|anos 80|anos 70|197\d|198\d|precisa reforma|original de epoca)/.test(allTxt)) {
         classeIdade = "Muito Antigo";
@@ -25932,17 +25951,31 @@
       else if (taxaM2 <= 6) fatorCondo = 1.02;
     }
 
-    // Peso da Gaveta de Estado & Acabamentos
+    // Peso da Gaveta de Estado, Mobília, Padrão de Acabamento & Diferenciais Reais (V9.88)
     const estado = normStr(params.estadoGeral || "");
-    const acab = normStr([params.acabamentosTexto, params.cozinhaTipo, params.salaTipo, tagsArr.join(" "), desc].join(" "));
+    const mobiliaRaw = normStr(params.mobilia || "");
+    const padraoRaw = normStr(params.padraoAcab || "");
+    const acab = normStr([params.acabamentosTexto, params.cozinhaTipo, params.salaTipo, titulo, tagsArr.join(" "), desc].join(" "));
     let fatorAcab = 1.0;
     const isOriginal = estado.includes("original") || estado.includes("reforma") || /(precisa reforma|original de epoca)/.test(allTxt);
-    const isReformado = estado.includes("reformado") || estado.includes("alto padrao") || /(todo reformado|recem reformado|alto padrao interno)/.test(allTxt);
-    const hasNobres = /(sao gabriel|porcelanato|marcenaria planejada|cozinha planejada|com ilha|ar condicionado)/.test(acab);
+    const isReformado = estado.includes("reformado") || estado.includes("alto padrao") || /(todo reformado|recem reformado|reformado|modernizado|alto padrao interno)/.test(allTxt);
+    const hasNobres = /(sao gabriel|porcelanato|marcenaria planejada|cozinha planejada|com ilha|ar condicionado|armarios planejados|moveis planejados)/.test(acab);
+
+    // Detecção automática de Mobília (campo dedicado OU texto/título/tags já cadastrados!)
+    const isPorteiraFechada = mobiliaRaw.includes("porteira") || /(porteira fechada|100% mobiliad)/.test(acab);
+    const isSemiMob = !isPorteiraFechada && (mobiliaRaw.includes("semi") || mobiliaRaw.includes("pre") || /(semi mobiliad|semimobiliad|pre mobiliad|parcialmente mobiliad)/.test(acab));
+    const isMobiliado = !isPorteiraFechada && !isSemiMob && (mobiliaRaw.includes("mobiliado") || /\bmobiliad[oa]\b/.test(acab));
+
+    // Padrão de acabamento (MCMV / Padrão / Médio / Alto)
+    let fatorPadrao = 1.0;
+    if (padraoRaw.includes("economico") || padraoRaw.includes("mcmv")) fatorPadrao = 0.93;
+    else if (padraoRaw.includes("medio")) fatorPadrao = 1.06;
+    else if (padraoRaw.includes("alto")) fatorPadrao = 1.15;
 
     if (isOriginal) fatorAcab = 0.91;
-    else if (isReformado) fatorAcab = hasNobres ? 1.11 : 1.08;
-    else if (hasNobres) fatorAcab = 1.04;
+    else if (isReformado) fatorAcab = hasNobres ? 1.15 : 1.12;
+    else if (hasNobres) fatorAcab = 1.06;
+    fatorAcab = fatorAcab * fatorPadrao;
 
     // V9.85: Curva de Área Excedente + Teto de Liquidez Real por Bairro para Casas fora de Condomínio
     const locCheck = normStr([condoNome, bairro, titulo].join(" "));
@@ -25987,9 +26020,46 @@
       }
     }
 
-    const piso = Math.round((neutro * 0.89) / 1000) * 1000;
-    const teto = Math.round((neutro * (hasNobres || isReformado ? 1.11 : 1.07)) / 1000) * 1000;
-    const alvoUnitario = Math.round((neutro * fatorAcab) / 1000) * 1000;
+    // V9.88: Bônus real de diferenciais físicos do imóvel (Terreno excedente, Piscina, Energia Solar, Vagas extras e Mobília)
+    let bonusFisico = 0;
+
+    // 1) Terreno excedente em Casa (ex: 11x44 = 484 m² vs lote padrão 250 m²)
+    if (!isApto && !isTerreno && !isChacara && areaT > 260) {
+      const m2TerrEst = Number((live81 && (live81.terrenoCondM2 || live81.terrenoInteiroM2)) || 0) || (inCondHouse ? 950 : 520);
+      const excTerr = Math.min(areaT - 250, 450);
+      bonusFisico += Math.round(excTerr * Math.min(m2TerrEst, 900) * 0.65);
+    }
+
+    // 2) Piscina privativa / Área Gourmet / Energia Solar (em casas)
+    if (!isApto && !isTerreno) {
+      if (/\bpiscina\b/.test(acab) && !/condominio:\s*piscina/.test(normStr(tagsArr.join(" ")))) bonusFisico += 36000;
+      if (/(energia solar|fotovoltaica)/.test(acab)) bonusFisico += 18000;
+      if (/(area gourmet|espaco gourmet|churrasqueira)/.test(acab)) bonusFisico += 12000;
+    }
+
+    // 3) Vagas extras de garagem (acima de 2 em casa ou acima de 1 em apto)
+    const numVagas = Number(params.vagas || 0);
+    const vagasBase = isApto ? 1 : 2;
+    if (numVagas > vagasBase) {
+      bonusFisico += Math.min(numVagas - vagasBase, 3) * (isApto ? 15000 : 10000);
+    }
+
+    // 4) Mobília (Porteira Fechada / Mobiliado / Pré-mobiliado) — soma % com piso realista de valor de móveis!
+    let bonusMobilia = 0;
+    if (isPorteiraFechada) bonusMobilia = Math.max(24000, Math.round(neutro * 0.18));
+    else if (isMobiliado) bonusMobilia = Math.max(16000, Math.round(neutro * 0.14));
+    else if (isSemiMob) bonusMobilia = Math.max(10000, Math.round(neutro * 0.09));
+
+    // Aplica bônus físico ao neutro respeitando o teto de liquidez do bairro + bônus de mobília/reforma ao alvoUnitario
+    let neutroComBonus = Math.round((neutro + bonusFisico) / 1000) * 1000;
+    if (isHouseOutsideCondo && !/(altos da cidade|jardim estoril|estoril|praca do aviao|vila aviacao|jardim america|infante|higienopolis|jardim europa)/.test(locCheck)) {
+      // Mesmo com terreno grande + piscina, casa fora de condomínio em bairro comum respeita teto de liquidez ~R$ 685k
+      neutroComBonus = Math.min(neutroComBonus, 685000);
+    }
+
+    const piso = Math.round((neutroComBonus * 0.89) / 1000) * 1000;
+    const teto = Math.round((neutroComBonus * (hasNobres || isReformado ? 1.13 : 1.08) + bonusMobilia) / 1000) * 1000;
+    const alvoUnitario = Math.round((neutroComBonus * fatorAcab + bonusMobilia) / 1000) * 1000;
 
     return {
       piso,
@@ -26070,19 +26140,19 @@
     // 1) Tipologia
     const tipoEl = document.getElementById("propTipo");
     if (tipoEl) {
-      if (/(apartamento|apto|ap|flat|studio|loft)/.test(low)) tipoEl.value = "Apartamento";
-      else if (/cobertura/.test(low)) tipoEl.value = "Cobertura";
-      else if (/sobrado/.test(low)) tipoEl.value = "Sobrado";
-      else if (/(casa terrea|casa em condominio|casa)/.test(low) && !/casa de maquinas/.test(low)) tipoEl.value = "Casa Térrea";
-      else if (/(terreno|lote)/.test(low) && !/area do terreno/.test(low)) tipoEl.value = "Terreno";
-      else if (/(chacara|sitio)/.test(low)) tipoEl.value = "Chácara";
-      else if (/(sala comercial|loja|galpao|ponto comercial)/.test(low)) tipoEl.value = "Comercial";
+      if (/\b(apartamento|apto|ap\b|flat|studio|loft)\b/.test(low)) tipoEl.value = "Apartamento";
+      else if (/\bcobertura\b/.test(low)) tipoEl.value = "Cobertura";
+      else if (/\bsobrado\b/.test(low)) tipoEl.value = "Sobrado";
+      else if (/\b(casa terrea|casa em condominio|casa)\b/.test(low) && !/\bcasa de maquinas\b/.test(low)) tipoEl.value = "Casa Térrea";
+      else if (/\b(terreno|lote)\b/.test(low) && !/\barea do terreno\b/.test(low)) tipoEl.value = "Terreno";
+      else if (/\b(chacara|sitio)\b/.test(low)) tipoEl.value = "Chácara";
+      else if (/\b(sala comercial|loja|galpao|ponto comercial)\b/.test(low)) tipoEl.value = "Comercial";
     }
 
     // 2) Valor de venda (ex: R$ 360.000, R$ 360 mil, 360k, valor 420.000)
     const valEl = document.getElementById("propValor");
     if (valEl && !valEl.value.trim()) {
-      const mMil = txt.match(/(?:valor|venda|pre[cç]o|r\$)\s*[:=]?\s*r?\$?\s*(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:mil|k)/i);
+      const mMil = txt.match(/(?:valor|venda|pre[cç]o|r\$)\s*[:=]?\s*r?\$?\s*(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:mil|k)\b/i);
       const mFull = txt.match(/(?:valor|venda|pre[cç]o|r\$)\s*[:=]?\s*r?\$?\s*(\d{1,3}(?:\.\d{3})+(?:,\d{2})?)/i);
       if (mMil) {
         const n = Math.round(parseFloat(mMil[1].replace(",", ".")) * 1000);
@@ -26097,7 +26167,7 @@
     const taxaEl = document.getElementById("propTaxaCondominio");
     if (taxaEl) {
       const mCond = txt.match(/(?:taxa\s*de\s*)?condom[ií]nio\s*[:=]?\s*r?\$?\s*(\d{3,4}(?:[.,]\d{2})?)/i)
-        || txt.match(/cond\.?\s*[:=]?\s*r?\$?\s*(\d{3,4}(?:[.,]\d{2})?)/i);
+        || txt.match(/\bcond\.?\s*[:=]?\s*r?\$?\s*(\d{3,4}(?:[.,]\d{2})?)/i);
       if (mCond) {
         taxaEl.value = mCond[1].replace(".", ",");
         const dr = document.getElementById("v984DrawerComodos");
@@ -26111,7 +26181,7 @@
       if (/(sala ampla|2 ambientes|dois ambientes|sala grande)/.test(low)) salaEl.value = "Ampla (2 ambientes)";
       else if (/(sala integrada|living integrado|conceito aberto)/.test(low)) salaEl.value = "Integrada";
       else if (/(sala pequena|sala compacta)/.test(low)) salaEl.value = "Pequena";
-      else if (/sala/.test(low) && !salaEl.value) salaEl.value = "Padrão";
+      else if (/\bsala\b/.test(low) && !salaEl.value) salaEl.value = "Padrão";
     }
     const cozEl = document.getElementById("propCozinhaTipo");
     if (cozEl) {
@@ -26121,10 +26191,10 @@
       else if (/(cozinha independente|cozinha fechada|cozinha separada)/.test(low)) cozEl.value = "Independente";
     }
     const chkMap = [
-      ["propExtLavabo", /lavabo/],
+      ["propExtLavabo", /\blavabo\b/],
       ["propExtAreaServ", /(area de servico separada|lavanderia separada|area de servico independente)/],
-      ["propExtSacada", /(sacada|varanda)/],
-      ["propExtDespensa", /despensa/]
+      ["propExtSacada", /\b(sacada|varanda)\b/],
+      ["propExtDespensa", /\bdespensa\b/]
     ];
     let anyComodo = false;
     chkMap.forEach(([id, rx]) => {
@@ -26180,13 +26250,26 @@
       else if (/(original de epoca|precisa reforma|para reforma|estado original)/.test(low)) estEl.value = "Original de época (precisa reforma)";
       else if (/(bem conservado|otimo estado|muito bem conservado)/.test(low)) estEl.value = "Bem conservado";
     }
+    const mobEl = document.getElementById("propMobilia");
+    if (mobEl) {
+      if (/(porteira fechada|100% mobiliad)/.test(low)) mobEl.value = "Porteira Fechada";
+      else if (/(semi mobiliad|semimobiliad|pre mobiliad|parcialmente mobiliad)/.test(low)) mobEl.value = "Pré-mobiliado / Semi-mobiliado";
+      else if (/\bmobiliad[oa]\b/.test(low)) mobEl.value = "Mobiliado";
+      if (mobEl.value) { const dr = document.getElementById("v984DrawerAcabamentos"); if (dr) dr.open = true; }
+    }
+    const padEl = document.getElementById("propPadraoAcab");
+    if (padEl) {
+      if (/(minha casa minha vida|mcmv|economico)/.test(low)) padEl.value = "Econômico / MCMV";
+      else if (/(alto padrao|luxo|requinte)/.test(low)) padEl.value = "Alto Padrão";
+      else if (/(medio padrao)/.test(low)) padEl.value = "Médio Padrão";
+    }
     const acabFound = [];
     const acabDict = [
       ["Granito/Mármore São Gabriel", /(sao gabriel|granito sao gabriel|marmore sao gabriel)/],
-      ["Porcelanato", /porcelanato/],
+      ["Porcelanato", /\bporcelanato\b/],
       ["Marcenaria planejada", /(marcenaria planejada|armarios planejados|moveis planejados|rico em armarios)/],
       ["Ar-condicionado", /(ar condicionado|ar-condicionado|climatizado|split)/],
-      ["Box Blindex", /blindex/],
+      ["Box Blindex", /\bblindex\b/],
       ["Sanca / Gesso", /(sanca|rebaixamento em gesso|teto em gesso)/],
       ["Piso laminado / vinílico", /(piso laminado|piso vinilico)/]
     ];
@@ -26284,6 +26367,10 @@
     if (document.getElementById("propExtDespensa")?.checked) window.state.selectedTags.add("Despensa");
     const idFx = (document.getElementById("propIdadeFaixa") || {}).value || "";
     if (idFx) window.state.selectedTags.add("Idade: " + idFx);
+    const mobVal = (document.getElementById("propMobilia") || {}).value || "";
+    if (mobVal) window.state.selectedTags.add(mobVal);
+    const padVal = (document.getElementById("propPadraoAcab") || {}).value || "";
+    if (padVal) window.state.selectedTags.add("Padrão: " + padVal);
     if (est) window.state.selectedTags.add(est);
     if (acab) {
       acab.split(/,\s*/).map(s => s.trim()).filter(Boolean).slice(0, 8).forEach(item => {
@@ -26321,7 +26408,7 @@
   const resetAvaliacaoSessionFlag = () => {
     avisoPrecoJaExibido = false;
     bypassSubmitOnce = false;
-    ["propSalaTipo", "propCozinhaTipo", "propTaxaCondominio", "propEstadoGeral", "propIdadeFaixa", "propAnoConstrucao", "propAcabamentosTexto"].forEach(id => {
+    ["propSalaTipo", "propCozinhaTipo", "propTaxaCondominio", "propEstadoGeral", "propIdadeFaixa", "propAnoConstrucao", "propMobilia", "propPadraoAcab", "propAcabamentosTexto"].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = "";
     });
     ["propExtLavabo", "propExtAreaServ", "propExtSacada", "propExtDespensa"].forEach(id => {
@@ -26439,6 +26526,9 @@
         const estadoGeral = document.getElementById("propEstadoGeral")?.value || "";
         const anoConstrucao = Number(document.getElementById("propAnoConstrucao")?.value || 0);
         const idadeFaixa = document.getElementById("propIdadeFaixa")?.value || "";
+        const mobilia = document.getElementById("propMobilia")?.value || "";
+        const padraoAcab = document.getElementById("propPadraoAcab")?.value || "";
+        const vagas = Number(document.getElementById("propVagas")?.value || 0);
         const salaTipo = document.getElementById("propSalaTipo")?.value || "";
         const cozinhaTipo = document.getElementById("propCozinhaTipo")?.value || "";
         const acabamentosTexto = document.getElementById("propAcabamentosTexto")?.value || "";
@@ -26471,7 +26561,7 @@
         const av = avaliarImovelReal({
           tipo, bairro, condominio, titulo, descricao, valor,
           areaConstruida, areaTerreno, taxaCondominio,
-          estadoGeral, anoConstrucao, idadeFaixa, salaTipo, cozinhaTipo, acabamentosTexto,
+          estadoGeral, anoConstrucao, idadeFaixa, mobilia, padraoAcab, vagas, salaTipo, cozinhaTipo, acabamentosTexto,
           tags: Array.from(window.state?.selectedTags || []),
           _condoOverride: condoOverride,
           _forceRecalc: true
