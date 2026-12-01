@@ -426,6 +426,57 @@ def iqr_median(values: list):
             vals = filtered
     return round(statistics.median(vals))
 
+
+LAZER_PATTERNS = {
+    "Piscina": r"\bpiscina\b",
+    "Academia": r"\b(academia|fitness|gym)\b",
+    "Salão de Festas": r"salao\s+de\s+festas",
+    "Churrasqueira": r"\bchurrasqueira\b",
+    "Área Gourmet": r"(area\s+gourmet|espaco\s+gourmet|varanda\s+gourmet)",
+    "Quadra": r"\bquadra\b",
+    "Beach Tennis": r"beach\s+tennis",
+    "Playground": r"\bplayground\b",
+    "Portaria 24h": r"portaria\s*24",
+    "Coworking": r"\bcoworking\b",
+    "Pet Place": r"pet\s+place",
+    "Minimercado": r"(minimercado|market\s*24)"
+}
+
+def extract_rich_signals(raw_txt: str) -> dict:
+    s = norm(raw_txt)
+    su_m = re.search(r"(\d)\s*suites?", s)
+    ba_m = re.search(r"(\d)\s*(?:banheiros?|wcs?|banh\b)", s)
+    cond_m = re.search(r"(?:condominio|cond)\s*(?:r\s*)?(\d{3,4}(?:[.,]\d{2})?)", s)
+    taxa_cond = 0
+    if cond_m:
+        try:
+            v = float(cond_m.group(1).replace(",", "."))
+            if 120 <= v <= 5500:
+                taxa_cond = int(round(v))
+        except Exception:
+            pass
+
+    if re.search(r"(lancamento|pre\s+lancamento|na\s+planta|novo|primeira\s+locacao|entregue\s+202[4-9])", s):
+        classe_idade = "novo"
+    elif re.search(r"(todo\s+reformado|recem\s+reformado|reformado|sao\s+gabriel|alto\s+padrao\s+interno|cozinha\s+planejada)", s):
+        classe_idade = "reformado"
+    elif re.search(r"(precisa\s+reforma|original\s+de\s+epoca|antigo|sem\s+elevador|anos\s+80|anos\s+90|198\d|199\d)", s):
+        classe_idade = "antigo"
+    else:
+        classe_idade = "seminovo"
+
+    sem_elev = bool(re.search(r"sem\s+elevador", s))
+    com_elev = bool(re.search(r"\belevador\b", s)) and not sem_elev
+    lazer = [label for label, rx in LAZER_PATTERNS.items() if re.search(rx, s)]
+    return {
+        "suites": int(su_m.group(1)) if su_m else 0,
+        "banheiros": int(ba_m.group(1)) if ba_m else 0,
+        "taxa_cond": taxa_cond,
+        "classe_idade": classe_idade,
+        "elevador": False if sem_elev else (True if com_elev else None),
+        "lazer": lazer
+    }
+
 def extract_from_url(url: str, postes: dict, sorted_keys: list):
     found = []
     try:
@@ -472,6 +523,7 @@ def extract_from_url(url: str, postes: dict, sorted_keys: list):
                         "vagas": int(v_m.group(1)) if v_m else 0,
                         "andar": detect_floor_band(name) if tipo == "apto" else None,
                         "feats": set(f for f in RARE_FEATURES if f in s_n),
+                        "rich": extract_rich_signals(name),
                         "dhash": None
                     })
             except Exception:
@@ -505,6 +557,7 @@ def extract_from_url(url: str, postes: dict, sorted_keys: list):
                 "vagas": int(v_m.group(1)) if v_m else 0,
                 "andar": detect_floor_band(clean) if tipo == "apto" else None,
                 "feats": set(f for f in RARE_FEATURES if f in s_n),
+                "rich": extract_rich_signals(clean),
                 "dhash": None
             })
     except Exception:
@@ -545,6 +598,47 @@ def main():
             if band_vals:
                 apto_por_andar[band] = {"m2": iqr_median(band_vals), "qtd": len(band_vals)}
 
+        # V2.0 — Médias segmentadas por idade/padrão, quartos, lazer, elevador e taxa de condomínio
+        casas_items = [x for x in items if x["tipo"] == "casa"]
+        apto_por_idade = {}
+        casa_por_idade = {}
+        for cls_id in ("novo", "reformado", "seminovo", "antigo"):
+            a_vals = [x["m2"] for x in aptos if (x.get("rich") or {}).get("classe_idade") == cls_id]
+            if a_vals:
+                apto_por_idade[cls_id] = {"m2": iqr_median(a_vals), "qtd": len(a_vals)}
+            c_vals = [x["m2"] for x in casas_items if (x.get("rich") or {}).get("classe_idade") == cls_id]
+            if c_vals:
+                casa_por_idade[cls_id] = {"m2": iqr_median(c_vals), "qtd": len(c_vals)}
+
+        apto_por_quartos = {}
+        for q_lbl, q_fn in (("1q", lambda q: q == 1), ("2q", lambda q: q == 2), ("3q", lambda q: q == 3), ("4q+", lambda q: q >= 4)):
+            qv = [x["m2"] for x in aptos if q_fn(int(x.get("quartos") or 0))]
+            if qv:
+                apto_por_quartos[q_lbl] = {"m2": iqr_median(qv), "qtd": len(qv)}
+
+        lazer_freq = {}
+        taxas_cond = []
+        elev_known = []
+        q_list = [int(x["quartos"]) for x in items if int(x.get("quartos") or 0) > 0]
+        v_list = [int(x["vagas"]) for x in items if int(x.get("vagas") or 0) > 0]
+        for x in items:
+            rc = x.get("rich") or {}
+            for lz in rc.get("lazer", []):
+                lazer_freq[lz] = lazer_freq.get(lz, 0) + 1
+            if rc.get("taxa_cond", 0) > 0:
+                taxas_cond.append(rc["taxa_cond"])
+            if rc.get("elevador") is not None:
+                elev_known.append(1 if rc["elevador"] else 0)
+
+        lazer_top = [k for k, _ in sorted(lazer_freq.items(), key=lambda kv: -kv[1])[:8]]
+        perfil_local = {
+            "lazerTop": lazer_top,
+            "taxaCondMediana": iqr_median(taxas_cond) if taxas_cond else 0,
+            "pctComElevador": int(round((sum(elev_known) / len(elev_known)) * 100)) if elev_known else None,
+            "quartosMediana": int(round(iqr_median(q_list))) if q_list else 0,
+            "vagasMediana": int(round(iqr_median(v_list))) if v_list else 0
+        }
+
         coords = items[0]["coords"]
         rec = {
             "nome": pk.title(),
@@ -557,8 +651,12 @@ def main():
             "aptoM2": iqr_median([x["m2"] for x in aptos]),
             "aptoAvaliados": len(aptos),
             "aptoPorAndar": apto_por_andar,
+            "aptoPorIdade": apto_por_idade,
+            "casaPorIdade": casa_por_idade,
+            "aptoPorQuartos": apto_por_quartos,
+            "perfilLocal": perfil_local,
             "chacaraM2": iqr_median(chacaras),
-            "fonte": "github_hybrid_v1"
+            "fonte": "github_hybrid_v2_rico"
         }
         if any(kw in pk for kw in condo_kw):
             rec["terrenoCondM2"] = rec["terrenoInteiroM2"]
@@ -569,7 +667,7 @@ def main():
 
     payload = {
         "ok": True,
-        "source": "github_actions_hybrid_v1",
+        "source": "github_actions_hybrid_v2_rico",
         "updatedAt": datetime.now(timezone.utc).isoformat(),
         "stats": {
             "sites_consultados": len(AGENCY_URLS),
