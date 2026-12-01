@@ -6864,15 +6864,45 @@
         return;
       }
 
+      const filterRealSheetImoveis = (arr) => (Array.isArray(arr) ? arr : []).filter(p => !/^(HM|G3|TC|GDX|NV|VA|MG)[-_]/i.test(String((p && p.codigo) || "").trim()));
+
+      // V9.95 TURBO INSTANTÂNEO (Stale-While-Revalidate): pinta a vitrine em <0.2s do cache local enquanto sincroniza ao vivo em segundo plano!
+      if (!silent) {
+        try {
+          const cachedRaw = localStorage.getItem("GUILD_VITRINE_CACHE_V995");
+          if (cachedRaw) {
+            const c = JSON.parse(cachedRaw);
+            if (c && Array.isArray(c.imoveis) && c.imoveis.length) {
+              state.properties = filterRealSheetImoveis(c.imoveis);
+              if (c.lancamentosLive) state.lancamentosLive = c.lancamentosLive;
+              if (c.systemConfig) applySystemConfigToUI(c.systemConfig);
+              state.isLive = true;
+              mergeLaunchPropertiesIntoState();
+              applyFiltersAndRender();
+            }
+          }
+        } catch (eCache) {}
+      }
+
       try {
         const data = await apiGet({ action: "getImoveis" });
         if (data && data.ok) {
-          state.properties = Array.isArray(data.imoveis) ? data.imoveis : [];
+          const cleanImoveis = filterRealSheetImoveis(data.imoveis);
+          state.properties = cleanImoveis;
           state.vaultStatus = data.vaultStatus || state.vaultStatus;
           if (Array.isArray(data.condominios) && data.condominios.length) state.condominios = data.condominios;
           if (data.lancamentosLive) state.lancamentosLive = data.lancamentosLive;
           if (data.systemConfig) applySystemConfigToUI(data.systemConfig);
           state.isLive = true;
+          try {
+            // Salva versão enxuta no cache local (mantém 1ª foto thumb de cada imóvel para abertura instantânea em 0.2s!)
+            const lite = cleanImoveis.map(p => Object.assign({}, p, {
+              midias: Array.isArray(p.midias) ? p.midias.slice(0, 2) : []
+            }));
+            localStorage.setItem("GUILD_VITRINE_CACHE_V995", JSON.stringify({
+              ts: Date.now(), imoveis: lite, lancamentosLive: data.lancamentosLive || null, systemConfig: data.systemConfig || null
+            }));
+          } catch (eSaveCache) {}
           if (dot) {
             dot.className = "status-dot live";
             dot.title = "Sincronização automática ativa (" + state.properties.length + " imóveis)";
@@ -9748,7 +9778,7 @@
 
     function renderAdminImoveisFilteredList() {
       const isMaster = state.authUser && state.authUser.role === "MASTER";
-      const manuais = (state.adminData.imoveis || []).map(x => ({ ...x, isLaunch: false }));
+      const manuais = (state.adminData.imoveis || []).filter(x => !/^(HM|G3|TC|GDX|NV|VA|MG)[-_]/i.test(String(x.codigo || "").trim())).map(x => ({ ...x, isLaunch: false }));
       const lancs = getAllLaunchLotsForAdmin();
       const q = (state.adminImoveisQuery || "").trim();
       const filter = state.adminImoveisFilter || "MANUAIS";
@@ -9886,7 +9916,7 @@
         return;
       }
       const lower = raw.toLowerCase();
-      const manuais = (state.adminData.imoveis || []).map(x => ({ ...x, isLaunch: false }));
+      const manuais = (state.adminData.imoveis || []).filter(x => !/^(HM|G3|TC|GDX|NV|VA|MG)[-_]/i.test(String(x.codigo || "").trim())).map(x => ({ ...x, isLaunch: false }));
       const lancs = getAllLaunchLotsForAdmin();
       let pool = [...manuais, ...lancs];
 
@@ -16143,7 +16173,7 @@
     setT('v6HubAtivos', String(ativos.length));
     setT('v6HubLeads', String(leads));
     setT('v6HubVisitas', String(vp));
-    setT('v6BadgeImoveis', String(ativos.length));
+    const ativosReais = ativos.filter(x => !/^(HM|G3|TC|GDX|NV|VA|MG)[-_]/i.test(String(x.codigo || '').trim())); setT('v6HubAtivos', String(ativosReais.length)); setT('v6BadgeImoveis', String(ativosReais.length));
     setT('v6BadgeCrm', String(leads));
   }
 
@@ -25823,15 +25853,13 @@
   const mountLaunchSpotlight = () => {
     const stream = document.getElementById("streamingContainer");
     if (!stream || !stream.children.length) return;
-    let box = document.getElementById("v977LaunchSpotlight");
-    if (!box) {
-      box = document.createElement("section");
-      box.id = "v977LaunchSpotlight";
-      box.setAttribute("aria-label", "Empreendimentos em Destaque");
-      const firstHero = stream.firstElementChild;
-      if (firstHero) firstHero.insertAdjacentElement("afterend", box);
-      else stream.appendChild(box);
-    }
+    if (document.getElementById("v977LaunchSpotlight")) return;
+    const box = document.createElement("section");
+    box.id = "v977LaunchSpotlight";
+    box.setAttribute("aria-label", "Empreendimentos em Destaque");
+    const firstHero = stream.firstElementChild;
+    if (firstHero) firstHero.insertAdjacentElement("afterend", box);
+    else stream.appendChild(box);
 
     const renderSlide = (idx) => {
       const slides = getActiveLaunchSlides();
@@ -27058,69 +27086,12 @@
   let remoteCondosLoaded = false;
   document.addEventListener("DOMContentLoaded", () => {
     bootV984();
-    const admList = document.getElementById("adminImoveisList");
-    if (admList && typeof MutationObserver !== "undefined") {
-      new MutationObserver(() => { setTimeout(injectDuplicateLaunchCleaner, 120); }).observe(admList, { childList: true });
-    }
   });
   setTimeout(bootV984, 650);
-  const injectDuplicateLaunchCleaner = () => {
-    const listEl = document.getElementById("adminImoveisList");
-    if (!listEl || !listEl.parentElement) return;
-    const oldBar = document.getElementById("v991CleanupBar");
-    const pool = (window.state && Array.isArray(window.state.adminProperties) && window.state.adminProperties.length)
-      ? window.state.adminProperties
-      : ((window.state && Array.isArray(window.state.properties)) ? window.state.properties : []);
-
-    // Detecta lotes de lançamento (HM-, G3-, TC-, GDX-, NV-, VA-, MG-) que foram salvos por engano na aba IMOVEIS (manuais/proprietários)
-    const dupes = pool.filter(p => {
-      if (!p || p.isLancamento || p.isLancamentoVirtual || p.isTabelaConstrutora) return false;
-      const cod = String(p.codigo || "").toUpperCase().trim();
-      return /^(HM|G3|TC|GDX|NV|VA|MG)[-_]/.test(cod);
-    });
-    if (!dupes.length) { if (oldBar) oldBar.remove(); return; }
-
-    let bar = oldBar;
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = "v991CleanupBar";
-      bar.style.cssText = "margin:10px 0 12px;padding:12px 14px;border-radius:16px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.65);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
-      listEl.parentElement.insertBefore(bar, listEl);
-    }
-    bar.innerHTML =
-      '<div><strong style="color:#fca5a5;font-size:0.86rem;">🧹 ' + dupes.length + ' lotes de lançamento duplicados na planilha</strong>' +
-      '<div style="font-size:0.72rem;color:#cbd5e1;">Essas linhas extras deixam o carregamento da vitrine mais lento. Seus imóveis reais (GD...) não serão tocados.</div></div>' +
-      '<button type="button" id="v991BtnCleanDupes" class="btn-gold" style="padding:8px 14px;font-size:0.76rem;font-weight:800;">🧹 Remover ' + dupes.length + ' Duplicados Agora</button>';
-
-    document.getElementById("v991BtnCleanDupes").onclick = async () => {
-      const btn = document.getElementById("v991BtnCleanDupes");
-      if (!window.state?.authUser || typeof apiPost !== "function") return;
-      btn.disabled = true;
-      let done = 0;
-      const batchSize = 5;
-      for (let i = 0; i < dupes.length; i += batchSize) {
-        const chunk = dupes.slice(i, i + batchSize);
-        await Promise.all(chunk.map(d =>
-          apiPost({
-            action: "excluirImovel",
-            login: window.state.authUser.login,
-            senha: window.state.authUser.senha,
-            id: d.id
-          }).catch(() => null)
-        ));
-        done += chunk.length;
-        btn.textContent = "⏳ Removendo " + done + "/" + dupes.length + "...";
-      }
-      if (typeof showToast === "function") showToast("✅ " + dupes.length + " lotes duplicados removidos! Recarregando estoque limpo...");
-      setTimeout(() => { window.location.reload(); }, 900);
-    };
-  };
-
   document.addEventListener("click", (e) => {
     if (e.target && e.target.closest("#adminModal, #propertyModal, .prop-card, #btnOpenAdmin, #btnNewProperty, [data-v6-target='tabImoveis']")) {
       setTimeout(() => {
         bootV984();
-        injectDuplicateLaunchCleaner();
         if (!remoteCondosLoaded && e.target.closest("#adminModal, #btnOpenAdmin")) {
           remoteCondosLoaded = true;
           loadRemoteCondominiosBauru();
