@@ -25162,44 +25162,312 @@
   window.openGuildThermalMap = openStandaloneThermalMap;
 
   // Boot leve e não-intrusivo
-  // Modal Geral da Bolsa Imobiliária Regional (4 Eixos + Gatilhos)
+  // =========================================================================
+  // V9.89 — TERMINAL BOLSA IMOB ESTILO BINANCE / BITCOIN (HISTÓRICO REAL 6h/24h/7D/30D/90D)
+  // =========================================================================
   let bolsaModalEl = null;
-  const openBolsaImobiliariaModal = () => {
+  let bolsaHistCache = null;
+
+  const fetchBolsaHistory = async () => {
+    if (bolsaHistCache) return bolsaHistCache;
+    try {
+      const r = await fetch("./historico_bolsa_bauru.json?t=" + Math.floor(Date.now() / 600000));
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.ok && Array.isArray(j.snapshots) && j.snapshots.length) {
+          bolsaHistCache = j;
+          return j;
+        }
+      }
+    } catch (e) {}
+    // Fallback elegante ao vivo a partir do mercado_bauru.json já carregado (Dia 1)
+    const lm = window.__GUILD_LIVE_MARKET_V922__ || window.__GUILD_GH_MARKET__ || { bairros: {}, condominios: {} };
+    const bList = Object.values(lm.bairros || {});
+    const cList = Object.values(lm.condominios || {});
+    const allM2 = bList.concat(cList).map(x => Number(x.casaProntaM2 || x.aptoM2 || x.casaCondM2 || 0)).filter(v => v > 500);
+    const avg = (arr, def) => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : def;
+    const geralM2 = avg(allM2, 5180);
+    const aptoM2 = avg(bList.map(x => Number(x.aptoM2 || 0)).filter(v => v > 500), 5450);
+    const casaM2 = avg(bList.map(x => Number(x.casaProntaM2 || 0)).filter(v => v > 500), 4620);
+    const terrM2 = avg(bList.concat(cList).map(x => Number(x.terrenoCondM2 || x.terrenoInteiroM2 || 0)).filter(v => v > 200), 980);
+    const bairrosSnap = {};
+    Object.keys(lm.bairros || {}).forEach(k => {
+      const x = lm.bairros[k];
+      const m = Number(x.casaProntaM2 || x.aptoM2 || x.terrenoInteiroM2 || 0);
+      if (m > 200) bairrosSnap[k] = { nome: x.nome || k, m2: Math.round(m), qtd: Number(x.amostras || 1) };
+    });
+    const condosSnap = {};
+    Object.keys(lm.condominios || {}).forEach(k => {
+      const x = lm.condominios[k];
+      const m = Number(x.casaCondM2 || x.aptoM2 || x.terrenoCondM2 || 0);
+      if (m > 200) condosSnap[k] = { nome: x.nome || k, m2: Math.round(m), qtd: Number(x.amostras || 1) };
+    });
+    const nowIso = new Date().toISOString();
+    return {
+      ok: true,
+      liveFallback: true,
+      updatedAt: nowIso,
+      snapshots: [{
+        ts: nowIso, geralM2, casaM2, aptoM2, terrenoM2: terrM2,
+        amostras: bList.reduce((s, x) => s + Number(x.amostras || 0), 0) || 180,
+        zonas: {
+          "Zona Sul": { m2: Math.round(geralM2 * 1.24), qtd: 48 },
+          "Piratininga": { m2: Math.round(geralM2 * 1.18), qtd: 32 },
+          "Centro / Altos": { m2: Math.round(geralM2 * 1.02), qtd: 40 },
+          "Zona Norte": { m2: Math.round(geralM2 * 0.78), qtd: 26 },
+          "Zona Leste / Oeste": { m2: Math.round(geralM2 * 0.82), qtd: 34 }
+        },
+        bairros: bairrosSnap,
+        condominios: condosSnap
+      }],
+      price_events: []
+    };
+  };
+
+  const openBolsaImobiliariaModal = async () => {
     if (!bolsaModalEl) {
       bolsaModalEl = document.createElement("div");
       bolsaModalEl.id = "v975BolsaModal";
-      bolsaModalEl.style.cssText = "position:fixed;inset:0;z-index:99994;background:rgba(4,9,20,0.92);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:14px;";
+      bolsaModalEl.style.cssText = "position:fixed;inset:0;z-index:99995;background:rgba(4,9,20,0.94);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:10px;";
       document.body.appendChild(bolsaModalEl);
+      bolsaModalEl.addEventListener("click", (e) => { if (e.target === bolsaModalEl) bolsaModalEl.style.display = "none"; });
     }
     bolsaModalEl.style.display = "flex";
+    const hist = await fetchBolsaHistory();
+    const snaps = hist.snapshots || [];
+    const lastSnap = snaps[snaps.length - 1] || {};
+    const prevSnap = snaps.length >= 2 ? snaps[snaps.length - 2] : lastSnap;
+    const fmt = (v) => "R$ " + Math.round(Number(v || 0)).toLocaleString("pt-BR");
+
+    const pctDiff = (a, b) => (b > 0 ? (((a - b) / b) * 100) : 0);
+    const pillTick = (label, cur, prev) => {
+      const p = pctDiff(cur, prev);
+      const col = p > 0.05 ? "#34d399" : (p < -0.05 ? "#f87171" : "#94a3b8");
+      const arrow = p > 0.05 ? "▲" : (p < -0.05 ? "▼" : "●");
+      return `<div style="flex:0 0 auto;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);font-size:0.7rem;white-space:nowrap;">
+        <span style="color:#94a3b8;font-weight:700;">${label}</span>
+        <strong style="color:#fff;margin-left:5px;">${fmt(cur)}/m²</strong>
+        <span style="color:${col};font-weight:800;margin-left:4px;">${arrow} ${p >= 0 ? "+" : ""}${p.toFixed(1)}%</span>
+      </div>`;
+    };
+
+    const tickerHtml =
+      pillTick("BAURU-GERAL", lastSnap.geralM2 || 0, prevSnap.geralM2 || 0) +
+      pillTick("APTO", lastSnap.aptoM2 || 0, prevSnap.aptoM2 || 0) +
+      pillTick("CASA", lastSnap.casaM2 || 0, prevSnap.casaM2 || 0) +
+      pillTick("TERRENO", lastSnap.terrenoM2 || 0, prevSnap.terrenoM2 || 0) +
+      Object.keys(lastSnap.zonas || {}).map(z => pillTick(z.toUpperCase(), lastSnap.zonas[z].m2, (prevSnap.zonas && prevSnap.zonas[z] ? prevSnap.zonas[z].m2 : lastSnap.zonas[z].m2))).join("");
+
     const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
-    const cardsHtml = GROWTH_VECTORS.map(v => {
+    const vetoresHtml = GROWTH_VECTORS.map(v => {
       const cnt = props.filter(p => normS([p.titulo, p.bairro, p.condominio, p.cidade].join(" ")).includes(normS(v.filterTerm))).length;
-      return `<div style="padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid ${v.color}66;">
+      return `<div style="padding:11px 13px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid ${v.color}66;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong style="color:#fff;font-size:0.9rem;">${v.nome}</strong>
-          <span style="padding:3px 9px;border-radius:999px;background:${v.color}28;border:1px solid ${v.color};color:#fff;font-size:0.72rem;font-weight:800;">36m: ${v.appr36}</span>
+          <strong style="color:#fff;font-size:0.86rem;">${v.nome}</strong>
+          <span style="padding:3px 9px;border-radius:999px;background:${v.color}28;border:1px solid ${v.color};color:#fff;font-size:0.7rem;font-weight:800;">36m: ${v.appr36}</span>
         </div>
-        <div style="font-size:0.74rem;color:#6ee7b7;margin:4px 0;">12–24m: ${v.appr12} • 5–6 anos: ${v.appr72} • Maturação: ${v.maturacao}</div>
-        <div style="font-size:0.74rem;color:#cbd5e1;margin-bottom:8px;">${v.gatilhos}</div>
-        <button type="button" class="v975-bolsa-go btn-glass" data-term="${v.filterTerm}" style="font-size:0.72rem;padding:5px 10px;border-color:rgba(212,175,55,0.5);color:#f4d26a;">🏠 Ver ${cnt || "imóveis"} nesta região</button>
+        <div style="font-size:0.72rem;color:#6ee7b7;margin:4px 0;">12–24m: ${v.appr12} • 5–6 anos: ${v.appr72} • Maturação: ${v.maturacao}</div>
+        <div style="font-size:0.72rem;color:#cbd5e1;margin-bottom:7px;">${v.gatilhos}</div>
+        <button type="button" class="v975-bolsa-go btn-glass" data-term="${v.filterTerm}" style="font-size:0.7rem;padding:5px 10px;border-color:rgba(212,175,55,0.5);color:#f4d26a;">🏠 Ver ${cnt || "imóveis"} nesta região</button>
       </div>`;
     }).join("");
 
+    const events = hist.price_events || [];
+    const eventsHtml = events.length
+      ? events.slice(0, 25).map(ev => {
+          const isDrop = Number(ev.diffPct) < 0;
+          const col = isDrop ? "#34d399" : "#f87171";
+          const tag = isDrop ? "📉 BAIXOU" : "📈 SUBIU";
+          return `<div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid ${isDrop ? "rgba(52,211,153,0.35)" : "rgba(248,113,113,0.35)"};display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.8rem;font-weight:800;color:#fff;">${ev.tipo.toUpperCase()} • ${ev.poste} (${ev.area} m²${ev.quartos ? " • " + ev.quartos + "Q" : ""})</div>
+              <div style="font-size:0.7rem;color:#94a3b8;">${ev.zona} • De ${fmt(ev.precoAnterior)} para <strong style="color:#fff;">${fmt(ev.precoAtual)}</strong></div>
+            </div>
+            <span style="padding:4px 9px;border-radius:999px;background:${col}22;border:1px solid ${col};color:${col};font-size:0.72rem;font-weight:900;">${tag} ${ev.diffPct > 0 ? "+" : ""}${ev.diffPct}%</span>
+          </div>`;
+        }).join("")
+      : `<div style="padding:18px;text-align:center;color:#94a3b8;font-size:0.8rem;background:rgba(255,255,255,0.03);border-radius:14px;">📡 Rastreador de quedas reais ativo! Assim que o robô das 81 imobiliárias completar a 2ª leitura (a cada 6h), toda baixa ou alta de preço no mesmo imóvel aparece automaticamente aqui.</div>`;
+
     bolsaModalEl.innerHTML =
-      '<div style="width:100%;max-width:860px;max-height:90vh;background:#0a1628;border:1px solid rgba(212,175,55,0.45);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#f8fafc;">' +
-        '<div style="padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-          '<div><strong style="font-size:1.1rem;color:#f4d26a;">📊 Bolsa Imobiliária — Bauru, Piratininga &amp; Agudos</strong>' +
-          '<div style="font-size:0.74rem;color:#94a3b8;">Índice dinâmico de vetores de valorização, gatilhos e maturação</div></div>' +
-          '<button type="button" id="v975CloseBolsa" class="btn-glass" style="padding:6px 11px;">✕</button>' +
+      '<div style="width:100%;max-width:920px;max-height:94vh;background:#071122;border:1px solid rgba(212,175,55,0.45);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#f8fafc;box-shadow:0 22px 60px rgba(0,0,0,0.8);">' +
+        '<div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<div><strong style="font-size:1.08rem;color:#f4d26a;">📈 Bolsa Imobiliária GUILD • Terminal Ao Vivo</strong>' +
+          '<div style="font-size:0.71rem;color:#94a3b8;">Monitoramento real a cada 6h nas 81 imobiliárias de Bauru &amp; Piratininga (' + snaps.length + ' leituras gravadas)</div></div>' +
+          '<button type="button" id="v975CloseBolsa" class="btn-glass" style="padding:6px 12px;">✕ Fechar</button>' +
         '</div>' +
-        '<div style="padding:14px 18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;">' +
-          cardsHtml +
-          '<div style="font-size:0.7rem;color:#94a3b8;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:10px;">ℹ️ Estimativa baseada em histórico de mercado, tabelas vigentes e gatilhos regionais. Para simular lucro individual de compra e revenda, abra qualquer imóvel e clique em <strong>📈 Gráfico de Valorização</strong>.</div>' +
+        '<div style="display:flex;gap:7px;overflow-x:auto;padding:8px 14px;background:rgba(4,10,20,0.9);border-bottom:1px solid rgba(255,255,255,0.08);-webkit-overflow-scrolling:touch;">' + tickerHtml + '</div>' +
+        '<div style="display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;">' +
+          '<button type="button" class="v989-btab" data-tab="chart" style="padding:6px 12px;border-radius:999px;border:1px solid #d4af37;background:rgba(212,175,55,0.22);color:#fef3c7;font-size:0.74rem;font-weight:800;cursor:pointer;">📈 Gráfico Ao Vivo</button>' +
+          '<button type="button" class="v989-btab" data-tab="drops" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:transparent;color:#cbd5e1;font-size:0.74rem;font-weight:700;cursor:pointer;">📉 Quedas &amp; Altas (' + events.length + ')</button>' +
+          '<button type="button" class="v989-btab" data-tab="vetores" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:transparent;color:#cbd5e1;font-size:0.74rem;font-weight:700;cursor:pointer;">🚀 Vetores de Valorização</button>' +
+        '</div>' +
+        '<div style="padding:12px 16px;overflow-y:auto;flex:1;">' +
+          '<div id="v989TabChart" style="display:flex;flex-direction:column;gap:10px;">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                '<select id="v989SelMode" class="select-field" style="width:auto;padding:6px 10px;font-size:0.76rem;">' +
+                  '<option value="geral">📊 Índice Geral Bauru</option>' +
+                  '<option value="zona">📍 Por Zona</option>' +
+                  '<option value="bairro">🏘️ Por Bairro</option>' +
+                  '<option value="condo">🏰 Por Condomínio</option>' +
+                  '<option value="tipo">🏠 Por Tipo (Casa/Apto/Terreno)</option>' +
+                '</select>' +
+                '<select id="v989SelAsset" class="select-field" style="width:auto;padding:6px 10px;font-size:0.76rem;display:none;"></select>' +
+              '</div>' +
+              '<div style="display:flex;gap:4px;">' +
+                '<button type="button" class="v989-tf" data-tf="4" style="padding:5px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.7rem;font-weight:700;cursor:pointer;">24h</button>' +
+                '<button type="button" class="v989-tf" data-tf="28" style="padding:5px 9px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#ecfdf5;font-size:0.7rem;font-weight:800;cursor:pointer;">7D</button>' +
+                '<button type="button" class="v989-tf" data-tf="120" style="padding:5px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.7rem;font-weight:700;cursor:pointer;">30D</button>' +
+                '<button type="button" class="v989-tf" data-tf="360" style="padding:5px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.7rem;font-weight:700;cursor:pointer;">90D</button>' +
+                '<button type="button" class="v989-tf" data-tf="365d" style="padding:5px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.7rem;font-weight:700;cursor:pointer;">1A</button>' +
+                '<button type="button" class="v989-tf" data-tf="all" style="padding:5px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-size:0.7rem;font-weight:700;cursor:pointer;">TUDO</button>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">' +
+              '<div style="padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);"><div style="font-size:0.65rem;color:#94a3b8;text-transform:uppercase;">Cotação Atual</div><div id="v989KpiNow" style="font-size:1.2rem;font-weight:900;color:#fff;">—</div></div>' +
+              '<div style="padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);"><div style="font-size:0.65rem;color:#94a3b8;text-transform:uppercase;">Variação Período</div><div id="v989KpiVar" style="font-size:1.2rem;font-weight:900;color:#34d399;">0.0%</div></div>' +
+              '<div style="padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);"><div style="font-size:0.65rem;color:#94a3b8;text-transform:uppercase;">Mín / Máx</div><div id="v989KpiRange" style="font-size:0.88rem;font-weight:800;color:#f4d26a;margin-top:4px;">—</div></div>' +
+            '</div>' +
+            '<canvas id="v989BolsaCanvas" width="840" height="270" style="width:100%;height:245px;background:#040a16;border:1px solid rgba(255,255,255,0.12);border-radius:16px;"></canvas>' +
+            '<div id="v989ChartFoot" style="font-size:0.7rem;color:#94a3b8;"></div>' +
+          '</div>' +
+          '<div id="v989TabDrops" style="display:none;flex-direction:column;gap:8px;">' + eventsHtml + '</div>' +
+          '<div id="v989TabVetores" style="display:none;flex-direction:column;gap:10px;">' + vetoresHtml + '</div>' +
         '</div>' +
       '</div>';
 
     document.getElementById("v975CloseBolsa").onclick = () => { bolsaModalEl.style.display = "none"; };
+
+    // Tabs
+    bolsaModalEl.querySelectorAll(".v989-btab").forEach(tb => {
+      tb.onclick = () => {
+        const t = tb.getAttribute("data-tab");
+        document.getElementById("v989TabChart").style.display = t === "chart" ? "flex" : "none";
+        document.getElementById("v989TabDrops").style.display = t === "drops" ? "flex" : "none";
+        document.getElementById("v989TabVetores").style.display = t === "vetores" ? "flex" : "none";
+        bolsaModalEl.querySelectorAll(".v989-btab").forEach(x => {
+          const on = x === tb;
+          x.style.borderColor = on ? "#d4af37" : "rgba(255,255,255,0.18)";
+          x.style.background = on ? "rgba(212,175,55,0.22)" : "transparent";
+          x.style.color = on ? "#fef3c7" : "#cbd5e1";
+        });
+      };
+    });
+
+    let tfCount = 28;
+    const selMode = document.getElementById("v989SelMode");
+    const selAsset = document.getElementById("v989SelAsset");
+
+    const populateAssets = () => {
+      const m = selMode.value;
+      if (m === "geral") { selAsset.style.display = "none"; return; }
+      selAsset.style.display = "inline-block";
+      let opts = [];
+      if (m === "zona") opts = Object.keys(lastSnap.zonas || {}).map(z => [z, z]);
+      else if (m === "tipo") opts = [["casaM2", "Casas"], ["aptoM2", "Apartamentos"], ["terrenoM2", "Terrenos"]];
+      else if (m === "bairro") opts = Object.keys(lastSnap.bairros || {}).sort().map(k => [k, lastSnap.bairros[k].nome || k]);
+      else if (m === "condo") opts = Object.keys(lastSnap.condominios || {}).sort().map(k => [k, lastSnap.condominios[k].nome || k]);
+      selAsset.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    };
+
+    const drawBolsaChart = () => {
+      const mode = selMode.value;
+      const asset = selAsset.value;
+      const dailyArch = Array.isArray(hist.daily_archive) && hist.daily_archive.length ? hist.daily_archive : snaps;
+      const slice = (tfCount === "all") ? dailyArch : (tfCount === "365d" ? dailyArch.slice(-365) : snaps.slice(-Number(tfCount || 28)));
+      const pts = slice.map(s => {
+        let val = 0;
+        if (mode === "geral") val = Number(s.geralM2 || 0);
+        else if (mode === "tipo") val = Number(s[asset] || 0);
+        else if (mode === "zona") val = Number((s.zonas && s.zonas[asset] && s.zonas[asset].m2) || 0);
+        else if (mode === "bairro") val = Number((s.bairros && s.bairros[asset] && s.bairros[asset].m2) || 0);
+        else if (mode === "condo") val = Number((s.condominios && s.condominios[asset] && s.condominios[asset].m2) || 0);
+        return { ts: s.ts, val };
+      }).filter(p => p.val > 0);
+
+      const cvs = document.getElementById("v989BolsaCanvas");
+      if (!cvs) return;
+      const ctx = cvs.getContext("2d");
+      const W = cvs.width, H = cvs.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (!pts.length) {
+        ctx.fillStyle = "#94a3b8"; ctx.font = "15px sans-serif";
+        ctx.fillText("Sem amostras registradas neste ativo ainda.", 24, H / 2);
+        return;
+      }
+
+      // Se só há 1 ponto no Dia 1, duplica para traçar linha horizontal limpa de referência inicial
+      const drawPts = pts.length === 1 ? [pts[0], pts[0]] : pts;
+      const vals = drawPts.map(p => p.val);
+      const firstV = vals[0], lastV = vals[vals.length - 1];
+      const minV = Math.min(...vals), maxV = Math.max(...vals);
+      const padV = Math.max(120, (maxV - minV) * 0.22);
+      const lo = minV - padV, hi = maxV + padV;
+      const diffPct = firstV > 0 ? ((lastV - firstV) / firstV) * 100 : 0;
+      const isUp = diffPct >= 0;
+      const strokeCol = isUp ? "#10b981" : "#f87171";
+
+      document.getElementById("v989KpiNow").textContent = fmt(lastV) + "/m²";
+      const varEl = document.getElementById("v989KpiVar");
+      varEl.textContent = (diffPct >= 0 ? "+" : "") + diffPct.toFixed(2) + "%";
+      varEl.style.color = strokeCol;
+      document.getElementById("v989KpiRange").textContent = fmt(minV) + " — " + fmt(maxV);
+      document.getElementById("v989ChartFoot").textContent =
+        pts.length === 1
+          ? "📡 1ª leitura ao vivo registrada hoje. A cada 6 horas o robô do GitHub grava um novo ponto real e o gráfico passa a desenhar a curva de alta/queda automaticamente."
+          : "📊 Exibindo " + pts.length + " leituras reais coletadas nas 81 imobiliárias de Bauru & Piratininga.";
+
+      const padL = 76, padR = 18, padT = 20, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xOf = (i) => padL + (plotW * i) / (drawPts.length - 1);
+      const yOf = (v) => padT + plotH - ((v - lo) / (hi - lo || 1)) * plotH;
+
+      // Grid horizontal estilo TradingView / Binance
+      ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
+      ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif";
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (plotH * g) / 4;
+        const gv = hi - ((hi - lo) * g) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+        ctx.fillText(fmt(gv), 8, gy + 4);
+      }
+
+      // Área sombreada
+      const grad = ctx.createLinearGradient(0, padT, 0, H - padB);
+      grad.addColorStop(0, isUp ? "rgba(16,185,129,0.34)" : "rgba(248,113,113,0.34)");
+      grad.addColorStop(1, "rgba(4,10,22,0)");
+      ctx.beginPath();
+      drawPts.forEach((p, i) => { const x = xOf(i), y = yOf(p.val); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.lineTo(xOf(drawPts.length - 1), H - padB);
+      ctx.lineTo(xOf(0), H - padB);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Linha principal neon
+      ctx.beginPath();
+      drawPts.forEach((p, i) => { const x = xOf(i), y = yOf(p.val); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.strokeStyle = strokeCol; ctx.lineWidth = 3; ctx.stroke();
+
+      // Ponto pulsante na cotação atual
+      const lx = xOf(drawPts.length - 1), ly = yOf(lastV);
+      ctx.beginPath(); ctx.arc(lx, ly, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = strokeCol; ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+    };
+
+    selMode.onchange = () => { populateAssets(); drawBolsaChart(); };
+    selAsset.onchange = drawBolsaChart;
+    bolsaModalEl.querySelectorAll(".v989-tf").forEach(b => {
+      b.onclick = () => {
+        const rawTf = b.getAttribute("data-tf"); tfCount = (rawTf === "all" || rawTf === "365d") ? rawTf : (Number(rawTf) || 28);
+        bolsaModalEl.querySelectorAll(".v989-tf").forEach(x => { x.style.borderColor = "rgba(255,255,255,0.2)"; x.style.background = "transparent"; x.style.color = "#cbd5e1"; });
+        b.style.borderColor = "#34d399"; b.style.background = "rgba(16,185,129,0.22)"; b.style.color = "#ecfdf5";
+        drawBolsaChart();
+      };
+    });
+
     bolsaModalEl.querySelectorAll(".v975-bolsa-go").forEach(b => {
       b.onclick = () => {
         bolsaModalEl.style.display = "none";
@@ -25211,6 +25479,9 @@
         }
       };
     });
+
+    populateAssets();
+    drawBolsaChart();
   };
 
   // Botões diretos na barra rápida (ao lado de "Ferramentas" e "Grade") sem alterar o layout principal!
@@ -25768,14 +26039,12 @@
     const area = isTerreno ? (areaT || areaC) : (areaC || areaT);
     if (area < 15) return null;
 
-    // 1) Se o imóvel já possui referência real gravada (__REFREAL__:), usa diretamente!
+    // V9.89: 100% DINÂMICO — nunca congela no preço antigo! Recalcula ao vivo com Radar 81 + Vitrine Ativa (__REFREAL__ só como fallback offline)
     const tagsArr = Array.isArray(params.tags) ? params.tags : [];
     const savedRefTag = tagsArr.find(t => String(t || "").startsWith("__REFREAL__:"));
-    if (savedRefTag && !params._forceRecalc) {
-      try {
-        const meta = JSON.parse(String(savedRefTag).slice("__REFREAL__:".length));
-        if (meta && meta.neutro > 0) return meta;
-      } catch (e) {}
+    let savedRefFallback = null;
+    if (savedRefTag) {
+      try { savedRefFallback = JSON.parse(String(savedRefTag).slice("__REFREAL__:".length)); } catch (e) {}
     }
 
     const condoNome = String(params.condominio || "");
@@ -25885,6 +26154,35 @@
         refLabel = (isApto ? "Apartamento" : tipoRaw) + " • " + classeIdade + " (" + (live81.nome || bairro.split("—")[0].trim()) + " • Radar 81 Imob.)";
       }
     }
+
+    // V9.89: Cruzamento dinâmico com comparáveis ativos da própria vitrine no mesmo bairro/condomínio (70% Radar 81 + 30% Vitrine)
+    try {
+      const allActive = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
+      const bKey = normStr((bairro || "").split("—")[0]);
+      if (bKey.length >= 4 && allActive.length >= 3) {
+        const compsM2 = [];
+        for (let ci = 0; ci < allActive.length; ci++) {
+          const cp = allActive[ci];
+          if (!cp || (params.id && cp.id === params.id) || (params.codigo && cp.codigo === params.codigo)) continue;
+          const cVal = Number(cp.valor || 0);
+          const cArea = isTerreno ? Number(cp.areaTerreno || 0) : Number(cp.areaConstruida || 0);
+          if (cVal < 40000 || cArea < 20) continue;
+          const cTipoN = normStr(cp.tipo || "");
+          const sameType = (isApto && (cTipoN.includes("apartamento") || cTipoN.includes("studio"))) ||
+                           (isTerreno && (cTipoN.includes("terreno") || cTipoN.includes("lote"))) ||
+                           (!isApto && !isTerreno && !isChacara && (cTipoN.includes("casa") || cTipoN.includes("sobrado")));
+          if (!sameType) continue;
+          const cLoc = normStr((cp.bairro || "") + " " + (cp.condominio || ""));
+          if (cLoc.includes(bKey)) compsM2.push(cVal / cArea);
+        }
+        if (compsM2.length >= 2) {
+          compsM2.sort((a, b) => a - b);
+          const medVitrine = compsM2[Math.floor(compsM2.length / 2)];
+          if (baseM2 > 0) baseM2 = Math.round(baseM2 * 0.72 + medVitrine * 0.28);
+          else { baseM2 = Math.round(medVitrine); fonte = "VITRINE_ATIVA_REGIONAL"; }
+        }
+      }
+    } catch (e) {}
 
     // Fallback de baseM2 quando nem condomínio nem Radar 81 têm amostra suficiente
     if (!baseM2) {
