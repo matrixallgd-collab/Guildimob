@@ -564,6 +564,135 @@ def extract_from_url(url: str, postes: dict, sorted_keys: list):
         pass
     return found
 
+
+ZONA_MAP = {
+    "Zona Sul": ("vila aviacao", "jardim estoril", "estoril", "jardim america", "infante", "tambore", "villaggio", "villa de leon", "lago sul", "spazio verde", "shangri", "tivoli", "samambaia", "jardim europa", "jardim contorno", "recanto dos nobres", "terracota", "terre di toscana"),
+    "Piratininga": ("piratininga", "guestier", "harmonis", "vale florido", "avila", "altaris", "vila do golf"),
+    "Centro / Altos": ("centro", "altos da cidade", "higienopolis", "vila universitaria", "vila cardia", "vila falcao", "jardim brasil"),
+    "Zona Norte": ("nacoes", "mary dota", "beija flor", "gasparini", "santa edwiges", "parque das nacoes", "jaragua"),
+    "Zona Leste / Oeste": ("geisel", "redentor", "pagani", "vila souto", "bela vista", "terra branca", "aeroporto", "independencia", "ouro verde", "nova bauru")
+}
+
+def classify_zona(pk: str) -> str:
+    s = norm(pk)
+    for z, kws in ZONA_MAP.items():
+        if any(kw in s for kw in kws):
+            return z
+    return "Outras Regiões"
+
+def update_bolsa_history(payload: dict, unique_items: list, hist_path: str = "historico_bolsa_bauru.json"):
+    now_iso = payload.get("updatedAt") or datetime.now(timezone.utc).isoformat()
+    if os.path.exists(hist_path):
+        try:
+            with open(hist_path, "r", encoding="utf-8") as f:
+                hist = json.load(f)
+        except Exception:
+            hist = {}
+    else:
+        hist = {}
+
+    snapshots = hist.get("snapshots", [])
+    tracked = hist.get("tracked", {})
+    price_events = hist.get("price_events", [])
+
+    # 1) Calcula médias globais por tipo e por zona para este snapshot (6h)
+    all_casas = [x["m2"] for x in unique_items if x["tipo"] == "casa"]
+    all_aptos = [x["m2"] for x in unique_items if x["tipo"] == "apto"]
+    all_terr = [x["m2"] for x in unique_items if x["tipo"] == "terreno"]
+    all_res = all_casas + all_aptos
+
+    zonas_snap = {}
+    for z in ZONA_MAP.keys():
+        z_vals = [x["m2"] for x in unique_items if x["tipo"] in ("casa", "apto") and classify_zona(x["poste"]) == z]
+        if z_vals:
+            zonas_snap[z] = {"m2": iqr_median(z_vals), "qtd": len(z_vals)}
+
+    bairros_snap = {}
+    for k, rec in (payload.get("bairros") or {}).items():
+        m2v = rec.get("casaProntaM2") or rec.get("aptoM2") or rec.get("terrenoInteiroM2") or 0
+        if m2v:
+            bairros_snap[k] = {"nome": rec.get("nome", k.title()), "m2": int(round(m2v)), "aptoM2": int(round(rec.get("aptoM2") or 0)), "casaM2": int(round(rec.get("casaProntaM2") or 0)), "qtd": int(rec.get("amostras") or 0)}
+
+    condos_snap = {}
+    for k, rec in (payload.get("condominios") or {}).items():
+        m2v = rec.get("casaCondM2") or rec.get("aptoM2") or rec.get("terrenoCondM2") or 0
+        if m2v:
+            condos_snap[k] = {"nome": rec.get("nome", k.title()), "m2": int(round(m2v)), "qtd": int(rec.get("amostras") or 0)}
+
+    snap = {
+        "ts": now_iso,
+        "geralM2": int(round(iqr_median(all_res))) if all_res else 0,
+        "casaM2": int(round(iqr_median(all_casas))) if all_casas else 0,
+        "aptoM2": int(round(iqr_median(all_aptos))) if all_aptos else 0,
+        "terrenoM2": int(round(iqr_median(all_terr))) if all_terr else 0,
+        "amostras": len(unique_items),
+        "zonas": zonas_snap,
+        "bairros": bairros_snap,
+        "condominios": condos_snap
+    }
+    snapshots.append(snap)
+    snapshots = snapshots[-360:]  # retém últimos 90 dias (4 leituras/dia)
+
+    # 2) Rastreador de Quedas & Altas Reais no MESMO imóvel (fingerprint leve)
+    for it in unique_items:
+        fp = f"{it['poste']}|{it['tipo']}|{int(round(it['area_const']/5.0)*5)}|{it.get('quartos',0)}|{it.get('vagas',0)}"
+        preco_now = int(round(it["preco"]))
+        prev = tracked.get(fp)
+        if prev:
+            old_p = int(prev.get("preco", 0))
+            if old_p > 0 and preco_now != old_p:
+                diff_pct = ((preco_now - old_p) / old_p) * 100.0
+                # Ignora ruídos extremos (>35% costuma ser outro imóvel no mesmo poste) ou <1.5%
+                if 1.5 <= abs(diff_pct) <= 35.0:
+                    price_events.insert(0, {
+                        "ts": now_iso,
+                        "poste": it["poste"].title(),
+                        "zona": classify_zona(it["poste"]),
+                        "tipo": it["tipo"],
+                        "area": int(round(it["area_const"])),
+                        "quartos": it.get("quartos", 0),
+                        "precoAnterior": old_p,
+                        "precoAtual": preco_now,
+                        "diffPct": round(diff_pct, 1)
+                    })
+            tracked[fp] = {"preco": preco_now, "lastSeen": now_iso}
+        else:
+            tracked[fp] = {"preco": preco_now, "lastSeen": now_iso}
+
+    # Mantém tracked enxuto (últimos 2500 fingerprints) e últimos 80 eventos reais
+    if len(tracked) > 2500:
+        sorted_fps = sorted(tracked.items(), key=lambda kv: kv[1].get("lastSeen", ""), reverse=True)[:2500]
+        tracked = dict(sorted_fps)
+    price_events = price_events[:80]
+
+    # Arquivo diário permanente (1 fechamento/dia por anos — nunca apaga!)
+    daily_archive = hist.get("daily_archive", [])
+    day_key = now_iso[:10]
+    daily_rec = {
+        "day": day_key, "ts": now_iso,
+        "geralM2": snap["geralM2"], "casaM2": snap["casaM2"], "aptoM2": snap["aptoM2"], "terrenoM2": snap["terrenoM2"],
+        "amostras": snap["amostras"], "zonas": snap["zonas"]
+    }
+    if daily_archive and daily_archive[-1].get("day") == day_key:
+        daily_archive[-1] = daily_rec
+    else:
+        daily_archive.append(daily_rec)
+
+    hist_out = {
+        "ok": True,
+        "version": "bolsa_v3_binance",
+        "updatedAt": now_iso,
+        "totalSnapshots": len(snapshots),
+        "totalDays": len(daily_archive),
+        "snapshots": snapshots,
+        "daily_archive": daily_archive,
+        "price_events": price_events,
+        "tracked": tracked
+    }
+    with open(hist_path, "w", encoding="utf-8") as f:
+        json.dump(hist_out, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"OK {hist_path}: snapshots={len(snapshots)} events={len(price_events)} tracked={len(tracked)}")
+
 def main():
     t0 = time.time()
     postes, sorted_keys = load_postes()
@@ -683,6 +812,7 @@ def main():
     with open("mercado_bauru.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
     print("OK mercado_bauru.json:", payload["stats"])
+    update_bolsa_history(payload, unique_items)
 
 if __name__ == "__main__":
     main()
