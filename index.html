@@ -27058,19 +27058,25 @@
   let remoteCondosLoaded = false;
   document.addEventListener("DOMContentLoaded", () => {
     bootV984();
+    const admList = document.getElementById("adminImoveisList");
+    if (admList && typeof MutationObserver !== "undefined") {
+      new MutationObserver(() => { setTimeout(injectDuplicateLaunchCleaner, 120); }).observe(admList, { childList: true });
+    }
   });
   setTimeout(bootV984, 650);
   const injectDuplicateLaunchCleaner = () => {
-    const tab = document.getElementById("tabImoveis");
-    if (!tab) return;
+    const listEl = document.getElementById("adminImoveisList");
+    if (!listEl || !listEl.parentElement) return;
     const oldBar = document.getElementById("v991CleanupBar");
-    const props = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
-    // Detecta APENAS lotes virtuais que foram gravados por engano na aba IMOVEIS (possuem id IMV_... e código HM-/G3-/TC-/GDX-/NV-)
-    const dupes = props.filter(p => {
-      if (!p) return false;
-      const cid = String(p.id || "");
+    const pool = (window.state && Array.isArray(window.state.adminProperties) && window.state.adminProperties.length)
+      ? window.state.adminProperties
+      : ((window.state && Array.isArray(window.state.properties)) ? window.state.properties : []);
+
+    // Detecta lotes de lançamento (HM-, G3-, TC-, GDX-, NV-, VA-, MG-) que foram salvos por engano na aba IMOVEIS (manuais/proprietários)
+    const dupes = pool.filter(p => {
+      if (!p || p.isLancamento || p.isLancamentoVirtual || p.isTabelaConstrutora) return false;
       const cod = String(p.codigo || "").toUpperCase().trim();
-      return cid.startsWith("IMV_") && /^(HM|G3|TC|GDX|NV|VA|MG)[-_]/.test(cod);
+      return /^(HM|G3|TC|GDX|NV|VA|MG)[-_]/.test(cod);
     });
     if (!dupes.length) { if (oldBar) oldBar.remove(); return; }
 
@@ -27078,8 +27084,8 @@
     if (!bar) {
       bar = document.createElement("div");
       bar.id = "v991CleanupBar";
-      bar.style.cssText = "margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.55);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
-      tab.insertBefore(bar, tab.firstChild);
+      bar.style.cssText = "margin:10px 0 12px;padding:12px 14px;border-radius:16px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.65);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
+      listEl.parentElement.insertBefore(bar, listEl);
     }
     bar.innerHTML =
       '<div><strong style="color:#fca5a5;font-size:0.86rem;">🧹 ' + dupes.length + ' lotes de lançamento duplicados na planilha</strong>' +
