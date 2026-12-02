@@ -826,6 +826,188 @@ def render_bairro_page(b_obj, b_slug, props_here, neighbor_links):
 {_seo_footer()}
 </body></html>"""
 
+def render_category_hub_page(hub, matched_items, all_hubs, today):
+    slug = hub["slug"]
+    page_url = f"{SITE_URL}/{slug}/"
+    title = hub["title"]
+    desc = hub["desc"][:160]
+    h1 = hub["h1"]
+    intro = hub["intro"]
+
+    list_elements = []
+    cards = []
+    if hub.get("is_launches"):
+        for idx, lk in enumerate(CONDO_META.keys(), 1):
+            m = CONDO_META[lk]
+            lp = m.get("lp") or "/"
+            lp_full = lp if lp.startswith("http") else f"{SITE_URL}{lp}"
+            m3d = m.get("mapa3d") or ""
+            m3d_full = m3d if m3d.startswith("http") else (f"{SITE_URL}{m3d}" if m3d else "")
+            cnt = sum(1 for _, it, _, _ in matched_items if _norm_txt(m["nome"].split("—")[0]) in _norm_txt(str(it.get("bairro") or "")))
+            badge = f"{cnt} unidades/lotes" if cnt > 0 else m.get("regiao", "Bauru / Região")
+            cards.append(
+                f'<div class="mini" style="display:flex;flex-direction:column;justify-content:space-between;gap:6px;">'
+                f'<div><strong style="display:block;margin-bottom:4px;">{html.escape(m["nome"])}</strong>'
+                f'<span style="font-size:.78rem;color:#94a3b8;display:block;">{html.escape(m.get("cidade","Bauru - SP"))} • {html.escape(badge)}</span>'
+                f'<p style="font-size:.78rem;color:#cbd5e1;margin:6px 0 0;line-height:1.4;">{html.escape(m.get("desc","")[:135])}...</p></div>'
+                f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">'
+                f'<a class="btn btn-g" style="padding:6px 10px;font-size:.74rem;" href="{html.escape(lp_full)}">Ver Página Oficial</a>'
+                + (f'<a class="btn btn-e" style="padding:6px 10px;font-size:.74rem;" href="{html.escape(m3d_full)}">Mapa 3D</a>' if m3d_full and m3d_full != lp_full else '')
+                + f'</div></div>'
+            )
+            list_elements.append({"@type": "ListItem", "position": idx, "name": m["nome"], "url": lp_full})
+    else:
+        for idx, (islug, it, _, _) in enumerate(matched_items[:36], 1):
+            it_title = clean_mojibake(it.get("titulo") or make_seo_title(it))
+            hide_p = bool(it.get("hidePrice"))
+            val = 0 if hide_p else float(it.get("valor") or it.get("valorAVista") or 0)
+            price_str = "Sob Consulta (Private)" if hide_p else (brl(val) if val > 0 else "Consulte")
+            bairro_str = clean_mojibake(str(it.get("bairro") or "Bauru - SP"))
+            area = float(it.get("area") or it.get("areaTotal") or 0)
+            area_str = f" • {area:g} m²" if area > 0 else ""
+            p_img = str(it.get("cover") or "")
+            u_url = f"{SITE_URL}/imovel/{islug}/"
+            cards.append(
+                f'<a class="mini" href="{u_url}">'
+                + (f'<img src={json.dumps(p_img)} alt={json.dumps(it_title)} loading="lazy">' if p_img and not p_img.startswith("data:") else '')
+                + f'<strong>{html.escape(it_title)}</strong>'
+                + f'<span style="font-size:.76rem;color:#94a3b8;display:block;margin:2px 0;">{html.escape(bairro_str)}{html.escape(area_str)}</span>'
+                + f'<span style="color:#34D399;font-weight:800;">{html.escape(price_str)}</span></a>'
+            )
+            list_elements.append({"@type": "ListItem", "position": idx, "name": it_title, "url": u_url})
+
+    grid_block = (
+        f'<section class="card"><h2>📌 Opções Selecionadas ({len(matched_items) if not hub.get("is_launches") else len(CONDO_META)} disponíveis)</h2><div class="grid">{"".join(cards)}</div></section>'
+        if cards else
+        f'<section class="card"><h2>📌 Catálogo Atualizado Ao Vivo</h2><p style="font-size:.88rem;color:#cbd5e1;">Confira todas as unidades atualizadas em tempo real no catálogo oficial da GUILD IMOB.</p><a class="btn btn-g" href="{SITE_URL}/">🔍 Abrir Catálogo Completo</a></section>'
+    )
+
+    ld_collection = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": h1,
+        "description": desc,
+        "url": page_url,
+        "mainEntity": {"@type": "ItemList", "itemListElement": list_elements[:20]}
+    }
+    other_links = "".join(
+        f'<a class="nb" href="{SITE_URL}/{h["slug"]}/">{html.escape(h["short"])}</a>'
+        for h in all_hubs if h["slug"] != slug
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(desc)}">
+  <link rel="canonical" href="{html.escape(page_url)}">
+{FAVICON_HEAD}
+  <meta property="og:type" content="website"><meta property="og:site_name" content="GUILD IMOB">
+  <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
+  <meta property="og:url" content="{html.escape(page_url)}"><meta property="og:image" content="{SITE_URL}/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <script type="application/ld+json">{json.dumps(ld_collection, ensure_ascii=False)}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
+  <style>{BASE_SEO_CSS}</style>
+</head><body>
+{_seo_header()}
+<main>
+  <div class="bc"><a href="{SITE_URL}/">GUILD IMOB</a> › {html.escape(hub["short"])}</div>
+  <section class="card">
+    <h1>{html.escape(h1)}</h1>
+    <p style="font-size:.9rem;color:#cbd5e1;">{html.escape(intro)}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <a class="btn btn-g" href="{SITE_URL}/">🏛️ Abrir Vitrine Interativa</a>
+      <a class="btn btn-e" href="{SITE_URL}/quanto-vale-meu-imovel-bauru.html">💰 Avaliar Imóvel</a>
+      <a class="btn btn-e" href="{SITE_URL}/simulador-permuta-bauru.html">🔄 Simulador de Permuta</a>
+    </div>
+  </section>
+  {grid_block}
+  <section class="card">
+    <h2>🧭 Outras Categorias em Bauru e Piratininga</h2>
+    <div class="pills">{other_links}</div>
+  </section>
+</main>
+{_seo_footer()}
+</body></html>"""
+
+CATEGORY_HUBS = [
+    {
+        "slug": "lancamentos-imobiliarios-bauru",
+        "short": "Lançamentos em Bauru",
+        "title": "Lançamentos Imobiliários em Bauru e Piratininga | GUILD IMOB",
+        "h1": "Lançamentos Imobiliários em Bauru e Região (2026)",
+        "desc": "Explore os principais lançamentos em Bauru e Piratininga: Harmonis, City Towers Two, City Mall, Terracota, Guestier, Villa Dumont e mais.",
+        "intro": "Curadoria oficial dos principais condomínios fechados, apartamentos de alto padrão e centros comerciais em Bauru e Piratininga com atendimento Private e mapas 3D interativos.",
+        "is_launches": True,
+    },
+    {
+        "slug": "apartamentos-a-venda-bauru",
+        "short": "Apartamentos em Bauru",
+        "title": "Apartamentos à Venda em Bauru - SP | GUILD IMOB",
+        "h1": "Apartamentos à Venda em Bauru - SP",
+        "desc": "Apartamentos à venda em Bauru na Zona Sul, Vila Aviação, Jardim Estoril e frente à UNESP. Plantas de 1 a 4 suítes com financiamento facilitado.",
+        "intro": "Seleção atualizada de apartamentos prontos e na planta em Bauru com plantas detalhadas, simulação de financiamento e atendimento direto.",
+        "filter": lambda it: "apartamento" in _norm_txt(str(it.get("tipo") or it.get("titulo") or "")) or "studio" in _norm_txt(str(it.get("titulo") or "")) or "duplex" in _norm_txt(str(it.get("titulo") or "")) and "casa" not in _norm_txt(str(it.get("titulo") or "")),
+    },
+    {
+        "slug": "apartamento-alto-padrao-bauru",
+        "short": "Alto Padrão Bauru",
+        "title": "Apartamentos de Alto Padrão em Bauru - SP | GUILD IMOB",
+        "h1": "Apartamentos de Alto Padrão à Venda em Bauru",
+        "desc": "Apartamentos de alto padrão e coberturas em Bauru: City Towers Two, Lafite, New Valley e mais na Zona Sul e Vila Aviação.",
+        "intro": "Unidades exclusivas de alto padrão em Bauru com lazer completo, varanda gourmet, múltiplas suítes e curadoria Private GUILD IMOB.",
+        "filter": lambda it: ("apartamento" in _norm_txt(str(it.get("tipo") or it.get("titulo") or "")) or "cobertura" in _norm_txt(str(it.get("titulo") or ""))) and (bool(it.get("hidePrice")) or float(it.get("valor") or 0) >= 650000 or "city towers" in _norm_txt(str(it.get("bairro") or "")) or "lafite" in _norm_txt(str(it.get("bairro") or ""))),
+    },
+    {
+        "slug": "casas-a-venda-bauru",
+        "short": "Casas em Bauru",
+        "title": "Casas e Sobrados à Venda em Bauru e Condomínios | GUILD IMOB",
+        "h1": "Casas e Sobrados à Venda em Bauru e Região",
+        "desc": "Casas térreas, sobrados e casas duplex em condomínio fechado e bairros nobres de Bauru e Piratininga com avaliação e permuta.",
+        "intro": "Casas selecionadas em Bauru e condomínios da região com documentação verificada, opção de permuta e simulação de financiamento.",
+        "filter": lambda it: "casa" in _norm_txt(str(it.get("tipo") or it.get("titulo") or "")) or "sobrado" in _norm_txt(str(it.get("tipo") or it.get("titulo") or "")),
+    },
+    {
+        "slug": "terrenos-em-condominio-bauru",
+        "short": "Terrenos em Condomínio",
+        "title": "Terrenos em Condomínio Fechado em Bauru - SP | GUILD IMOB",
+        "h1": "Terrenos e Lotes em Condomínio Fechado em Bauru",
+        "desc": "Lotes e terrenos em condomínio fechado em Bauru: Harmonis, Terracota, Villa Dumont e mais com mapas 3D interativos.",
+        "intro": "Lotes residenciais em condomínios fechados de Bauru e região com tabela atualizada, fluxo parcelado direto e implantação 3D.",
+        "filter": lambda it: ("terreno" in _norm_txt(str(it.get("tipo") or it.get("titulo") or "")) or "lote" in _norm_txt(str(it.get("tipo") or it.get("titulo") or ""))) and "piratininga" not in _norm_txt(str(it.get("cidade") or "")),
+    },
+    {
+        "slug": "terrenos-a-venda-piratininga",
+        "short": "Terrenos Piratininga",
+        "title": "Terrenos à Venda em Piratininga - SP (Condomínios) | GUILD IMOB",
+        "h1": "Terrenos e Lotes à Venda em Piratininga - SP",
+        "desc": "Terrenos em condomínio fechado em Piratininga - SP: Destino Guestier, Villa de León I e II a 7 minutos da Zona Sul de Bauru.",
+        "intro": "Lotes e casas em condomínios fechados em Piratininga no eixo da Zona Sul de Bauru, com clube completo e segurança 24h.",
+        "filter": lambda it: "piratininga" in _norm_txt(str(it.get("cidade") or "") + " " + str(it.get("bairro") or "")),
+    },
+    {
+        "slug": "lojas-para-alugar-bauru",
+        "short": "Lojas para Alugar",
+        "title": "Lojas e Salas Comerciais para Alugar ou Comprar em Bauru | GUILD IMOB",
+        "h1": "Lojas e Pontos Comerciais em Bauru - SP",
+        "desc": "Lojas comerciais e salas corporativas em Bauru: City Mall (antigo Clube Luso) e New Valley Office na Zona Sul.",
+        "intro": "Pontos comerciais estratégicos e salas corporativas em Bauru para operação própria ou investimento com alto fluxo na Zona Sul.",
+        "filter": lambda it: any(w in _norm_txt(str(it.get("tipo") or "") + " " + str(it.get("titulo") or "") + " " + str(it.get("bairro") or "")) for w in ("comercial", "loja", "sala", "mall", "locacao")),
+    },
+    {
+        "slug": "imoveis-permuta-bauru",
+        "short": "Imóveis com Permuta",
+        "title": "Imóveis que Aceitam Permuta e Veículo em Bauru | GUILD IMOB",
+        "h1": "Imóveis com Estudo de Permuta e Carro na Entrada em Bauru",
+        "desc": "Encontre imóveis em Bauru que estudam permuta por casa, apartamento, terreno ou veículo pela Tabela FIPE.",
+        "intro": "Oportunidades selecionadas em Bauru e Piratininga com flexibilidade de negociação, uso de veículo FIPE e simulador de permuta.",
+        "filter": lambda it: "permuta" in _norm_txt(str(it.get("descricao") or "") + " " + str(it.get("titulo") or "")) or float(it.get("valor") or 0) > 0,
+    },
+]
+
 def main(offline_test=False):
     if offline_test:
         payload = {"ok": True, "imoveis": [], "lancamentosLive": {}, "mercadoRegional": {"bairros": {}}}
@@ -959,8 +1141,8 @@ def main(offline_test=False):
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
         f'  <url><loc>{SITE_URL}/</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>'
     ]
-    SKIP_ROOT = {"index.html", "anunciar-imovel-bauru.html", "preco-m2-bauru.html", "simulador-financiamento-bauru.html"}
-    LAUNCH_PAGES = {"harmonis-bauru.html", "guestier-3-bauru.html", "mercadao-gourmet-bauru.html", "guestier-duplex-bauru.html", "new-valley-bild-bauru.html", "terracota-bauru.html", "vitta-azure-bauru.html", "lafite-bauru.html", "bllis-bauru.html", "unic-bauru.html", "villa-dumont-bauru.html", "villa-de-leon-bauru.html", "villa-de-leon-2-bauru.html", "city-towers-bauru.html", "city-towers-two-bauru.html", "city-mall-bauru.html", "dossie-contestacao-condominios.html", "dossie-contestacao-bairros.html"}
+    SKIP_ROOT = {"index.html", "anunciar-imovel-bauru.html", "preco-m2-bauru.html", "simulador-financiamento-bauru.html", "dossie-contestacao-condominios.html", "dossie-contestacao-bairros.html", "auditoria-guildimob.html", "arquitetura-evolucao-guildimob.html"}
+    LAUNCH_PAGES = {"harmonis-bauru.html", "guestier-3-bauru.html", "mercadao-gourmet-bauru.html", "guestier-duplex-bauru.html", "new-valley-bild-bauru.html", "terracota-bauru.html", "vitta-azure-bauru.html", "lafite-bauru.html", "bllis-bauru.html", "unic-bauru.html", "villa-dumont-bauru.html", "villa-de-leon-bauru.html", "villa-de-leon-2-bauru.html", "city-towers-bauru.html", "city-towers-two-bauru.html", "city-mall-bauru.html"}
     for root_fn in sorted(os.listdir(".")):
         low = root_fn.lower()
         if low.endswith(".html") and low not in SKIP_ROOT and not low.startswith(("copiar_", "preview_", "google")):
@@ -989,11 +1171,26 @@ def main(offline_test=False):
             f.write(render_bairro_page(b_obj, b_slug, props_here, neighbors))
         xml_lines.append(f'  <url><loc>{SITE_URL}/bairros/{b_slug}.html</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>0.88</priority></url>')
 
+    # Gera páginas-hub estáticas de Categorias e Lançamentos em Bauru/Piratininga
+    for hub in CATEGORY_HUBS:
+        hslug = hub["slug"]
+        if os.path.exists(hslug):
+            shutil.rmtree(hslug)
+        os.makedirs(hslug, exist_ok=True)
+        if hub.get("is_launches"):
+            matched = items
+        else:
+            flt = hub["filter"]
+            matched = [tup for tup in items if flt(tup[1])]
+        with open(os.path.join(hslug, "index.html"), "w", encoding="utf-8") as f:
+            f.write(render_category_hub_page(hub, matched, CATEGORY_HUBS, today))
+        xml_lines.append(f'  <url><loc>{SITE_URL}/{hslug}/</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>')
+
     xml_lines.append("</urlset>")
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write("\n".join(xml_lines) + "\n")
 
-    print(f"SUCCESS V4.0: {len(items)} imóveis/lotes (Anti-Duplicação 5 camadas) + {len(valid_bairros)} páginas de bairros + sitemap.xml ({len(xml_lines)-3} URLs) gerados!")
+    print(f"SUCCESS V4.2: {len(items)} imóveis/lotes (Anti-Duplicação 5 camadas) + {len(valid_bairros)} bairros + {len(CATEGORY_HUBS)} hubs de categoria + sitemap.xml ({len(xml_lines)-3} URLs) gerados!")
 
 if __name__ == "__main__":
     import sys
