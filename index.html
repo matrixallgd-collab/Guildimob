@@ -6734,7 +6734,8 @@
         id: "citytowers",
         condoKey: "citytowers",
         nome: "City Towers One — Z Incorporações (Altíssimo Padrão)",
-        categoriaEmpreendimento: "VERTICAL",
+        categoriaEmpreendimento: "APARTAMENTO",
+        isVertical: true,
         cidade: "Bauru - SP",
         status: "LANCAMENTO",
         descontoAvistaPct: 5,
@@ -6748,7 +6749,8 @@
         id: "citytowerstwo",
         condoKey: "citytowerstwo",
         nome: "City Towers Two — Z Incorporações (Altíssimo Padrão)",
-        categoriaEmpreendimento: "VERTICAL",
+        categoriaEmpreendimento: "APARTAMENTO",
+        isVertical: true,
         cidade: "Bauru - SP",
         regiao: "Zona Sul — Antigo Clube Luso-Brasileiro (Rua Gustavo Maciel)",
         destaques: ["Pronto para Morar", "Coberturas Duplex 259 m² c/ SPA", "Gardens até 373 m²", "Decorado 15-B • Private"],
@@ -6761,6 +6763,7 @@
         condoKey: "citymall2",
         nome: "City Mall Bauru — Fases 1 e 2 (Locação Comercial)",
         categoriaEmpreendimento: "COMERCIAL",
+        isVertical: true,
         cidade: "Bauru - SP",
         regiao: "Zona Sul — Rua Gustavo Maciel ↔ Av. Getúlio Vargas",
         destaques: ["8 Lojas Disponíveis (Fases 1+2)", "167 a 395 m² • Layout Flexível", "74+ Vagas Rotativas", "Locação Corporativa B2B"],
@@ -7595,18 +7598,19 @@
         const maqUrl = cfg.maqueteUrl || resolveMapa3dUrlForProperty({ bairro: cfg.nome, titulo: cfg.nome }, key) || "";
         const minAvista = lots.length ? Math.min(...lots.map(x => x.valorAVista || x.valor || 0)) : 0;
         const catCode = String(cfg.categoriaEmpreendimento || (cfg.isVertical ? "APARTAMENTO" : "CONDOMINIO_FECHADO")).toUpperCase();
-        const isVertCat = Boolean(cfg.isVertical || catCode === "APARTAMENTO" || catCode === "COMERCIAL" || catCode === "CONDOMINIO_CASAS");
+        const isVertCat = Boolean(cfg.isVertical || catCode === "APARTAMENTO" || catCode === "VERTICAL" || catCode === "COMERCIAL" || catCode === "CONDOMINIO_CASAS");
         const catLabelMap = {
-          APARTAMENTO: "🏢 Apartamentos",
+          APARTAMENTO: "🏢 Residencial Vertical",
+          VERTICAL: "🏢 Residencial Vertical",
           CONDOMINIO_CASAS: "🏡 Condomínio de Casas",
           CONDOMINIO_FECHADO: "🏰 Condomínio Fechado",
           LOTEAMENTO_FECHADO: "🌳 Loteamento Fechado",
           LOTEAMENTO_ABERTO: "🗺️ Loteamento Aberto",
-          COMERCIAL: "🏬 Comercial"
+          COMERCIAL: "🏬 Open Mall Comercial"
         };
-        const catBadge = catLabelMap[catCode] || (isVertCat ? "🏢 Apartamentos" : "🏰 Condomínio");
-        const unitWord = catCode === "CONDOMINIO_CASAS" ? "casas" : (isVertCat ? "unidades" : "lotes");
-        const btnWord = catCode === "CONDOMINIO_CASAS" ? "Ver Casas" : (isVertCat ? "Ver Unidades" : "Ver Lotes");
+        const catBadge = catLabelMap[catCode] || (isVertCat ? "🏢 Residencial Vertical" : "🏰 Condomínio");
+        const unitWord = isVertCat ? "unidades disponíveis" : "lotes";
+        const btnWord = isVertCat ? "Ver Unidades" : "Ver Lotes";
         const isReal3D = maqUrl && !maqUrl.endsWith(".html");
         const topBadgeTxt = isReal3D ? "🎮 Abrir Maquete 3D" : "🏢 Ver Página Oficial";
         const sideBtnTxt = isReal3D ? "3D ↗" : "Página ↗";
@@ -8448,7 +8452,7 @@
 
         // Fileira dedicada de Lançamentos posicionada mais abaixo na rolagem
         if (launchesActive.length) {
-          rows.push({ title: "🚀 Lançamentos & Condomínios", sub: launchesActive.length + " lotes disponíveis", items: launchesActive.slice(0, ROW_LIMIT), total: launchesActive.length, filter: "LANCAMENTO" });
+          rows.push({ title: "🚀 Lançamentos & Condomínios", sub: launchesActive.length + " unidades e lotes disponíveis", items: launchesActive.slice(0, ROW_LIMIT), total: launchesActive.length, filter: "LANCAMENTO" });
         }
 
         htmlOut += rows.map(r => `
@@ -12017,7 +12021,7 @@
               <div style="font-size:0.78rem;color:var(--text-secondary);">📍 ${escapeHtml(cfg.cidade || "Bauru - SP")} ${minAvista ? `• A partir de <strong style="color:#6ee7b7;">${formatBRL(minAvista)} à vista</strong> (-${cfg.descontoAvistaPct || 0}%)` : ""}</div>
               <p style="font-size:0.78rem;color:var(--text-muted);margin:0;line-height:1.4;">${escapeHtml(cfg.descricaoBase || "")}</p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px;">
-                <button type="button" class="btn-gold" data-view-launch="${escapeHtml(key)}" style="flex:1;">🔎 ${(cfg.isVertical || cfg.categoriaEmpreendimento === "APARTAMENTO") ? "Ver Unidades" : "Ver Lotes"} (${lots.length})</button>
+                <button type="button" class="btn-gold" data-view-launch="${escapeHtml(key)}" style="flex:1;">🔎 ${(cfg.isVertical || cfg.categoriaEmpreendimento === "APARTAMENTO" || cfg.categoriaEmpreendimento === "VERTICAL" || cfg.categoriaEmpreendimento === "COMERCIAL" || cfg.categoriaEmpreendimento === "CONDOMINIO_CASAS") ? "Ver Unidades" : "Ver Lotes"} (${lots.length})</button>
                 ${plantaUrl || CONDO_PLANTAS_B64[key] ? `<button type="button" class="btn-glass" data-dl-launch-planta="${escapeHtml(key)}" title="Planta Baixa">🗺️ Planta</button>` : ""}
                 ${ebookUrl ? `<a class="btn-glass" href="${escapeHtml(ebookUrl)}" target="_blank" rel="noopener">📖 E-book</a>` : ""}
                 ${cfg.maqueteUrl ? `<a class="btn-glass" href="${escapeHtml(cfg.maqueteUrl)}" target="_blank" rel="noopener">${cfg.maqueteUrl.endsWith(".html") ? "🏢 Página" : "🎮 3D"}</a>` : ""}
