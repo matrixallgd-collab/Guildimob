@@ -960,7 +960,7 @@ def main(offline_test=False):
         f'  <url><loc>{SITE_URL}/</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>'
     ]
     SKIP_ROOT = {"index.html", "anunciar-imovel-bauru.html", "preco-m2-bauru.html", "simulador-financiamento-bauru.html"}
-    LAUNCH_PAGES = {"harmonis-bauru.html", "guestier-3-bauru.html", "mercadao-gourmet-bauru.html", "guestier-duplex-bauru.html", "new-valley-bild-bauru.html", "terracota-bauru.html", "vitta-azure-bauru.html", "lafite-bauru.html", "bllis-bauru.html", "unic-bauru.html", "villa-dumont-bauru.html", "villa-de-leon-bauru.html", "villa-de-leon-2-bauru.html", "city-towers-bauru.html", "city-towers-two-bauru.html", "city-mall-bauru.html", "dossie-contestacao-condominios.html"}
+    LAUNCH_PAGES = {"harmonis-bauru.html", "guestier-3-bauru.html", "mercadao-gourmet-bauru.html", "guestier-duplex-bauru.html", "new-valley-bild-bauru.html", "terracota-bauru.html", "vitta-azure-bauru.html", "lafite-bauru.html", "bllis-bauru.html", "unic-bauru.html", "villa-dumont-bauru.html", "villa-de-leon-bauru.html", "villa-de-leon-2-bauru.html", "city-towers-bauru.html", "city-towers-two-bauru.html", "city-mall-bauru.html", "dossie-contestacao-condominios.html", "dossie-contestacao-bairros.html"}
     for root_fn in sorted(os.listdir(".")):
         low = root_fn.lower()
         if low.endswith(".html") and low not in SKIP_ROOT and not low.startswith(("copiar_", "preview_", "google")):
