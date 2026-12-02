@@ -136,6 +136,22 @@ CONDO_META = {
         "lazer": ["Piscinas Adulto e Infantil", "Salão de Festas", "Academia Panorâmica", "Quadras Esportivas", "Pet Place", "Portaria Biométrica 24h"],
         "pois": []
     },
+    "citytowerstwo": {
+        "nome": "City Towers Two — Z Incorporações (Altíssimo Padrão)", "cidade": "Bauru - SP", "categoria": "APARTAMENTO",
+        "lp": "/city-towers-two-bauru.html", "mapa3d": "/city-towers-two-bauru.html",
+        "regiao": "Zona Sul — Antigo Clube Luso-Brasileiro (Rua Gustavo Maciel / Rua Luso-Brasileira)",
+        "desc": "Condomínio residencial de altíssimo padrão pronto para morar no Complexo Mixed-Use City Towers na Zona Sul de Bauru. Coberturas Duplex 259,02 m² com SPA, Gardens até 373,88 m², Apartamento Decorado 15-B e lazer All Inclusive com 29+ itens.",
+        "itens": ["Pronto para Morar", "Porcelanato Portinari & Metais Deca", "Persianas Elétricas & Automação", "Ponto Individual Carro Elétrico", "Espaço Wellness + Beach Tennis + Wine Bar", "Depósito Privativo c/ Matrícula Independente"],
+        "pois": []
+    },
+    "citymall2": {
+        "nome": "City Mall Bauru — Fase 2 (Locação Comercial)", "cidade": "Bauru - SP", "categoria": "COMERCIAL",
+        "lp": "/city-mall-bauru.html", "mapa3d": "/city-mall-bauru.html",
+        "regiao": "Zona Sul — Rua Gustavo Maciel esquina Rua Wilson Monteiro Bonato (Antigo Clube Luso)",
+        "desc": "Open Mall comercial de altíssimo padrão no Complexo City Towers Bauru. Lojas de 167,84 m² a 395,88 m² com layouts flexíveis (5 lojas ou 3 flagships), calçadão de 5 metros, 37 vagas cobertas no subsolo e público cativo de +600 unidades.",
+        "itens": ["Open Mall Mixed-Use", "Calçadão Frontal de 5 Metros", "37 Vagas Cobertas Rotativas", "Layout Flexível 5 Lojas ou 3 Flagships", "Público Cativo +500 Aptos & City Offices"],
+        "pois": []
+    },
     "citytowers": {
         "nome": "City Towers One — Z Incorporações (Altíssimo Padrão)", "cidade": "Bauru - SP", "categoria": "APARTAMENTO",
         "lp": "/city-towers-bauru.html", "mapa3d": "/city-towers-bauru.html",
@@ -365,7 +381,7 @@ def build_unique_launch_item(k, meta, lot, idx_in_condo, cohort_stats, neighbor_
         titulo = str(lot.get("customTitle"))
     if lot.get("customDesc"):
         desc = str(lot.get("customDesc"))
-    if lot.get("hidePrice") or k == "citytowers":
+    if lot.get("hidePrice") or k in ("citytowers", "citytowerstwo", "citymall2"):
         val = 0
         val_av = 0
     _tipo_ov = str(lot.get("tipo") or "").strip()
@@ -944,7 +960,7 @@ def main(offline_test=False):
         f'  <url><loc>{SITE_URL}/</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>'
     ]
     SKIP_ROOT = {"index.html", "anunciar-imovel-bauru.html", "preco-m2-bauru.html", "simulador-financiamento-bauru.html"}
-    LAUNCH_PAGES = {"harmonis-bauru.html", "guestier-3-bauru.html", "mercadao-gourmet-bauru.html", "guestier-duplex-bauru.html", "new-valley-bild-bauru.html", "terracota-bauru.html", "vitta-azure-bauru.html", "lafite-bauru.html", "bllis-bauru.html", "unic-bauru.html", "villa-dumont-bauru.html", "villa-de-leon-bauru.html", "villa-de-leon-2-bauru.html", "city-towers-bauru.html"}
+    LAUNCH_PAGES = {"harmonis-bauru.html", "guestier-3-bauru.html", "mercadao-gourmet-bauru.html", "guestier-duplex-bauru.html", "new-valley-bild-bauru.html", "terracota-bauru.html", "vitta-azure-bauru.html", "lafite-bauru.html", "bllis-bauru.html", "unic-bauru.html", "villa-dumont-bauru.html", "villa-de-leon-bauru.html", "villa-de-leon-2-bauru.html", "city-towers-bauru.html", "city-towers-two-bauru.html", "city-mall-bauru.html"}
     for root_fn in sorted(os.listdir(".")):
         low = root_fn.lower()
         if low.endswith(".html") and low not in SKIP_ROOT and not low.startswith(("copiar_", "preview_", "google")):
