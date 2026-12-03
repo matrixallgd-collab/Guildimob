@@ -28865,5 +28865,206 @@
     #adminModal .v6-subtab, #adminModal .v6-pill, #adminModal .v6-back-hub-btn { white-space: nowrap !important; }
     #adminModal .v6-back-hub-bar { flex-wrap: wrap !important; }
   </style>
+
+  <style id="guild-v112-security-css">
+    /* V11.2 — Escudo Anti-Bot & App Radar de Segurança no Painel Master */
+    .guild-hp-trap { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; tab-index: -1; }
+    .gsec-master-bar {
+      margin: 12px 0; padding: 12px 14px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.92));
+      border: 1px solid rgba(56,189,248,0.40); color: #F8FAFC;
+    }
+    .gsec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gsec-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    @media (min-width: 600px) { .gsec-kpis { grid-template-columns: repeat(4, 1fr); } }
+    .gsec-kpi { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 8px; text-align: center; }
+    .gsec-kpi strong { display: block; font-size: 18px; color: #38BDF8; }
+    .gsec-kpi span { font-size: 10.5px; color: #94A3B8; }
+    .gsec-log { margin-top: 10px; max-height: 180px; overflow-y: auto; font-size: 11px; display: grid; gap: 5px; }
+    .gsec-item { padding: 6px 8px; border-radius: 8px; background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.28); color: #FECACA; }
+    .gsec-item.ok { background: rgba(34,197,94,0.10); border-color: rgba(34,197,94,0.30); color: #BBF7D0; }
+    .gsec-btn {
+      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+      background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #7DD3FC;
+    }
+  </style>
+  <script id="guild-v112-security-shield-js">
+    (function(){
+      'use strict';
+      const LOG_KEY = 'guild_security_radar_v1';
+      const ALLOWED_HOSTS = ['guildimob.com','fonts.googleapis.com','fonts.gstatic.com','www.googletagmanager.com','www.google-analytics.com','www.youtube.com','www.youtube-nocookie.com','unpkg.com','cdnjs.cloudflare.com','cdn.jsdelivr.net','script.google.com','script.googleusercontent.com','parallelum.com.br','viacep.com.br','ipapi.co'];
+      const loadLogs = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch(e){ return []; } };
+      const saveLogs = arr => { try { localStorage.setItem(LOG_KEY, JSON.stringify(arr.slice(-100))); } catch(e){} };
+
+      function getOriginHint() {
+        const tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
+        const lang = navigator.language || '';
+        const isForeign = tz && !/America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Maceio|Santarem|Noronha)/i.test(tz);
+        return { tz: tz || 'Desconhecido', lang, isForeign };
+      }
+
+      function logThreat(type, target, detail) {
+        const hint = getOriginHint();
+        const entry = {
+          ts: new Date().toLocaleString('pt-BR'),
+          type, target, detail: String(detail || '').slice(0, 90),
+          tz: hint.tz, country: hint.isForeign ? ('Exterior (' + hint.tz + ')') : 'Brasil (' + hint.tz + ')',
+          foreign: hint.isForeign
+        };
+        const logs = loadLogs();
+        logs.unshift(entry);
+        saveLogs(logs);
+        // Enriquecimento opcional de país via ipapi.co (0 tokens IA, só em evento suspeito)
+        try {
+          fetch('https://ipapi.co/json/').then(r => r.ok ? r.json() : null).then(geo => {
+            if (geo && geo.country_name) {
+              const cur = loadLogs();
+              if (cur[0] && cur[0].ts === entry.ts) {
+                cur[0].country = geo.country_name + (geo.city ? ' · ' + geo.city : '');
+                cur[0].foreign = geo.country_code && geo.country_code !== 'BR';
+                saveLogs(cur);
+              }
+            }
+          }).catch(() => {});
+        } catch(e){}
+      }
+
+      // 1. Detecta bot Headless / WebDriver / XSS na URL no boot
+      try {
+        if (navigator.webdriver) logThreat('Bot Headless/WebDriver', 'Acesso Inicial', 'navigator.webdriver=true');
+        if (/<script|javascript:|onerror=|onload=/i.test(decodeURIComponent(location.search || ''))) {
+          logThreat('Tentativa XSS na URL', 'QueryString', location.search);
+        }
+      } catch(e){}
+
+      // 2. Injeta Honeypot invisível nos formulários públicos + trava anti-spam / XSS
+      const formCooldown = {};
+      function armForms() {
+        ['conciergeForm','leadForm','radarForm','captacaoForm','propostaForm'].forEach(fid => {
+          const form = document.getElementById(fid);
+          if (!form || form.dataset.gsecArmed) return;
+          form.dataset.gsecArmed = '1';
+          const hp = document.createElement('input');
+          hp.type = 'text'; hp.name = 'website_url_verify'; hp.className = 'guild-hp-trap'; hp.autocomplete = 'off'; hp.tabIndex = -1;
+          form.appendChild(hp);
+
+          form.addEventListener('submit', e => {
+            // Honeypot check
+            if (hp.value && hp.value.trim().length > 0) {
+              e.preventDefault(); e.stopImmediatePropagation();
+              logThreat('Bot Honeypot Bloqueado', fid, 'Campo oculto preenchido por bot');
+              return false;
+            }
+            // XSS payload check
+            const txt = Array.from(form.querySelectorAll('input,textarea')).map(el => el.value || '').join(' ');
+            if (/<script|javascript:|onerror\s*=|onload\s*=/i.test(txt)) {
+              e.preventDefault(); e.stopImmediatePropagation();
+              logThreat('Tentativa XSS em Formulário', fid, txt.slice(0, 60));
+              alert('Conteúdo inválido bloqueado pelo Escudo de Segurança.');
+              return false;
+            }
+            // Rate limit (Concierge: max 6/min; outros: 4s intervalo)
+            const now = Date.now();
+            if (fid === 'conciergeForm') {
+              const hist = (formCooldown[fid] || []).filter(t => now - t < 60000);
+              if (hist.length >= 6) {
+                e.preventDefault(); e.stopImmediatePropagation();
+                logThreat('Rajada IA / Rate Limit', 'Concierge IA', 'Excedeu 6 consultas/min (créditos protegidos)');
+                alert('Aguarde alguns segundos antes de enviar nova pergunta à IA.');
+                return false;
+              }
+              hist.push(now); formCooldown[fid] = hist;
+            } else {
+              if (formCooldown[fid] && (now - formCooldown[fid] < 4000)) {
+                e.preventDefault(); e.stopImmediatePropagation();
+                logThreat('Spam de Formulário', fid, 'Envio em rajada < 4s');
+                return false;
+              }
+              formCooldown[fid] = now;
+            }
+          }, true);
+        });
+      }
+
+      // 3. Varredura de Integridade em Tempo Real (DOM Scripts/Iframes vs Whitelist)
+      function runDomIntegrityScan() {
+        const suspect = [];
+        document.querySelectorAll('script[src], iframe[src]').forEach(el => {
+          const src = el.getAttribute('src') || '';
+          if (!/^https?:\/\//i.test(src)) return;
+          try {
+            const h = new URL(src).hostname.toLowerCase();
+            if (!ALLOWED_HOSTS.some(d => h === d || h.endsWith('.' + d))) {
+              suspect.push(el.tagName + ': ' + h);
+            }
+          } catch(e){}
+        });
+        return suspect;
+      }
+
+      // 4. Mini-App "Radar de Segurança & Bots" dentro do Painel Master (.master-only)
+      function renderSecurityAppInMaster() {
+        const sheet = document.querySelector('#adminModal .modal-sheet');
+        if (!sheet || !(window.state && state.authUser && state.authUser.role === 'MASTER')) return;
+        let box = document.getElementById('guildMasterSecurityApp');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'guildMasterSecurityApp';
+          box.className = 'gsec-master-bar master-only';
+          const hub = document.getElementById('v6MasterHub');
+          if (hub && hub.parentNode) hub.parentNode.insertBefore(box, hub.nextSibling);
+          else sheet.appendChild(box);
+        }
+        const logs = loadLogs();
+        const total = logs.length;
+        const foreignCount = logs.filter(l => l.foreign).length;
+        const botCount = logs.filter(l => /Bot|Rajada|Spam/i.test(l.type)).length;
+        const xssCount = logs.filter(l => /XSS/i.test(l.type)).length;
+        const byCountry = {};
+        logs.forEach(l => { byCountry[l.country] = (byCountry[l.country] || 0) + 1; });
+        const countrySummary = Object.keys(byCountry).length
+          ? Object.entries(byCountry).map(([k,v]) => `${k}: ${v}`).join(' · ')
+          : 'Nenhuma tentativa suspeita registrada neste navegador.';
+
+        box.innerHTML =
+          '<div class="gsec-head">' +
+            '<strong style="font-size:13.5px;color:#38BDF8;">🛡️ Radar de Segurança & Anti-Bot IA (0 tokens)</strong>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="gsec-btn" id="gsecBtnScan">🔍 Varrer Scripts Agora</button>' +
+              '<button type="button" class="gsec-btn" id="gsecBtnClear">🗑️ Limpar Log</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="gsec-kpis">' +
+            '<div class="gsec-kpi"><strong>' + total + '</strong><span>Bloqueios Reais</span></div>' +
+            '<div class="gsec-kpi"><strong>' + foreignCount + '</strong><span>Outros Países</span></div>' +
+            '<div class="gsec-kpi"><strong>' + botCount + '</strong><span>Bots / Rajada IA</span></div>' +
+            '<div class="gsec-kpi"><strong>' + xssCount + '</strong><span>Tentativas XSS</span></div>' +
+          '</div>' +
+          '<div style="font-size:11px;color:#CBD5E1;margin-top:8px;">🌍 Origens detectadas: ' + countrySummary + '</div>' +
+          '<div class="gsec-log" id="gsecLogList">' +
+            (logs.length
+              ? logs.slice(0, 12).map(l => '<div class="gsec-item"><strong>[' + l.ts + '] ' + l.type + '</strong> · ' + l.country + '<br>Alvo: ' + l.target + ' — ' + l.detail + '</div>').join('')
+              : '<div class="gsec-item ok">✅ Escudo ativo (Honeypot + Rate Limit + Anti-XSS). Nenhuma invasão detectada.</div>') +
+          '</div>';
+
+        box.querySelector('#gsecBtnScan').onclick = () => {
+          const bad = runDomIntegrityScan();
+          alert(bad.length ? ('⚠️ Domínios suspeitos encontrados:\n' + bad.join('\n')) : '✅ Varredura concluída: 100% dos scripts e iframes pertencem à lista branca oficial da GUILD IMOB!');
+        };
+        box.querySelector('#gsecBtnClear').onclick = () => { saveLogs([]); renderSecurityAppInMaster(); };
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        armForms();
+        const adminModal = document.getElementById('adminModal');
+        if (adminModal) {
+          new MutationObserver(() => {
+            if (adminModal.classList.contains('open')) renderSecurityAppInMaster();
+          }).observe(adminModal, { attributes: true, attributeFilter: ['class'] });
+        }
+      });
+      window.GuildSecurityShield = { scan: runDomIntegrityScan, getLogs: loadLogs, renderMasterApp: renderSecurityAppInMaster };
+    })();
+  </script>
 </body>
 </html>
