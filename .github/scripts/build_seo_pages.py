@@ -140,6 +140,12 @@ CONDO_META = {
         "lazer": ["Piscinas Adulto e Infantil", "Salão de Festas", "Academia Panorâmica", "Quadras Esportivas", "Pet Place", "Portaria Biométrica 24h"],
         "pois": []
     },
+    "nextlounge": {
+        "nome": "NEXT Lounge Home — Construtora Dinâmica (Bauru Shopping)", "cidade": "Bauru - SP", "categoria": "APARTAMENTO",
+        "lp": "/next-bauru.html", "mapa3d": "/next-bauru.html",
+        "regiao": "Jd. Infante Dom Henrique — Rua Dr. Sérvio Túlio Carrijo Coube, 3-18",
+        "bairros": ["Jardim Infante Dom Henrique", "Vila Universitária", "Jardim Estoril", "Zona Sul Bauru"]
+    },
     "yvyhome": {
         "nome": "YVY Home — Construtora Dinâmica (Vila Aviação)", "cidade": "Bauru - SP", "categoria": "APARTAMENTO",
         "lp": "/yvy-bauru.html?tab=home", "mapa3d": "/yvy-bauru.html?tab=home",
