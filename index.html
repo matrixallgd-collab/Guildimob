@@ -6590,7 +6590,7 @@
             bairro: cfg.nome,
             tipo: "Terreno",
             areaTerreno: Number(lot.m) || 0,
-            valor: Number(lot.v) || 0,
+            valor: Number(lot.v || lot.valor) || 0,
             valorAVista: Number(lot.va) || 0,
             status: isSold ? "VENDIDO" : "ATIVO",
             soldAt: soldAt,
@@ -6978,7 +6978,7 @@
           const desc = isVert
             ? [
                 `${unitLabel} — ${lot.t} (${formatBRDecimal(lot.m)} m² privativos).`,
-                lot.vagas ? `Garagem: ${lot.vagas} vaga(s) vinculada(s) + opção Valley Park por assinatura.` : `Estacionamento inteligente Valley Park por assinatura disponível.`,
+                lot.vagas ? `Garagem: ${lot.vagas} vaga(s) vinculada(s)${key === "newvalley" ? " + opção Valley Park por assinatura" : ""}.` : (key === "newvalley" ? `Estacionamento inteligente Valley Park por assinatura disponível.` : `Consulte condições de vaga.`),
                 `Valor de Tabela (Pré-Lançamento): ${formatBRL(lot.v)}`,
                 `Fluxo Oficial: ${lot.p || "8% Entrada + 47 Mensais + 3 Anuais + 60% Financiamento"}`,
                 "",
@@ -7004,7 +7004,7 @@
             titulo: lot.customTitle || `${cfg.nome} — ${unitLabel}`,
             tipo: isVert ? (lot.tipo || "Apartamento") : "Terreno",
             finalidade: "Venda",
-            bairro: key === "guestierduplex" ? "Destino Guestier" : (isVert ? "Vila Aviação" : cfg.nome),
+            bairro: ({guestierduplex:"Destino Guestier",mirandela:"Jardim Infante Dom Henrique",nextlounge:"Jardim Infante Dom Henrique",citytowers:"Jardim Estoril IV",citytowerstwo:"Jardim Estoril IV",citymall2:"Jardim Estoril IV",unic:"Jardim Colonial (Frente à UNESP)",villadumont:"Jardim Shangri-Lá",terracota:"Rodovia Marechal Rondon (Agudos/Bauru)"}[key]) || (isVert ? "Vila Aviação" : cfg.nome),
             condominio: cfg.nome,
             cidade: cfg.cidade || "Bauru - SP",
             valor: Number(lot.v) || 0,
@@ -10599,70 +10599,150 @@
     }
 
     function runNativeSmartConcierge(pedido) {
-      const low = pedido.toLowerCase();
+      const t0 = (typeof performance !== "undefined" ? performance.now() : 0);
+      const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const low = norm(pedido);
       const ativos = state.properties.filter(p => String(p.status || "ATIVO").toUpperCase() === "ATIVO" && !p.isSold48h);
 
-      // Extração inteligente de orçamento
+      // 1. Extração de orçamento e slots físicos
       let maxVal = 0;
-      const mMi = low.match(/(\d+(?:[.,]\d+)?)\s*(?:milh[õo]es|milh[ãa]o|mi\b)/);
+      const mMi = low.match(/(\d+(?:[.,]\d+)?)\s*(?:milhoes|milhao|mi\b)/);
       const mMil = low.match(/(\d+(?:[.,]\d+)?)\s*(?:mil\b|k\b)/);
       const mNum = low.match(/r\$\s*([\d.]+(?:,\d{2})?)/);
       if (mMi) maxVal = parseFloat(mMi[1].replace(",", ".")) * 1000000;
       else if (mMil) maxVal = parseFloat(mMil[1].replace(",", ".")) * 1000;
       else if (mNum) maxVal = parseBRNumber(mNum[1]);
 
-      // Extração de suítes/quartos e intenção
-      const mDorms = low.match(/(\d+)\s*(?:su[ií]tes?|quartos?|dorms?)/);
+      const mDorms = low.match(/(\d+)\s*(?:suites?|quartos?|dorms?)/);
       const minDorms = mDorms ? Number(mDorms[1]) : 0;
-      const wantsLaunch = /lan[çc]amento|construtora|sem juros|bal[ãa]o|entrada|tabela|parcelad/.test(low);
-      const wantsTerreno = /terreno|lote|construir|loteamento|harmonis|guestier/.test(low);
-      const wantsCasa = /casa|sobrado|t[ée]rrea|morar|pronta/.test(low);
-      const wantsAvista = /[àa] vista|desconto/.test(low);
 
-      const stop = new Set(["quero", "procuro", "busco", "preciso", "para", "com", "uma", "uns", "das", "dos", "que", "tem", "mais", "menos", "ate", "até", "valor", "imovel", "imóvel", "reais"]);
-      const terms = low.split(/[^a-zà-ú0-9]+/).filter(w => w.length > 2 && !stop.has(w));
+      // 2. Classificador Multi-Intenção (8 perfis)
+      const intents = {
+        SHORT_STAY: /airbnb|short.?stay|diaria|temporada|studio|compacto|duo|aluguel rapido|bauru shopping|unesp|usp|investir.*aluguel/.test(low),
+        UPSIDE_OBRA: /valorizac|na planta|lancamento|pre.?lanc|obra|curva|teto|ganho de capital|invest/.test(low),
+        MORADIA_PRONTO: /pronto|entregue|mudar|imediato|chave na mao|morar|familia|varanda grill/.test(low),
+        LOTE_CONDOMINIO: /terreno|lote|construir|loteamento|piratininga|harmonis|guestier|villa de leon|villa dumont|terracota/.test(low),
+        ALTO_PADRAO_VERT: /alto padrao|cobertura|garden|3 suites|private|decorado|bild|lafite|bllis|city towers|horizon/.test(low),
+        COMERCIAL_B2B: /sala|loja|mall|comercial|consultorio|escritorio|clinica|business|ponto/.test(low),
+        PERMUTA_FACIL: /permuta|troca|carro|fipe|entrada baixa|sem juros|balao|parcelad|direto/.test(low),
+        AVISTA: /a vista|desconto/.test(low)
+      };
+
+      // Mapa canônico condoKey -> THERMAL_PROJECTS
+      const thermalList = window.GUILD_THERMAL_PROJECTS || (typeof THERMAL_PROJECTS !== "undefined" ? THERMAL_PROJECTS : []);
+      const thermalById = {};
+      thermalList.forEach(tp => { thermalById[tp.id] = tp; });
+      const C2T = {
+        yvyhome: "yvy", yvybusiness: "yvy", yvymall: "yvy",
+        citytowers: "citytowers1", citytowerstwo: "citytowerstwo", citymall2: "citymall2",
+        villadeleon: "villadeleon", villadeleon2: "villadeleon",
+        mirandela: "parque_mirandela", nextlounge: "next_lounge"
+      };
+
+      const stop = new Set(["quero","procuro","busco","preciso","para","com","uma","uns","das","dos","que","tem","mais","menos","ate","valor","imovel","reais","bauru","perto"]);
+      const terms = low.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !stop.has(w));
 
       const scored = ativos.map(p => {
-        const hay = [p.titulo, p.tipo, p.bairro, p.cidade, p.descricao, ...(p.tags || [])].join(" ").toLowerCase();
-        let score = 0;
-        const hits = [];
+        const hay = norm([p.titulo, p.tipo, p.bairro, p.condominio, p.cidade, p.descricao, p.condicoesPagamento, ...(p.tags || [])].join(" "));
+        const tipoLow = norm(p.tipo || "");
+        const ck = String(p.condoKey || "");
+        const th = thermalById[C2T[ck] || ck] || null;
+        const area = Math.max(Number(p.areaConstruida) || 0, Number(p.areaTerreno) || 0);
+        const pm2 = (p.valor > 0 && area > 0) ? (p.valor / area) : (th ? th.atualM2 : 0);
+        const headroom = (th && th.tetoRegiao > 0 && pm2 > 0) ? Math.max(0, (th.tetoRegiao - pm2) / th.tetoRegiao) : 0;
 
-        terms.forEach(t => {
-          if (hay.includes(t)) { score += 5; hits.push(t); }
-        });
-        if (wantsLaunch && p.isLaunch) { score += 14; hits.push("lançamento direto"); }
-        if (wantsTerreno && String(p.tipo || "").toLowerCase().includes("terreno")) { score += 12; }
-        if (wantsCasa && /casa|sobrado/.test(String(p.tipo || "").toLowerCase())) { score += 12; }
-        if (minDorms > 0 && Math.max(Number(p.suites) || 0, Number(p.quartos) || 0) >= minDorms) { score += 12; hits.push(minDorms + "+ dorms"); }
-        if (maxVal > 0 && p.valor > 0) {
-          const refVal = (wantsAvista && p.valorAVista) ? p.valorAVista : p.valor;
-          if (refVal <= maxVal) { score += 16; hits.push("dentro do orçamento"); }
-          else if (refVal <= maxVal * 1.15) { score += 6; hits.push("próximo ao orçamento"); }
+        let score = 10;
+        const reasons = [];
+
+        terms.forEach(t => { if (hay.includes(t)) score += 6; });
+
+        // Alinhamento por intenção
+        if (intents.SHORT_STAY) {
+          if (/next|mirandela|yvyhome|unic/.test(ck) || /studio|duo|compact/.test(hay) || (area > 0 && area <= 65 && tipoLow.includes("apart"))) {
+            score += 24;
+            reasons.push("alta liquidez para locação/short-stay");
+          }
+        }
+        if (intents.UPSIDE_OBRA) {
+          if (th && th.obraPct < 45) { score += 22; reasons.push(`obra em ${th.obraPct}% (curva de valorização ativa)`); }
+          if (headroom >= 0.14) { score += 14; reasons.push(`${Math.round(headroom*100)}% abaixo do teto regional`); }
+          if (p.isLaunch) score += 8;
+        }
+        if (intents.MORADIA_PRONTO) {
+          const isPronto = !p.isLaunch || (th && th.estagio === "entregue") || /pronto/.test(hay);
+          if (isPronto) { score += 22; reasons.push("pronto para morar"); }
+          if (/casa|sobrado|apartamento/.test(tipoLow)) score += 10;
+        }
+        if (intents.LOTE_CONDOMINIO) {
+          if (tipoLow.includes("terreno") || /lote/.test(hay)) { score += 26; reasons.push("lote em condomínio fechado"); }
+          else score -= 8;
+        }
+        if (intents.ALTO_PADRAO_VERT) {
+          if (/horizon|citytowers|lafite|bllis/.test(ck) || area >= 72) {
+            score += 22;
+            reasons.push("alto padrão vertical");
+          }
+          if (p.hidePrice) score += 10; // Private não é penalizado
+        }
+        if (intents.COMERCIAL_B2B) {
+          if (/sala|loja|comercial|mall|business/.test(tipoLow + " " + ck)) { score += 30; reasons.push("vocação comercial estratégica"); }
           else score -= 12;
         }
-        return { prop: p, score, hits };
+        if (intents.PERMUTA_FACIL) {
+          if (p.permutaSemAgio || /permuta|sem juros|36x|direto/.test(hay)) { score += 20; reasons.push("condição facilitada / permuta"); }
+        }
+        if (minDorms > 0) {
+          const d = Math.max(Number(p.suites) || 0, Number(p.quartos) || 0);
+          if (d >= minDorms) { score += 16; reasons.push(`${d} dorms/suítes`); }
+          else if (d > 0) score -= 6;
+        }
+
+        // Orçamento (sem punir Private sob consulta quando alto padrão)
+        if (maxVal > 0) {
+          if (p.valor > 0) {
+            const refVal = (intents.AVISTA && p.valorAVista) ? p.valorAVista : p.valor;
+            if (refVal <= maxVal) { score += 20; reasons.push(`dentro do teto de ${formatBRL(maxVal)}`); }
+            else if (refVal <= maxVal * 1.12) { score += 8; reasons.push("próximo ao orçamento"); }
+            else score -= 18;
+          } else if (p.hidePrice && (maxVal >= 600000 || intents.ALTO_PADRAO_VERT)) {
+            score += 12; reasons.push("atendimento Private sob consulta");
+          }
+        }
+
+        return { prop: p, score, reasons, th, area, pm2, headroom, ck };
       }).sort((a, b) => b.score - a.score);
 
-      const top = scored.slice(0, 3);
-      let greeting = "Perfeito, entendi exatamente o perfil que você está buscando!";
-      if (wantsLaunch) greeting = "Ótima escolha olhar os lançamentos! Temos condições muito fortes com desconto à vista e planos em até 36x sem juros.";
-      else if (maxVal > 0) greeting = `Entendi! Olhando para a faixa de até ${formatBRL(maxVal)}, garimpei as opções com melhor relação de valor e localização no nosso catálogo.`;
+      // 3. Diversificação MMR por empreendimento (máx 1 representante por condoKey no Top 3)
+      const top = [];
+      const usedCondos = new Set();
+      for (const cand of scored) {
+        if (top.length >= 3) break;
+        const gKey = cand.ck || cand.prop.id;
+        if (cand.prop.isLaunch && usedCondos.has(gKey)) continue;
+        usedCondos.add(gKey);
+        top.push(cand);
+      }
 
       const recs = top.map(s => {
         const p = s.prop;
-        let motivo = "";
-        if (p.isLaunch) {
-          motivo = `Lote de ${formatBRDecimal(p.areaTerreno || 0)} m² com ${p.descontoAvistaPct || 0}% off à vista (${formatBRL(p.valorAVista || p.valor)}) e opção sem juros com balões.`;
-        } else {
-          motivo = `${p.tipo} em ${p.bairro} (${p.areaConstruida || p.areaTerreno || 0} m²${p.suites ? `, ${p.suites} suítes` : ""}) — bem alinhado ao que você descreveu.`;
-        }
+        const isTerr = String(p.tipo || "").toLowerCase().includes("terreno");
+        const tipoLbl = isTerr ? "Lote" : (p.tipo || "Imóvel");
+        const areaTxt = s.area > 0 ? `${formatBRDecimal(s.area)} m²` : "";
+        const priceTxt = p.hidePrice ? "Sob consulta (Private)" : (p.valor > 0 ? formatBRL(p.valor) : "Consulte tabela");
+        const pm2Txt = s.pm2 > 0 ? ` (${formatBRL(Math.round(s.pm2))}/m²)` : "";
+        const whyTxt = s.reasons.length ? s.reasons.slice(0, 2).join(" • ") : `excelente relação valor/localização em ${p.bairro}`;
+        const motivo = `${tipoLbl} ${areaTxt ? "de " + areaTxt + " " : ""}em ${p.bairro} — ${priceTxt}${pm2Txt}. Destaque: ${whyTxt}.`;
         return { prop: p, motivo };
       });
 
-      const followUp = wantsLaunch
-        ? "\n\nSe quiser, toque em qualquer lote acima para simular 36x sem juros com balões anuais, ou me diga se prefere focar em Harmonis ou Guestier III!"
-        : "\n\nAlguma dessas opções faz sentido para você? Se quiser, posso refinar por bairro, metragem ou salvar isso no seu Radar de Oportunidades para te avisar de novidades.";
+      const ms = (typeof performance !== "undefined" ? (performance.now() - t0).toFixed(1) : "1.0");
+      let greeting = `Analisei todo o catálogo em ${ms}ms cruzando intenção, preço/m² e o Mapa de Temperatura:`;
+      if (intents.SHORT_STAY) greeting = `Perfil investidor Short-Stay/Renda detectado (${ms}ms)! Selecionei as opções com maior liquidez e proximidade de âncoras:`;
+      else if (intents.COMERCIAL_B2B) greeting = `Perfil Comercial/B2B detectado (${ms}ms)! Veja os pontos com maior fluxo e potencial de locação:`;
+      else if (intents.LOTE_CONDOMINIO) greeting = `Perfil Condomínio de Lotes detectado (${ms}ms)! Separei as melhores oportunidades cruzando metragem e margem até o teto da região:`;
+      else if (maxVal > 0) greeting = `Garimpei as 3 melhores opções diversificadas para a faixa de até ${formatBRL(maxVal)} (${ms}ms):`;
 
+      const followUp = "\n\nToque em qualquer card acima para abrir a ficha completa, simular financiamento + ITBI/Registro ou chamar direto no WhatsApp.";
       return { mensagem: greeting + followUp, recomendacoes: recs };
     }
 
@@ -27894,5 +27974,85 @@
 })();
 </script>
 
+
+  <style id="guild-v1020-60fps-css">
+    /* V10.20 — 60 FPS GPU-Only + Safe-Areas iOS/Android + WCAG AAA */
+    .topbar { padding-top: calc(4px + env(safe-area-inset-top, 0px)) !important; }
+    .mana-whats-fab, .btn-back-home-float { bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; }
+    .btn-whatsapp { color: #052E16 !important; font-weight: 800 !important; animation: none !important; transition: transform .15s cubic-bezier(.22,1,.36,1), opacity .15s ease !important; }
+    .btn-whatsapp:active { transform: scale(0.96) !important; }
+    @media (max-width: 768px) {
+      input, select, textarea { font-size: 16px !important; }
+      .prop-card, .glass-badge, .fav-btn, .carousel-dots, .tarja-badge {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .prop-card { background: rgba(17, 21, 30, 0.94) !important; contain: layout style paint; }
+      .fire-gold-glow, .drop-pulse-glow, .gold-pulse-glow { animation: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    .guild-tco-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+      background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.30);
+      font-size: 12.5px; color: #E2E8F0;
+    }
+    .guild-tco-title { font-weight: 700; color: #FACC15; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .guild-tco-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.08); }
+    .guild-tco-row:last-child { border-bottom: none; }
+    .guild-co-btn {
+      margin-top: 8px; width: 100%; padding: 9px 12px; border-radius: 10px;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.38);
+      color: #7DD3FC; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+  </style>
+  <script id="guild-v1020-tco-js">
+    (function(){
+      'use strict';
+      // Injeta Calculadora TCO ("Cheque na Assinatura": ITBI 2% Bauru + Cartório + CIB 2027) e Ficha Cega de Co-Corretagem no modal de detalhe
+      function fmt(v){ return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+      const origOpen = window.openPropertyDetail;
+      if (typeof origOpen === 'function') {
+        window.openPropertyDetail = function(id) {
+          const r = origOpen.apply(this, arguments);
+          setTimeout(() => {
+            try {
+              const p = (window.state && state.properties || []).find(x => x.id === id);
+              const host = document.getElementById('detailModalBody') || document.querySelector('#detailModal .modal-body');
+              if (!p || !host || p.hidePrice || !(p.valor > 0)) return;
+              const old = host.querySelector('.guild-tco-box');
+              if (old) old.remove();
+              const itbi = p.valor * 0.02; // ITBI Bauru 2%
+              const rgi = Math.min(18000, Math.max(2400, p.valor * 0.012));
+              const entrada20 = p.valor * 0.20;
+              const cheque = entrada20 + itbi + rgi;
+              const box = document.createElement('div');
+              box.className = 'guild-tco-box';
+              box.innerHTML =
+                '<div class="guild-tco-title"><span>🧾 Custo Real de Posse (TCO Bauru)</span><span style="font-size:10px;opacity:.85;">CIB 2027 · Estimativa</span></div>' +
+                '<div class="guild-tco-row"><span>Entrada Ref. (20%)</span><strong>' + fmt(entrada20) + '</strong></div>' +
+                '<div class="guild-tco-row"><span>ITBI Bauru (~2%)</span><strong>' + fmt(itbi) + '</strong></div>' +
+                '<div class="guild-tco-row"><span>Escritura + RGI estimados</span><strong>' + fmt(rgi) + '</strong></div>' +
+                '<div class="guild-tco-row" style="color:#FACC15;"><span>Cheque Total na Assinatura</span><strong>' + fmt(cheque) + '</strong></div>' +
+                '<button type="button" class="guild-co-btn">🤝 Copiar Ficha Cega p/ Co-Corretagem (WhatsApp)</button>';
+              box.querySelector('.guild-co-btn').addEventListener('click', () => {
+                const area = Math.max(Number(p.areaConstruida)||0, Number(p.areaTerreno)||0);
+                const msg = '🤝 *OPORTUNIDADE CO-CORRETAGEM — GUILD IMOB*\n' +
+                  '• Produto: ' + (p.tipo || 'Imóvel') + ' — ' + (p.bairro || '') + ' (' + (p.cidade || 'Bauru/SP') + ')\n' +
+                  '• Metragem: ' + area + ' m²' + (p.quartos ? ' | ' + p.quartos + ' dorms' : '') + (p.vagas ? ' | ' + p.vagas + ' vaga(s)' : '') + '\n' +
+                  '• Valor: ' + fmt(p.valor) + ' (ITBI+RGI est.: ' + fmt(itbi + rgi) + ')\n' +
+                  '• Ref.: ' + (p.codigo || p.id) + ' (Endereço exato e matrícula liberados mediante parceria CRECI)';
+                if (navigator.clipboard) navigator.clipboard.writeText(msg);
+                alert('Ficha Cega de Co-Corretagem copiada! Cole no WhatsApp do parceiro.');
+              });
+              host.appendChild(box);
+            } catch(e){}
+          }, 120);
+          return r;
+        };
+      }
+    })();
+  </script>
 </body>
 </html>
