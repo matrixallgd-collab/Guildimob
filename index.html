@@ -7320,18 +7320,17 @@
           else if (e.attr >= 22) { tier = "prata"; label = "Prata"; pips = 2; }
           else if (e.attr >= 12) { tier = "bronze"; label = "Bronze"; pips = 2; }
         } else {
-          if (pct <= 0.14) { tier = "diamante"; label = "Diamante"; pips = 5; }
-          else if (pct <= 0.30) { tier = "platina"; label = "Platina"; pips = 4; }
-          else if (pct <= 0.50) { tier = "ouro"; label = "Ouro"; pips = 3; }
-          else if (pct <= 0.70) { tier = "prata"; label = "Prata"; pips = 2; }
-          else if (pct <= 0.86) { tier = "bronze"; label = "Bronze"; pips = 2; }
+          if (pct <= 0.10) { tier = "diamante"; label = "Diamante"; pips = 5; }
+          else if (pct <= 0.24) { tier = "esmeralda"; label = "Esmeralda"; pips = 5; }
+          else if (pct <= 0.40) { tier = "platina"; label = "Platina"; pips = 4; }
+          else if (pct <= 0.60) { tier = "ouro"; label = "Ouro"; pips = 3; }
+          else if (pct <= 0.78) { tier = "prata"; label = "Prata"; pips = 2; }
+          else if (pct <= 0.90) { tier = "bronze"; label = "Bronze"; pips = 2; }
           else { tier = "cobre"; label = "Cobre"; pips = 1; }
         }
 
-        if (taste >= 6 && tier !== "diamante") {
-          tier = "esmeralda"; label = "Esmeralda"; pips = Math.max(4, pips);
-        } else if (e.isOutlier && (tier === "cobre" || tier === "bronze" || tier === "prata")) {
-          tier = "ouro"; label = "Ouro"; pips = 3;
+        if (e.isOutlier && (tier === "cobre" || tier === "bronze")) {
+          tier = "prata"; label = "Prata"; pips = 2;
         }
 
         const views = Number(e.p.visualizacoes) || 0;
@@ -7433,7 +7432,7 @@
                 <span class="card-views-txt">👁️ ${p.visualizacoes || 0}</span>
               </div>
               <div class="card-footer-rank">
-                <span class="card-rank-pips" title="Curadoria ${meta.label}">${pipsHtml}<span class="rank-tier-micro ${meta.tier}">${escapeHtml(meta.label)}</span></span>
+                <span class="card-rank-pips" title="Ranking ${meta.label}">${pipsHtml}<span class="rank-tier-micro rank-tier-public ${meta.tier}">${({diamante:"💎 ",esmeralda:"💚 ",platina:"💠 ",ouro:"🥇 ",prata:"🥈 ",bronze:"🥉 ",cobre:"🟠 "}[meta.tier]||"") + escapeHtml(meta.label)}</span></span>
               </div>
             </div>
           </div>
@@ -19358,7 +19357,7 @@
         }
         updateCompareDock();
       };
-      card.appendChild(btn);
+      (card.querySelector(".card-footer") || card).appendChild(btn);
     });
   };
 
@@ -28502,6 +28501,61 @@
     /* 3. Evita vazamento de conteúdo acima do header fixo no modal de detalhes */
     #detailModal .modal-header, .detail-sticky-header, [id*="DetailHeader"] {
       top: 0 !important; background: #0E131F !important; z-index: 40 !important;
+    }
+  </style>
+
+  <style id="guild-v1025-selos-comparar">
+    /* V10.25 — Selos de Ranking visíveis p/ todos + Botão Comparar em linha própria (zero sobreposição) */
+    .prop-card .card-footer-stacked {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      padding-bottom: 4px !important;
+    }
+    .prop-card .card-footer-rank {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+      min-height: 22px !important;
+    }
+    .rank-tier-public {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 3px !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.03em !important;
+      padding: 2px 8px !important;
+      border-radius: 999px !important;
+      background: rgba(255,255,255,0.08) !important;
+      border: 1px solid rgba(255,255,255,0.16) !important;
+      white-space: nowrap !important;
+    }
+    .rank-tier-public.diamante { color: #7DD3FC !important; border-color: rgba(125,211,252,0.45) !important; background: rgba(56,189,248,0.12) !important; }
+    .rank-tier-public.esmeralda { color: #86EFAC !important; border-color: rgba(134,239,172,0.45) !important; background: rgba(34,197,94,0.12) !important; }
+    .rank-tier-public.platina { color: #F1F5F9 !important; border-color: rgba(226,232,240,0.45) !important; background: rgba(226,232,240,0.12) !important; }
+    .rank-tier-public.ouro { color: #FDE047 !important; border-color: rgba(250,204,21,0.45) !important; background: rgba(250,204,21,0.12) !important; }
+    .rank-tier-public.prata { color: #CBD5E1 !important; border-color: rgba(203,213,225,0.4) !important; background: rgba(148,163,184,0.12) !important; }
+    .rank-tier-public.bronze { color: #FDBA74 !important; border-color: rgba(251,146,60,0.4) !important; background: rgba(234,88,12,0.12) !important; }
+    .rank-tier-public.cobre { color: #FCA5A5 !important; border-color: rgba(248,113,113,0.38) !important; background: rgba(185,28,28,0.12) !important; }
+
+    .prop-card .v93-compare-btn,
+    .property-card .v93-compare-btn {
+      position: static !important;
+      inset: auto !important;
+      width: 100% !important;
+      margin-top: 4px !important;
+      padding: 6px 10px !important;
+      border-radius: 10px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      z-index: 2 !important;
     }
   </style>
 </body>
