@@ -45,7 +45,7 @@ def load_launch_lots_from_index_html():
 
 CONDO_META = {
     "harmonis": {
-        "nome": "Harmonis Parque Residencial", "cidade": "Bauru - SP", "categoria": "LOTEAMENTO_FECHADO",
+        "nome": "Harmonis Parque Residencial", "cidade": "Piratininga - SP", "categoria": "LOTEAMENTO_FECHADO",
         "lp": "/harmonis-bauru.html", "mapa3d": "https://harmonis.guildimob.com/",
         "regiao": "Zona Sul / Eixo de Expansão Bauru",
         "desc": "Condomínio fechado de altíssimo padrão com +244 mil m² de Parque Urbano, 5 Clubes Completos (Golfe, Lagos, Reserve, Social e Sports) e rede elétrica subterrânea.",
@@ -69,7 +69,7 @@ CONDO_META = {
         "pois": [("Portaria Casas Duplex", -22.4032, -49.1218), ("Resort Guestier Club", -22.4018, -49.1220), ("Praça Central", -22.4029, -49.1211)]
     },
     "terracota": {
-        "nome": "Terracota Ecoliving Residence", "cidade": "Bauru / Agudos - SP", "categoria": "CONDOMINIO_FECHADO",
+        "nome": "Terracota Ecoliving Residence", "cidade": "Agudos - SP", "categoria": "CONDOMINIO_FECHADO",
         "lp": "/terracota-bauru.html", "mapa3d": "/terracota-3d.html",
         "regiao": "Zona Sul — Rod. Marechal Rondon Km 333 (3 min do Alameda)",
         "desc": "Condomínio fechado de lotes de 275 a 500 m² realizado por Almus, 283 Capital e OW Empreendimentos, com 15 itens de lazer, piscinas climatizadas, Market 24h, Food Truck e 135 mil m² de área verde.",
@@ -214,7 +214,7 @@ CONDO_META = {
         "pois": []
     },
     "mercadaogourmet": {
-        "nome": "Mercadão Gourmet Bauru", "cidade": "Bauru - SP", "categoria": "COMERCIAL",
+        "nome": "Mercadão Gourmet Destino Guestier", "cidade": "Piratininga - SP", "categoria": "COMERCIAL",
         "lp": "/mercadao-gourmet-bauru.html", "mapa3d": "/mercadao-gourmet-bauru.html",
         "regiao": "Polo Gastronômico e Comercial de Bauru",
         "desc": "Centro gastronômico e comercial planejado para operações de alimentação, empórios, cafés e serviços com alto fluxo de visitantes.",
