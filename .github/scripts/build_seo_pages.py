@@ -140,11 +140,21 @@ CONDO_META = {
         "lazer": ["Piscinas Adulto e Infantil", "Salão de Festas", "Academia Panorâmica", "Quadras Esportivas", "Pet Place", "Portaria Biométrica 24h"],
         "pois": []
     },
+    "mirandela": {
+        "nome": "Residencial Parque Mirandela — Construtora Dinâmica (Bauru Shopping)", "cidade": "Bauru - SP", "categoria": "APARTAMENTO",
+        "lp": "/mirandela-bauru.html", "mapa3d": "/mirandela-bauru.html",
+        "regiao": "Jd. Infante Dom Henrique — Rua Aristides Barbosa de Carvalho, 2-30",
+        "desc": "Torre única pronta para morar (Matrícula 130.113) ao lado do Bauru Shopping. Última unidade disponível (Apto 13, 62 m², 2 Dorms c/ Suíte, Varanda Grill, 1 vaga) por R$ 550.900, com lazer clube equipado, energia fotovoltaica e gerador a gás.",
+        "lazer": ["Piscina c/ Raia & Deck Molhado", "Salão de Festas & Espaço Gourmet", "Coworking & Pub Jogos", "Academia Completa", "Churrasqueira & Mini Quadra", "Pet Care & Pet Agility"],
+        "pois": []
+    },
     "nextlounge": {
         "nome": "NEXT Lounge Home — Construtora Dinâmica (Bauru Shopping)", "cidade": "Bauru - SP", "categoria": "APARTAMENTO",
         "lp": "/next-bauru.html", "mapa3d": "/next-bauru.html",
         "regiao": "Jd. Infante Dom Henrique — Rua Dr. Sérvio Túlio Carrijo Coube, 3-18",
-        "bairros": ["Jardim Infante Dom Henrique", "Vila Universitária", "Jardim Estoril", "Zona Sul Bauru"]
+        "desc": "Empreendimento Visual TEC entregue em Nov/2026 (Matrícula 136.882) ao lado do Bauru Shopping com 11 lojas Next Convenience. Última unidade disponível (B2-0806, 48,50 m², 2 Dorms c/ Suíte, 1 vaga) por R$ 492.900, fechadura biométrica e Sistema Smartban.",
+        "lazer": ["Piscina c/ Raia & Deck Molhado", "Rooftop & Lounge Grill", "Coworking Next Level Work", "Next Convenience (11 Lojas)", "Fitness & Cross", "Pet Care & Lavanderia"],
+        "pois": []
     },
     "yvyhome": {
         "nome": "YVY Home — Construtora Dinâmica (Vila Aviação)", "cidade": "Bauru - SP", "categoria": "APARTAMENTO",
@@ -1196,16 +1206,33 @@ def main(offline_test=False):
 
     xml_lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">',
         f'  <url><loc>{SITE_URL}/</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>'
     ]
     SKIP_ROOT = {"index.html", "anunciar-imovel-bauru.html", "preco-m2-bauru.html", "simulador-financiamento-bauru.html", "dossie-contestacao-condominios.html", "dossie-contestacao-bairros.html", "auditoria-guildimob.html", "arquitetura-evolucao-guildimob.html"}
-    LAUNCH_PAGES = {"harmonis-bauru.html", "guestier-3-bauru.html", "mercadao-gourmet-bauru.html", "guestier-duplex-bauru.html", "new-valley-bild-bauru.html", "terracota-bauru.html", "vitta-azure-bauru.html", "lafite-bauru.html", "bllis-bauru.html", "unic-bauru.html", "villa-dumont-bauru.html", "villa-de-leon-bauru.html", "villa-de-leon-2-bauru.html", "city-towers-bauru.html", "city-towers-two-bauru.html", "city-mall-bauru.html", "horizon-bauru.html", "yvy-bauru.html"}
+    LAUNCH_PAGES = {"harmonis-bauru.html", "guestier-3-bauru.html", "mercadao-gourmet-bauru.html", "guestier-duplex-bauru.html", "new-valley-bild-bauru.html", "terracota-bauru.html", "vitta-azure-bauru.html", "lafite-bauru.html", "bllis-bauru.html", "unic-bauru.html", "villa-dumont-bauru.html", "villa-de-leon-bauru.html", "villa-de-leon-2-bauru.html", "city-towers-bauru.html", "city-towers-two-bauru.html", "city-mall-bauru.html", "horizon-bauru.html", "yvy-bauru.html", "next-bauru.html", "mirandela-bauru.html"}
+    ROOT_VIDEOS = {
+        "next-bauru.html": ("1ZwyGIazVrE", "NEXT Lounge Home — Tour Visual TEC Bauru", "Apartamentos ao lado do Bauru Shopping prontos em Nov/2026 com 11 lojas Next Convenience."),
+        "mirandela-bauru.html": ("St_H6YmOlEw", "Residencial Parque Mirandela — Tour Oficial Bauru", "Apartamentos de 62 e 73 m2 prontos para morar ao lado do Bauru Shopping."),
+        "yvy-bauru.html": ("p8ES-Khqmlw", "Complexo YVY — Tour Vila Aviação Bauru", "YVY Home, YVY Business e YVY Mall na Vila Aviação em Bauru/SP."),
+        "horizon-bauru.html": ("Ui3zF_vvBis", "Horizon Residencial — Tour Private Vila Aviação", "Apartamentos prontos de 74 m2 na Vila Aviação em Bauru/SP.")
+    }
     for root_fn in sorted(os.listdir(".")):
         low = root_fn.lower()
         if low.endswith(".html") and low not in SKIP_ROOT and not low.startswith(("copiar_", "preview_", "google")):
             prio_root = "0.96" if low in LAUNCH_PAGES else "0.92"
-            xml_lines.append(f'  <url><loc>{SITE_URL}/{root_fn}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>{prio_root}</priority></url>')
+            v_xml = ""
+            if low in ROOT_VIDEOS:
+                vid, vtitle, vdesc = ROOT_VIDEOS[low]
+                v_xml = (
+                    f"<video:video>"
+                    f"<video:thumbnail_loc>https://img.youtube.com/vi/{vid}/hqdefault.jpg</video:thumbnail_loc>"
+                    f"<video:title>{vtitle}</video:title>"
+                    f"<video:description>{vdesc}</video:description>"
+                    f"<video:player_loc>https://www.youtube.com/embed/{vid}</video:player_loc>"
+                    f"</video:video>"
+                )
+            xml_lines.append(f'  <url><loc>{SITE_URL}/{root_fn}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>{prio_root}</priority>{v_xml}</url>')
 
     # Gera páginas individuais de imóveis e lotes (SEM cloaking/redirecionamento!)
     for slug, item, lastmod, prio in items:
