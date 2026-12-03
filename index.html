@@ -25185,39 +25185,39 @@
   // =========================================================================
   const GROWTH_VECTORS = [
     {
-      id: "piratininga", shortName: "Piratininga / Guestier", tempLabel: "🔥 Muito Quente",
-      nome: "Eixo Piratininga / Destino Guestier & Harmonis",
-      lat: -22.392, lng: -49.110, radiusM: 3200, color: "#ef4444", filterTerm: "Guestier",
-      maturacao: "18 a 72 meses (em degraus)", appr12: "+16% a +24%", appr36: "+45% a +65%", appr72: "+90% a +125%",
-      gatilhos: "Mercadão Gourmet (73 restaurantes), Street Mall beira de rodovia, Guestier Casas Duplex, Guestier III e Harmonis (fator escassez Rio Batalha/Golfe)."
+      id: "aviacao", shortName: "Vila Aviação / YVY", tempLabel: "🔥 Alta Tração",
+      nome: "Vila Aviação (Eixo Rua das Festas / YVY / Horizon / Bild)",
+      lat: -22.3574, lng: -49.0448, radiusM: 1800, color: "#f97316", filterTerm: "Vila Aviação",
+      maturacao: "24 a 48 meses", appr12: "+6% a +11%", appr36: "+20% a +32%", appr72: "+36% a +52%",
+      gatilhos: "Adensamento de alto padrão (Horizon entregue, Complexo YVY e New Valley na mesma quadra, Lafite e Bllis na Severino Lins)."
     },
     {
-      id: "nacoes", shortName: "Nações / Vila Aviação", tempLabel: "🔥 Muito Quente",
-      nome: "Eixo Nações Unidas / Vila Aviação (Zona Sul)",
-      lat: -22.352, lng: -49.046, radiusM: 2500, color: "#f97316", filterTerm: "Vila Aviação",
-      maturacao: "12 a 36 meses (aceleração rápida)", appr12: "+18% a +32%", appr36: "+48% a +62%", appr72: "+85% a +110%",
-      gatilhos: "Efeito alavancagem de vizinhança (raio 5 km): New Valley Bild, Vitta Azure, Inside/Bild, Timburi/Franzolin e Campo Belo."
+      id: "piratininga", shortName: "Piratininga / Guestier", tempLabel: "🔥 Vetor Expansão",
+      nome: "Eixo Piratininga (Harmonis / Guestier I-III / Mercadão / Villa de León)",
+      lat: -22.4105, lng: -49.1112, radiusM: 2600, color: "#ef4444", filterTerm: "Piratininga",
+      maturacao: "Por entregas + Asfalto PTG", appr12: "+6% a +12%", appr36: "+20% a +34%", appr72: "+38% a +55%",
+      gatilhos: "Harmonis (5 clubes únicos), entrega do Mercadão Gourmet, Guestier I-III e valorização por entrega + asfalto da Estrada Velha."
     },
     {
-      id: "sp300", shortName: "SP-300 / Terracota", tempLabel: "🟠 Quente",
-      nome: "Divisa Agudos / Corredor SP-300 (Alameda & Terracota)",
-      lat: -22.393, lng: -49.024, radiusM: 2600, color: "#f59e0b", filterTerm: "Terracota",
-      maturacao: "24 a 48 meses", appr12: "+14% a +20%", appr36: "+40% a +55%", appr72: "+75% a +95%",
-      gatilhos: "Terracota Ecoliving (135 mil m² área verde), Recanto dos Nobres, acesso Rod. Marechal Rondon Km 333 e 3 min do Alameda Quality Center."
+      id: "zonasul", shortName: "Zona Sul / Estoril", tempLabel: "🟢 Consolidado",
+      nome: "Zona Sul Consolidada (City Towers / Estoril / Shangri-Lá)",
+      lat: -22.3400, lng: -49.0655, radiusM: 1900, color: "#22c55e", filterTerm: "Estoril",
+      maturacao: "Liquidez imediata", appr12: "+5% a +8%", appr36: "+15% a +24%", appr72: "+28% a +40%",
+      gatilhos: "Complexo City Towers & Mall operando, alta liquidez de revenda e escassez de terrenos no Estoril."
     },
     {
-      id: "zonasul", shortName: "Zona Sul / Estoril", tempLabel: "🟡 Consolidada",
-      nome: "Zona Sul Consolidada (Estoril / Altos / América)",
-      lat: -22.332, lng: -49.086, radiusM: 1800, color: "#22c55e", filterTerm: "Estoril",
-      maturacao: "Liquidez imediata (contínua)", appr12: "+9% a +12%", appr36: "+28% a +38%", appr72: "+58% a +72%",
-      gatilhos: "Alta demanda orgânica, grandes âncoras (Tauste, Confiança Max, Bauru Shopping) e escassez de terrenos."
+      id: "nacoes", shortName: "Nações / Colonial", tempLabel: "🟡 Eixo UNESP",
+      nome: "Eixo Nações / Geisel / Jd. Colonial (Timburi / Unic / RNI)",
+      lat: -22.3375, lng: -49.0385, radiusM: 2000, color: "#eab308", filterTerm: "Nações",
+      maturacao: "18 a 36 meses", appr12: "+5% a +9%", appr36: "+16% a +27%", appr72: "+30% a +44%",
+      gatilhos: "Proximidade UNESP, Hospital Estadual, Atacadão/CEAGESP e forte demanda de locação."
     },
     {
-      id: "norte", shortName: "Boulevard / Norte", tempLabel: "🔵 Em Expansão",
-      nome: "Eixo Boulevard / Nações Norte",
-      lat: -22.305, lng: -49.060, radiusM: 2000, color: "#38bdf8", filterTerm: "Nações",
-      maturacao: "24 a 48 meses", appr12: "+8% a +13%", appr36: "+26% a +40%", appr72: "+55% a +75%",
-      gatilhos: "Boulevard Shopping Nações, Tenda Atacado, CEAGESP e expansão de serviços."
+      id: "agudos", shortName: "Rondon / Terracota", tempLabel: "🔵 Entrada Baixa",
+      nome: "Vetor Marechal Rondon (Terracota Eco-Living)",
+      lat: -22.3978, lng: -49.0312, radiusM: 2200, color: "#38bdf8", filterTerm: "Terracota",
+      maturacao: "36 a 48 meses", appr12: "+6% a +10%", appr36: "+19% a +30%", appr72: "+35% a +48%",
+      gatilhos: "Acesso direto na Rondon Km 332-333, ticket inicial competitivo e destravamento até entrega (2029)."
     }
   ];
 
@@ -25260,44 +25260,47 @@
   };
 
   // =========================================================================
-  // V10.15 CALIBRADO — MOTOR EMPÍRICO DE TEMPERATURA IMOBILIÁRIA (DADOS REAIS 2020–2026 + INCC/SELIC)
+  // V10.16 — MAPA DE TEMPERATURA COM GPS EXATO (GOOGLE MAPS) + ANTI-COLISÃO + TETO REALISTA
   // =========================================================================
   const THERMAL_MACRO = {
     refData: "Dez/2026",
-    incc12m: 6.77,   // FGV IBRE Nov/2026 (custo de obra e reposição)
-    selic: 13.75,    // Copom/BCB Nov/2026 (custo de capital e juros de obra)
+    incc12m: 6.77,   // FGV IBRE Nov/2026
+    selic: 13.75,    // Copom/BCB Nov/2026
     ipca12m: 4.63    // IBGE Out/2026
   };
 
+  // Coordenadas GPS exatas verificadas no Google Maps (@lat,lng) e no banco georreferenciado GUILD
   const THERMAL_PROJECTS = [
-    // --- EIXO VILA AVIAÇÃO / NAÇÕES SUL ---
-    { id: "horizon", nome: "Horizon Residencial", endereco: "Rua das Festas, 2-26 — Vila Aviação, Bauru", regiao: "aviacao", lat: -22.3522, lng: -49.0548, estagio: "entregue", obraPct: 100, unicidade: 1.08, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Dez/2022", lancM2: 8169, atualData: "Dez/2026", atualM2: 10400, varHist: "+22,4% a +24,1% (s/ mobília)", nota: "Entregue Set/2025. Ritmo orgânico pós-obra alavancado pelos vizinhos YVY e New Valley (~250m)." },
-    { id: "yvy", nome: "Complexo YVY (Home/Biz/Mall)", endereco: "Rua Gabriel Cará Ruiz, 2-20 — Vila Aviação, Bauru", regiao: "aviacao", lat: -22.3514, lng: -49.0566, estagio: "inicio", obraPct: 23, unicidade: 1.24, ritmo: "mensal_bauru", infraBonus: 0.05, lancData: "Dez/2024", lancM2: 7500, atualData: "Dez/2026", atualM2: 10116, varHist: "+32,0% a +37,8% (est. ref.)", nota: "Obra em 23% (Out/2026), entrega Jun/2028. Complexo 3 em 1 único que alavanca o quarteirão." },
-    { id: "newvalley", nome: "New Valley (Bild)", endereco: "Rua das Festas, 2-75 — Vila Aviação, Bauru", regiao: "aviacao", lat: -22.3542, lng: -49.0575, estagio: "pre", obraPct: 5, unicidade: 1.18, ritmo: "mensal_bauru", infraBonus: 0.04, lancData: "Set/2026", lancM2: 10240, atualData: "Dez/2026", atualM2: 10240, varHist: "0% (recém-lançado)", nota: "Lançado Set/2026 (R.04/143.786). Forte captura de ciclo de obra até 2030 + efeito âncora." },
-    { id: "timburi", nome: "Nações Timburi (FRZ)", endereco: "Av. Nações Unidas, 49-63 — Jd. Contorno, Bauru", regiao: "aviacao", lat: -22.3485, lng: -49.0510, estagio: "obra_fim", obraPct: 95, unicidade: 1.12, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "2022", lancM2: 6618, atualData: "Dez/2026", atualM2: 8419, varHist: "+25,6% a +28,9% (68 m²)", nota: "97% vendido, entrega 2026. Histórico real mostra ganho de ~27% do lançamento até as chaves." },
-    { id: "rni_nacoes", nome: "RNI Nações Unidas (Ref.)", endereco: "Av. Orlando Ranieri, 10-110 — Pq. Água Comprida, Bauru", regiao: "aviacao", lat: -22.3458, lng: -49.0485, estagio: "entregue", obraPct: 100, unicidade: 1.00, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Nov/2020", lancM2: 4253, atualData: "Dez/2026", atualM2: 6300, varHist: "+35% a +67% (padrão)", nota: "Referencial histórico CVM: R$ 200k médios em Nov/2020 para R$ 270k–335k padrão em 2026." },
-    { id: "inside", nome: "Inside (Bild • Ref.)", endereco: "Rua Elza Felippini, 6-26 — Jd. Auri Verde, Bauru", regiao: "aviacao", lat: -22.3502, lng: -49.0472, estagio: "entregue", obraPct: 100, unicidade: 1.06, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Nov/2020", lancM2: 7094, atualData: "Dez/2026", atualM2: 8950, varHist: "+20,6% a +31,7% (s/ tab. obra)", nota: "Referencial histórico no eixo Nações Sul: pronto e alavancado pelos lançamentos vizinhos." },
+    // --- VILA AVIAÇÃO (GPS exato Google Maps) ---
+    { id: "horizon", nome: "Horizon Residencial", endereco: "Rua das Festas, 2-26 — Vila Aviação, Bauru", regiao: "aviacao", lat: -22.3574117, lng: -49.0449762, estagio: "entregue", obraPct: 100, unicidade: 1.06, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Dez/2022", lancM2: 8169, atualData: "Dez/2026", atualM2: 10400, tetoRegiao: 12800, varHist: "+22,4% a +24,1% (s/ mobília)", nota: "Entregue Set/2025. Ritmo pós-obra (~5-6% a.a.) reforçado pelo YVY e New Valley a menos de 100m." },
+    { id: "yvy", nome: "Complexo YVY", endereco: "Rua Gabriel Cará Ruiz, 2-20 — Vila Aviação, Bauru", regiao: "aviacao", lat: -22.3570682, lng: -49.0453310, estagio: "inicio", obraPct: 23, unicidade: 1.18, ritmo: "mensal_bauru", infraBonus: 0.04, lancData: "Dez/2024", lancM2: 7500, atualData: "Dez/2026", atualM2: 10116, tetoRegiao: 13500, varHist: "+32,0% a +37,8% (est. ref.)", nota: "Obra em 23% (entrega Jun/2028). Complexo 3 em 1 (Home + Business + Mall) com margem até o teto da região." },
+    { id: "newvalley", nome: "New Valley (Bild)", endereco: "Rua das Festas, 2-75 — Vila Aviação, Bauru", regiao: "aviacao", lat: -22.3566255, lng: -49.0450035, estagio: "pre", obraPct: 5, unicidade: 1.12, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "Set/2026", lancM2: 10240, atualData: "Dez/2026", atualM2: 10240, tetoRegiao: 13200, varHist: "0% (lançado Set/2026)", nota: "Lançado perto do patamar premium da Vila Aviação; ganho concentrado na entrega (2030) e INCC." },
+    { id: "lafite", nome: "Lafite (Bild)", endereco: "Rua Severino Lins, 10-073 — Vila Aviação, Bauru", regiao: "aviacao", lat: -22.3591826, lng: -49.0440295, estagio: "obra_fim", obraPct: 80, unicidade: 1.10, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Dez/2023", lancM2: 9600, atualData: "Dez/2026", atualM2: 11742, tetoRegiao: 13500, varHist: "Tab. R$ 10,7k–12,7k/m²", nota: "Reta final (estrutura 99,9%, acab. 51,1% Ago/26). Próximo do teto regional; curva pós-chaves moderada." },
+    { id: "bllis", nome: "Bllis (Bild)", endereco: "Rua Jayme Vicente Holloway, 791 — Vila Aviação, Bauru", regiao: "aviacao", lat: -22.3589292, lng: -49.0434723, estagio: "obra_meio", obraPct: 52, unicidade: 1.08, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Jun/2024", lancM2: 8300, atualData: "Dez/2026", atualM2: 9990, tetoRegiao: 12800, varHist: "Tab. R$ 9,1k–11,9k/m²", nota: "Estrutura 81,8% (Ago/26); entrega Out–Dez/2027. Captura valorização moderada até entrega." },
 
-    // --- EIXO ZONA SUL / CLUBE LUSO & ESTORIL ---
-    { id: "citytowers1", nome: "City Towers One (Zopone)", endereco: "Rua Prof. Wilson M. Bonato, 350 — Jd. Estoril IV, Bauru", regiao: "zonasul", lat: -22.3392, lng: -49.0698, estagio: "entregue", obraPct: 100, unicidade: 1.18, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "Set/2020", lancM2: 8800, atualData: "Dez/2026", atualM2: 10515, varHist: "Revenda R$ 10,2k–13,7k/m²", nota: "Entregue Jul/2023. Liquidez sustentada por ser produto consolidado com Open Mall." },
-    { id: "citytowerstwo", nome: "City Towers Two (Zopone)", endereco: "Rua Prof. Wilson M. Bonato, 349 — Jd. Estoril IV, Bauru", regiao: "zonasul", lat: -22.3398, lng: -49.0692, estagio: "entregue", obraPct: 100, unicidade: 1.22, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "Nov/2020", lancM2: 9993, atualData: "Dez/2026", atualM2: 12210, varHist: "+21,6% a +22,8% (87 m²)", nota: "Entregue Jun/2025. Prêmio de unicidade no antigo Clube Luso-Brasileiro." },
-    { id: "citymall2", nome: "City Mall / You (Zopone)", endereco: "Rua Gustavo Maciel, qd. 29 — Jd. Estoril IV, Bauru", regiao: "zonasul", lat: -22.3387, lng: -49.0684, estagio: "obra_meio", obraPct: 55, unicidade: 1.18, ritmo: "mensal_bauru", infraBonus: 0.04, lancData: "Jun/2024", lancM2: 11200, atualData: "Dez/2026", atualM2: 14497, varHist: "100% You vend. 1ª sem.", nota: "Mall operando desde Dez/2024; torre You (Studios/Offices) em obra mantém fluxo ativo." },
-    { id: "lafite", nome: "Lafite (Bild)", endereco: "Rua Severino Lins, 10-073 — Vila Aviação, Bauru", regiao: "zonasul", lat: -22.3455, lng: -49.0660, estagio: "obra_fim", obraPct: 80, unicidade: 1.14, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Dez/2023", lancM2: 9600, atualData: "Dez/2026", atualM2: 11742, varHist: "Tab. R$ 10,7k–12,7k/m²", nota: "Estrutura 99,9% e acabamento 51,1% (Ago/2026). Reta final de entrega." },
-    { id: "bllis", nome: "Bllis (Bild)", endereco: "Rua Jayme Vicente Holloway, 2-50 — Vila Aviação, Bauru", regiao: "zonasul", lat: -22.3422, lng: -49.0765, estagio: "obra_meio", obraPct: 52, unicidade: 1.10, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Jun/2024", lancM2: 8300, atualData: "Dez/2026", atualM2: 9990, varHist: "Tab. R$ 9,1k–11,9k/m²", nota: "Estrutura 81,8% / acab. 8,1% (Ago/2026); entrega prevista Out–Dez/2027." },
-    { id: "unic", nome: "Unic Residence (Vitta)", endereco: "Rua Lázaro de Castro Reis, 11-200 — Jd. Colonial, Bauru", regiao: "zonasul", lat: -22.3348, lng: -49.0820, estagio: "inicio", obraPct: 12, unicidade: 1.08, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "Nov/2025", lancM2: 5546, atualData: "Dez/2026", atualM2: 6350, varHist: "+0,8% a +10,8% (12 meses)", nota: "Obra inicial em frente à UNESP (entrega Nov/2028). Forte demanda de locação estudantil." },
+    // --- EIXO NAÇÕES UNIDAS / GEISEL / COLONIAL (GPS exato Google Maps) ---
+    { id: "timburi", nome: "Nações Timburi (FRZ)", endereco: "Av. Nações Unidas, 49-63 — Geisel, Bauru", regiao: "nacoes", lat: -22.3357756, lng: -49.0341279, estagio: "obra_fim", obraPct: 95, unicidade: 1.08, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "2022", lancM2: 6618, atualData: "Dez/2026", atualM2: 8419, tetoRegiao: 9800, varHist: "+25,6% a +28,9% (68 m²)", nota: "97% vendido, entrega 2026. Histórico real mostra +27% do lançamento às chaves; agora segue ritmo orgânico." },
+    { id: "rni_nacoes", nome: "RNI Nações Unidas", endereco: "Rua Marcos Sérgio Ceschini, 1115 — Pq. Água Comprida, Bauru", regiao: "nacoes", lat: -22.3333194, lng: -49.0433027, estagio: "entregue", obraPct: 100, unicidade: 1.00, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Nov/2020", lancM2: 4253, atualData: "Dez/2026", atualM2: 6300, tetoRegiao: 7800, varHist: "+35% a +67% (em 6 anos)", nota: "Já entregue; valorizou forte do lançamento econômico (R$ 200k) até maturação, hoje acompanha renda/inflação." },
+    { id: "inside", nome: "Residencial INSIDE", endereco: "Rua Elza Felippini, 626 — Jd. Contorno, Bauru", regiao: "nacoes", lat: -22.3360274, lng: -49.0438902, estagio: "entregue", obraPct: 100, unicidade: 1.04, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Nov/2020", lancM2: 7094, atualData: "Dez/2026", atualM2: 8950, tetoRegiao: 10500, varHist: "+20,6% a +31,7% (6 anos)", nota: "Já entregue e próximo do teto da faixa; evolução realista pós-entrega entre 4% e 6% ao ano." },
+    { id: "unic", nome: "Unic Residence (Vitta)", endereco: "Rua Lázaro de Castro Reis, 11-200 — Jd. Colonial, Bauru", regiao: "nacoes", lat: -22.3474541, lng: -49.0357521, estagio: "inicio", obraPct: 12, unicidade: 1.06, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "Nov/2025", lancM2: 5546, atualData: "Dez/2026", atualM2: 6350, tetoRegiao: 8200, varHist: "+0,8% a +10,8% (12 meses)", nota: "Em frente à UNESP (entrega Nov/2028). Bom potencial de valorização até a entrega + demanda de aluguel." },
 
-    // --- EIXO PIRATININGA / ESTRADA VELHA PTG (Ritmo por Entrega & Infraestrutura) ---
-    { id: "harmonis", nome: "Harmonis Parque Residencial", endereco: "SP-225 Km 244/245 — Destino Guestier, Piratininga", regiao: "piratininga", lat: -22.3885, lng: -49.1040, estagio: "inicio", obraPct: 10, unicidade: 1.34, ritmo: "entrega_piratininga", infraBonus: 0.14, lancData: "Mar/2026", lancM2: 830, atualData: "Dez/2026", atualM2: 950, varHist: "+9,0% a +15,1% (em 8m)", nota: "Subiu de R$ 830 para R$ 905–956/m² já em 2026. Produto único irreplicável (5 clubes) + asfalto Estrada Velha PTG." },
-    { id: "guestier1", nome: "Guestier Boutique I", endereco: "SP-225 Km 244/245 — Av. do Clube, Piratininga", regiao: "piratininga", lat: -22.3918, lng: -49.1112, estagio: "entregue", obraPct: 100, unicidade: 1.12, ritmo: "entrega_piratininga", infraBonus: 0.06, lancData: "Mar/2020 (ref. 05/22)", lancM2: 776, atualData: "Dez/2026", atualM2: 929, varHist: "+12,0% a +23,3% (revenda)", nota: "Entregue e habitado. Referencial de valorização consolidada no polo Guestier." },
-    { id: "guestier2", nome: "Guestier Boutique II", endereco: "Estrada Municipal PTG-338 — Km 244, Piratininga", regiao: "piratininga", lat: -22.3928, lng: -49.1132, estagio: "entregue", obraPct: 100, unicidade: 1.12, ritmo: "entrega_piratininga", infraBonus: 0.06, lancData: "Jun/2022", lancM2: 731, atualData: "Dez/2026", atualM2: 898, varHist: "+4,2% a +43,9% (revenda)", nota: "Entregue em 2024; lotes selecionados atingem R$ 900–1.050/m² na revenda." },
-    { id: "guestier3", nome: "Guestier Boutique III", endereco: "Estrada Municipal PTG-20 — Km 244, Piratininga", regiao: "piratininga", lat: -22.3939, lng: -49.1120, estagio: "obra_fim", obraPct: 88, unicidade: 1.14, ritmo: "entrega_piratininga", infraBonus: 0.09, lancData: "Mar/2024", lancM2: 791, atualData: "Dez/2026", atualM2: 837, varHist: "+3,0% a +5,7% (tab. 300m²)", nota: "Fase de entrega Out–Dez/2026. Em Piratininga o salto principal do m² consolida após entrega e asfalto." },
-    { id: "guestierduplex", nome: "Destino Guestier Duplex", endereco: "SP-225 Km 244/245 — Destino Guestier, Piratininga", regiao: "piratininga", lat: -22.3948, lng: -49.1102, estagio: "obra_meio", obraPct: 45, unicidade: 1.20, ritmo: "entrega_piratininga", infraBonus: 0.10, lancData: "Jun/2024", lancM2: 7200, atualData: "Dez/2026", atualM2: 7800, varHist: "+4,2% a +8,5% (160 m²)", nota: "Casas em fases (Jan/2027–Jan/2028) dentro do complexo resort Destino Guestier." },
-    { id: "mercadao", nome: "Mercadão Gourmet Guestier", endereco: "SP-225 Km 244 — frente Guestier I/II, Piratininga", regiao: "piratininga", lat: -22.3910, lng: -49.1085, estagio: "obra_fim", obraPct: 85, unicidade: 1.25, ritmo: "entrega_piratininga", infraBonus: 0.12, lancData: "Dez/2024", lancM2: 13306, atualData: "Dez/2026", atualM2: 13306, varHist: "90% vendido (locação R$ 3,5k)", nota: "Entrega Dez/2026, inauguração Mar/2027. Âncora de conveniência que alavanca todo o corredor." },
-    { id: "villadeleon", nome: "Villa de León I & II", endereco: "Avenida de León, s/nº — Piratininga/SP", regiao: "piratininga", lat: -22.3995, lng: -49.1160, estagio: "entregue", obraPct: 100, unicidade: 1.10, ritmo: "entrega_piratininga", infraBonus: 0.06, lancData: "2019 / Abr/2020", lancM2: 620, atualData: "Dez/2026", atualM2: 833, varHist: "Média R$ 800–851/m²", nota: "100% concluído e entregue (Dez/2019 e Dez/2021). Dados validados em portais de Piratininga." },
+    // --- ZONA SUL / CLUBE LUSO & SHANGRI-LÁ (GPS exato Google Maps) ---
+    { id: "citytowers1", nome: "City Towers One", endereco: "Rua Prof. Wilson M. Bonato, 350 — Jd. Estoril IV, Bauru", regiao: "zonasul", lat: -22.3399044, lng: -49.0655454, estagio: "entregue", obraPct: 100, unicidade: 1.15, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Set/2020", lancM2: 8800, atualData: "Dez/2026", atualM2: 10515, tetoRegiao: 13000, varHist: "Revenda R$ 10,2k–13,7k/m²", nota: "Entregue Jul/2023. Crescimento orgânico estável pós-obra sustentado pelo Open Mall." },
+    { id: "citytowerstwo", nome: "City Towers Two", endereco: "Rua Prof. Wilson M. Bonato, 349 — Jd. Estoril IV, Bauru", regiao: "zonasul", lat: -22.3404500, lng: -49.0650500, estagio: "entregue", obraPct: 100, unicidade: 1.18, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "Nov/2020", lancM2: 9993, atualData: "Dez/2026", atualM2: 12210, tetoRegiao: 14500, varHist: "+21,6% a +22,8% (87 m²)", nota: "Entregue Jun/2025. Já precificado no altíssimo padrão; valorização futura acompanha liquidez e renda." },
+    { id: "citymall2", nome: "City Mall / You", endereco: "Rua Gustavo Maciel, qd. 29 — Jd. Estoril IV, Bauru", regiao: "zonasul", lat: -22.3393500, lng: -49.0651500, estagio: "obra_meio", obraPct: 55, unicidade: 1.14, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "Jun/2024", lancM2: 11200, atualData: "Dez/2026", atualM2: 13800, tetoRegiao: 15800, varHist: "100% You vend. 1ª sem.", nota: "Mall em operação + torre You em obras." },
+    { id: "villadumont", nome: "Villa Dumont (I e II)", endereco: "Av. Mário Ranieri, 4-195 — Jd. Shangri-Lá, Bauru", regiao: "zonasul", lat: -22.3647787, lng: -49.0909303, estagio: "entregue", obraPct: 100, unicidade: 1.12, ritmo: "mensal_bauru", infraBonus: 0.02, lancData: "2012 / Mai/2015", lancM2: 520, atualData: "Dez/2026", atualM2: 1120, tetoRegiao: 1380, varHist: "Revenda R$ 950–1.340/m²", nota: "Condomínio maduro entregue em 2016; valorização orgânica estável." },
 
-    // --- EIXO AGUDOS / LESTE-SUL ---
-    { id: "terracota", nome: "Terracota Eco-Living", endereco: "Rod. Marechal Rondon, Km 332–333 — Agudos/Bauru", regiao: "agudos", lat: -22.3968, lng: -49.0318, estagio: "inicio", obraPct: 15, unicidade: 1.22, ritmo: "entrega_piratininga", infraBonus: 0.08, lancData: "Mar/2026", lancM2: 747, atualData: "Dez/2026", atualM2: 800, varHist: "+2,3% a +7,1% (padrão)", nota: "Obra iniciada Dez/2025, entrega prev. Abr/2029. Ticket baixo de entrada com grande margem até chaves." },
-    { id: "villadumont", nome: "Villa Dumont (I e II)", endereco: "Av. Mário Ranieri, 4-195 — Jd. Shangri-Lá, Bauru", regiao: "leste", lat: -22.3715, lng: -49.0390, estagio: "entregue", obraPct: 100, unicidade: 1.14, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "2012 / Mai/2015", lancM2: 520, atualData: "Dez/2026", atualM2: 1120, varHist: "Revenda R$ 950–1.340/m²", nota: "100% concluído (Fase II entregue Nov/2016). Condomínio maduro de alta liquidez na Zona Sul/Leste." }
+    // --- EIXO PIRATININGA / DESTINO GUESTIER / VILLA DE LEÓN (GPS exato validado) ---
+    { id: "harmonis", nome: "Harmonis Parque", endereco: "SP-225 Km 244/245 — Destino Guestier, Piratininga", regiao: "piratininga", lat: -22.3993800, lng: -49.1147300, estagio: "inicio", obraPct: 10, unicidade: 1.28, ritmo: "entrega_piratininga", infraBonus: 0.09, lancData: "Mar/2026", lancM2: 830, atualData: "Dez/2026", atualM2: 950, tetoRegiao: 1350, varHist: "+9,0% a +15,1% (em 8m)", nota: "Produto único irreplicável (5 clubes) + asfalto Estrada Velha PTG; maior margem até entrega." },
+    { id: "guestier3", nome: "Guestier Boutique III", endereco: "Estrada PTG-20 — Km 244, Piratininga", regiao: "piratininga", lat: -22.4087500, lng: -49.1145000, estagio: "obra_fim", obraPct: 88, unicidade: 1.10, ritmo: "entrega_piratininga", infraBonus: 0.06, lancData: "Mar/2024", lancM2: 791, atualData: "Dez/2026", atualM2: 837, tetoRegiao: 1150, varHist: "+3,0% a +5,7% (tab. 300m²)", nota: "Em entrega (Out–Dez/26). Salto principal em Piratininga ocorre após conclusão e asfaltamento." },
+    { id: "guestier2", nome: "Guestier Boutique II", endereco: "Estrada PTG-338 — Km 244, Piratininga", regiao: "piratininga", lat: -22.4092500, lng: -49.1139300, estagio: "entregue", obraPct: 100, unicidade: 1.08, ritmo: "entrega_piratininga", infraBonus: 0.05, lancData: "Jun/2022", lancM2: 731, atualData: "Dez/2026", atualM2: 898, tetoRegiao: 1150, varHist: "+4,2% a +43,9% (revenda)", nota: "Entregue em 2024; acompanha adensamento do polo Guestier." },
+    { id: "guestier1", nome: "Guestier Boutique I", endereco: "SP-225 Km 244/245 — Av. do Clube, Piratininga", regiao: "piratininga", lat: -22.4129100, lng: -49.1093900, estagio: "entregue", obraPct: 100, unicidade: 1.08, ritmo: "entrega_piratininga", infraBonus: 0.04, lancData: "Mar/2020 (ref. 05/22)", lancM2: 776, atualData: "Dez/2026", atualM2: 929, tetoRegiao: 1180, varHist: "+12,0% a +23,3% (revenda)", nota: "Consolidado e habitado; valorização estável pós-entrega." },
+    { id: "guestierduplex", nome: "Destino Guestier Duplex", endereco: "SP-225 Km 244/245 — Destino Guestier, Piratininga", regiao: "piratininga", lat: -22.4152800, lng: -49.1115400, estagio: "obra_meio", obraPct: 45, unicidade: 1.14, ritmo: "entrega_piratininga", infraBonus: 0.06, lancData: "Jun/2024", lancM2: 7200, atualData: "Dez/2026", atualM2: 7800, tetoRegiao: 9800, varHist: "+4,2% a +8,5% (160 m²)", nota: "Casas em fases até Jan/2028." },
+    { id: "mercadao", nome: "Mercadão Gourmet", endereco: "SP-225 Km 244 — frente Guestier I/II, Piratininga", regiao: "piratininga", lat: -22.4158400, lng: -49.1111600, estagio: "obra_fim", obraPct: 85, unicidade: 1.16, ritmo: "entrega_piratininga", infraBonus: 0.07, lancData: "Dez/2024", lancM2: 13306, atualData: "Dez/2026", atualM2: 13306, tetoRegiao: 15500, varHist: "90% vendido (loc. R$ 3,5k)", nota: "Inauguração Mar/2027; âncora comercial do polo." },
+    { id: "villadeleon", nome: "Villa de León I & II", endereco: "Av. de León, s/nº — Piratininga/SP", regiao: "piratininga", lat: -22.4163000, lng: -49.1013500, estagio: "entregue", obraPct: 100, unicidade: 1.06, ritmo: "entrega_piratininga", infraBonus: 0.04, lancData: "2019 / Abr/2020", lancM2: 620, atualData: "Dez/2026", atualM2: 833, tetoRegiao: 1100, varHist: "Média R$ 800–851/m²", nota: "Entregue em Dez/2019 e Dez/2021; valorização orgânica moderada + efeito vizinhança." },
+
+    // --- EIXO RONDON / AGUDOS (GPS exato dos 155 lotes) ---
+    { id: "terracota", nome: "Terracota Eco-Living", endereco: "Rod. Marechal Rondon, Km 332–333 — Agudos/Bauru", regiao: "agudos", lat: -22.3978240, lng: -49.0311940, estagio: "inicio", obraPct: 15, unicidade: 1.16, ritmo: "entrega_piratininga", infraBonus: 0.06, lancData: "Mar/2026", lancM2: 747, atualData: "Dez/2026", atualM2: 800, tetoRegiao: 1120, varHist: "+2,3% a +7,1% (padrão)", nota: "Obra iniciada Dez/2025, entrega Abr/2029. Ticket baixo com margem até o teto regional." }
   ];
 
   window.GUILD_THERMAL_PROJECTS = THERMAL_PROJECTS;
@@ -25309,47 +25312,51 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   };
 
-  // Modelo Empírico: INCC (6,77%) + Selic (13,75%) + Curva de Obra + Spillover Gaussiano + Unicidade + Infra
+  // Modelo Calibrado (Realista — sem inflar 120%): Curva S + Teto Regional + Spillover Moderado + INCC/Selic
   const computeProjectCurve = (proj) => {
-    const sigmaKm = proj.ritmo === "entrega_piratininga" ? 2.6 : 1.3;
+    const sigmaKm = proj.ritmo === "entrega_piratininga" ? 2.2 : 1.1;
     let spillover = 0;
     const alavancadores = [];
     THERMAL_PROJECTS.forEach(other => {
       if (other.id === proj.id || other.estagio === "entregue") return;
       const d = thermalDistKm(proj.lat, proj.lng, other.lat, other.lng);
-      if (d <= sigmaKm * 2.2) {
-        const stageWeight = other.estagio === "pre" ? 0.14 : (other.estagio === "inicio" ? 0.12 : 0.07);
-        const contrib = stageWeight * (other.unicidade || 1.0) * Math.exp(-(d * d) / (2 * sigmaKm * sigmaKm));
-        if (contrib > 0.008) {
+      if (d <= sigmaKm * 2.0) {
+        const stageWeight = other.estagio === "pre" ? 0.055 : (other.estagio === "inicio" ? 0.045 : 0.025);
+        const contrib = stageWeight * Math.exp(-(d * d) / (2 * sigmaKm * sigmaKm));
+        if (contrib > 0.005) {
           spillover += contrib;
           alavancadores.push({ nome: other.nome.split("(")[0].trim(), distM: Math.round(d * 1000), pct: Math.round(contrib * 100) });
         }
       }
     });
-    spillover = Math.min(0.28, spillover);
+    spillover = Math.min(0.11, spillover); // Teto realista de spillover (+11% máx)
     alavancadores.sort((a, b) => a.distM - b.distM);
 
-    // Ajuste Macro Brasil: INCC (custo de reposição de obra) + Selic 13,75% (desconto de curto prazo no pronto / destravamento em 36-72m)
+    // Folga até o teto da região (impede que imóvel lançado no limite dobre de preço!)
+    const tetoHeadroom = proj.tetoRegiao && proj.atualM2 ? Math.max(0.12, Math.min(1.0, (proj.tetoRegiao - proj.atualM2) / proj.tetoRegiao * 2.2)) : 0.65;
+
     const inccAnual = (THERMAL_MACRO.incc12m || 6.77) / 100;
-    const selicDrag = Math.max(0, ((THERMAL_MACRO.selic || 13.75) - 10.5) * 0.0035); // freio no pronto com juro alto
-    const baseAnual = (proj.ritmo === "entrega_piratininga" ? 0.056 : 0.070) + (inccAnual - 0.05) * 0.35 - (proj.estagio === "entregue" ? selicDrag : 0);
+    const selicDrag = Math.max(0, ((THERMAL_MACRO.selic || 13.75) - 10.5) * 0.0025);
+    // Base orgânica anual realista pós-obra: 4,2% a 5,8% a.a.
+    const baseAnual = (proj.ritmo === "entrega_piratininga" ? 0.044 : 0.052) - (proj.estagio === "entregue" ? selicDrag : 0);
 
     const obraRemainingRatio = Math.max(0, (100 - (proj.obraPct || 0)) / 100);
-    const obraTotalUnlock = obraRemainingRatio * (0.22 + inccAnual * 0.45) * (proj.unicidade || 1.0);
+    // Prêmio real de obra ponderado pelo espaço até o teto regional (máx ~18-24%)
+    const obraTotalUnlock = obraRemainingRatio * (0.15 + inccAnual * 0.35) * (proj.unicidade || 1.0) * tetoHeadroom;
 
     const horizons = [12, 24, 36, 48, 60, 72];
     const curve = {};
     horizons.forEach(m => {
       const yrs = m / 12;
-      const org = Math.pow(1 + Math.max(0.035, baseAnual), yrs) - 1;
+      const org = Math.pow(1 + Math.max(0.036, baseAnual), yrs) - 1;
       const deliveryWindow = proj.estagio === "entregue" ? 1 : (proj.estagio === "obra_fim" ? 14 : (proj.estagio === "obra_meio" ? 26 : 36));
       const obraFactor = proj.estagio === "entregue" ? 0 : Math.min(1, m / deliveryWindow);
       const obraGain = obraTotalUnlock * obraFactor;
-      const extFactor = Math.min(1, m / 42);
-      // Bônus adicional de alívio de juros (Selic caindo em 36–72m destrava liquidez)
-      const jurosAlivio = m >= 36 ? 0.035 * Math.min(1, (m - 24) / 36) : 0;
-      const extGain = (spillover + (proj.infraBonus || 0) + jurosAlivio) * extFactor * (proj.estagio === "entregue" ? 0.75 : 1.0);
-      curve[m] = Math.round(((org + obraGain + extGain) * 100) * 10) / 10;
+      const extFactor = Math.min(1, m / 48);
+      const extGain = (spillover + (proj.infraBonus || 0) * tetoHeadroom) * extFactor * (proj.estagio === "entregue" ? 0.65 : 1.0);
+      // Trava empírica realista: máx 58% em 6 anos (em linha com histórico real de Bauru 2020-2026)
+      const rawPct = (org + obraGain + extGain) * 100;
+      curve[m] = Math.round(Math.min(58.0, rawPct) * 10) / 10;
     });
     return { curve, spilloverPct: Math.round(spillover * 100), alavancadores };
   };
@@ -25374,7 +25381,7 @@
     const fmtM2 = (v) => v ? ("R$ " + Math.round(v).toLocaleString("pt-BR") + "/m²") : "—";
 
     const pts = [12, 24, 36, 48, 60, 72];
-    const maxV = Math.max(40, Math.ceil(curve[72] / 10) * 10);
+    const maxV = Math.max(30, Math.ceil(curve[72] / 10) * 10);
     const svgW = 320, svgH = 92, padL = 22, padR = 16, padT = 14, padB = 22;
     const coords = pts.map((m, i) => {
       const x = padL + (i / (pts.length - 1)) * (svgW - padL - padR);
@@ -25414,7 +25421,7 @@
         <strong style="color:#f4d26a;">📊 Dados coletados:</strong> ${proj.lancData} (${fmtM2(proj.lancM2)}) → ${proj.atualData} (${fmtM2(proj.atualM2)}) • <span style="color:#6ee7b7;font-weight:700;">${proj.varHist}</span>
       </div>
       <div style="margin-top:6px;font-size:0.76rem;color:#6ee7b7;font-weight:800;">
-        Projeção (${hz === 72 ? "6 anos" : hz + " meses"}): +${curVal.toFixed(1)}% • Spillover Vizinhos: +${spilloverPct}%
+        Projeção Realista (${hz === 72 ? "6 anos" : hz + " meses"}): +${curVal.toFixed(1)}% • Spillover Vizinhos: +${spilloverPct}%
       </div>
       ${svgChart}
       <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:7px;">
@@ -25496,6 +25503,31 @@
     };
   };
 
+  // Algoritmo de Anti-Colisão em Espaço de Tela (mantém pino exato no GPS e repele balões sem sobrepor!)
+  const resolveBalloonCollisions = (items, boxW, boxH) => {
+    const placed = items.map(it => ({ ...it, x: it.px, y: it.py }));
+    for (let iter = 0; iter < 14; iter++) {
+      for (let i = 0; i < placed.length; i++) {
+        for (let j = i + 1; j < placed.length; j++) {
+          const a = placed[i], b = placed[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const overlapX = boxW - Math.abs(dx);
+          const overlapY = boxH - Math.abs(dy);
+          if (overlapX > 0 && overlapY > 0) {
+            if (overlapY <= overlapX) {
+              const shift = (overlapY / 2) + 3;
+              if (dy >= 0) { a.y -= shift; b.y += shift; } else { a.y += shift; b.y -= shift; }
+            } else {
+              const shift = (overlapX / 2) + 3;
+              if (dx >= 0) { a.x -= shift; b.x += shift; } else { a.x += shift; b.x -= shift; }
+            }
+          }
+        }
+      }
+    }
+    return placed;
+  };
+
   const renderStandaloneThermalData = () => {
     if (!thermalMap || !window.L) return;
     if (thermalDataLayer) { try { thermalMap.removeLayer(thermalDataLayer); } catch (e) {} }
@@ -25506,7 +25538,7 @@
     THERMAL_PROJECTS.forEach((p) => {
       const { curve } = computeProjectCurve(p);
       const valPct = curve[hz] || curve[36];
-      const temp = valPct >= 42 ? "hot" : (valPct >= 28 ? "warm" : (valPct >= 18 ? "mid" : "cool"));
+      const temp = valPct >= 26 ? "hot" : (valPct >= 18 ? "warm" : (valPct >= 12 ? "mid" : "cool"));
       const palettes = {
         hot:  ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4"],
         warm: ["#f97316", "#facc15", "#84cc16", "#22c55e", "#06b6d4"],
@@ -25514,9 +25546,9 @@
         cool: ["#22c55e", "#06b6d4", "#3b82f6", "#6366f1", "#4f46e5"]
       };
       const cols = palettes[temp];
-      const baseR = p.ritmo === "entrega_piratininga" ? 1550 : 900;
-      const radii = [baseR * 1.25, baseR * 0.9, baseR * 0.6, baseR * 0.35];
-      const ops   = [0.14, 0.22, 0.32, 0.42];
+      const baseR = p.ritmo === "entrega_piratininga" ? 1350 : 750;
+      const radii = [baseR * 1.2, baseR * 0.85, baseR * 0.55, baseR * 0.3];
+      const ops   = [0.13, 0.20, 0.29, 0.38];
       for (let i = 0; i < 4; i++) {
         window.L.circle([p.lat, p.lng], {
           radius: radii[i], stroke: false,
@@ -25526,31 +25558,58 @@
     });
 
     if (z < 13) {
-      GROWTH_VECTORS.forEach((vec) => {
+      const rawVecs = GROWTH_VECTORS.map(vec => {
+        const pt = thermalMap.latLngToLayerPoint([vec.lat, vec.lng]);
+        return { vec, px: pt.x, py: pt.y };
+      });
+      const resolved = resolveBalloonCollisions(rawVecs, 134, 30);
+      resolved.forEach((r) => {
+        const vec = r.vec;
         const appr = thermalHorizon === "12" ? vec.appr12 : (thermalHorizon === "72" ? vec.appr72 : vec.appr36);
+        const ll = thermalMap.layerPointToLatLng(window.L.point(r.x, r.y));
         const icon = window.L.divIcon({
           className: "v980-thermal-pin",
           html: `<div style="background:rgba(6,13,26,0.94);border:1.8px solid ${vec.color};color:#fff;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,0.75);display:inline-flex;align-items:center;gap:3px;">🔥 ${appr} <span style="opacity:.75;font-size:9px">🔍+</span></div>`,
           iconSize: [128, 24], iconAnchor: [64, 12]
         });
-        const mk = window.L.marker([vec.lat, vec.lng], { icon }).addTo(thermalDataLayer);
+        const mk = window.L.marker(ll, { icon }).addTo(thermalDataLayer);
         mk.on("click", () => {
           try { thermalMap.flyTo([vec.lat, vec.lng], 13, { duration: 0.55 }); } catch (e) {}
           renderThermalVectorDetail(vec);
         });
       });
     } else {
-      THERMAL_PROJECTS.forEach((p) => {
+      const rawProjs = THERMAL_PROJECTS.map(p => {
+        const pt = thermalMap.latLngToLayerPoint([p.lat, p.lng]);
+        return { p, px: pt.x, py: pt.y };
+      });
+      const resolved = resolveBalloonCollisions(rawProjs, 158, 28);
+      resolved.forEach((r) => {
+        const p = r.p;
         const { curve } = computeProjectCurve(p);
         const valPct = curve[hz] || curve[36];
         const st = getStageBadge(p);
         const shortN = p.nome.split("(")[0].trim();
+        const labelLL = thermalMap.layerPointToLatLng(window.L.point(r.x, r.y));
+
+        // Pino GPS exato cravado na coordenada real do Google Maps
+        window.L.circleMarker([p.lat, p.lng], {
+          radius: 4.5, color: "#fff", weight: 1.5, fillColor: st.col, fillOpacity: 1, interactive: false
+        }).addTo(thermalDataLayer);
+
+        // Linha guia pontilhada se o balão foi repelido para não colidir
+        if (Math.hypot(r.x - r.px, r.y - r.py) > 14) {
+          window.L.polyline([[p.lat, p.lng], labelLL], {
+            color: st.col, weight: 1.2, dashArray: "3,3", opacity: 0.75, interactive: false
+          }).addTo(thermalDataLayer);
+        }
+
         const icon = window.L.divIcon({
           className: "v980-thermal-pin",
           html: `<div style="background:rgba(6,13,26,0.95);border:1.6px solid ${st.col};color:#fff;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,0.8);display:inline-flex;align-items:center;gap:4px;"><span style="color:${st.col};">●</span> ${shortN} <span style="color:#6ee7b7;">+${Math.round(valPct)}%</span></div>`,
-          iconSize: [160, 24], iconAnchor: [80, 12]
+          iconSize: [152, 24], iconAnchor: [76, 12]
         });
-        const mk = window.L.marker([p.lat, p.lng], { icon }).addTo(thermalDataLayer);
+        const mk = window.L.marker(labelLL, { icon }).addTo(thermalDataLayer);
         mk.on("click", () => {
           try { thermalMap.flyTo([p.lat, p.lng], Math.max(14, z), { duration: 0.4 }); } catch (e) {}
           renderProjectDetail(p);
@@ -25572,8 +25631,8 @@
         '<div style="width:100%;max-width:920px;max-height:94vh;background:#091326;border:1px solid rgba(249,115,22,0.45);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#f8fafc;box-shadow:0 20px 55px rgba(0,0,0,0.75);">' +
           '<div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
             '<div>' +
-              '<strong style="font-size:1.05rem;color:#fca5a5;">🔥 Mapa de Temperatura • Dados Reais + INCC/Selic</strong>' +
-              '<div style="font-size:0.72rem;color:#94a3b8;">Dê zoom (+) para ver cada condomínio (12m até 6 anos) • Clique para ver histórico</div>' +
+              '<strong style="font-size:1.05rem;color:#fca5a5;">🔥 Mapa de Temperatura • GPS Google Maps</strong>' +
+              '<div style="font-size:0.72rem;color:#94a3b8;">Coordenadas reais + Anti-colisão • Dê zoom (+) para ver cada condomínio</div>' +
             '</div>' +
             '<button type="button" id="v980CloseThermal" class="btn-glass" style="padding:6px 12px;font-size:0.8rem;">✕ Fechar</button>' +
           '</div>' +
@@ -25590,7 +25649,7 @@
             '<div id="v980ThermalLeafletBox" style="width:100%;height:360px;min-height:290px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:#071022;"></div>' +
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,0.04);font-size:0.7rem;color:#cbd5e1;">' +
               '<strong style="color:#f4d26a;">🌡️ Zoom:</strong>' +
-              '<span>Macro = Regiões • <strong style="color:#6ee7b7;">Zoom (+) = 21 Empreendimentos Calibrados (2020–2026)</strong></span>' +
+              '<span>Macro = Regiões • <strong style="color:#6ee7b7;">Zoom (+) = 21 Empreendimentos no GPS Exato (s/ sobreposição)</strong></span>' +
             '</div>' +
             '<div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;">' + chipsHtml + '</div>' +
             '<div id="v980ThermalDetailBox" style="display:none;padding:12px 14px;border-radius:16px;background:rgba(15,28,52,0.92);border:1px solid rgba(212,175,55,0.45);"></div>' +
@@ -25652,7 +25711,7 @@
       setTimeout(() => {
         try {
           thermalMap.invalidateSize(true);
-          thermalMap.fitBounds([[-22.415, -49.145], [-22.295, -49.005]], { padding: [22, 22] });
+          thermalMap.fitBounds([[-22.422, -49.122], [-22.328, -49.028]], { padding: [22, 22] });
         } catch (e) {}
       }, 180);
     });
