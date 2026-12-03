@@ -762,7 +762,6 @@ def render_static_html(item, slug, bairro_slug=""):
             "thumbnailUrl": f"https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg",
             "uploadDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "embedUrl": f"https://www.youtube.com/embed/{yt_id}",
-            "contentUrl": f"https://www.youtube.com/watch?v={yt_id}"
         }
         extra_ld_tags += f'\n  <script type="application/ld+json">{json.dumps(v_ld, ensure_ascii=False)}</script>'
         ar = "aspect-ratio:9/16;max-width:340px;margin:12px auto;" if yt_shorts else "aspect-ratio:16/9;margin:12px 0;"
@@ -1190,7 +1189,7 @@ def main(offline_test=False):
                 continue
             u_slug = safe_slug(f"{k}-q{q}-l{l_pad}")
             a = float(lot.get("m") or 0)
-            v = float(lot.get("v") or 0)
+            v = float(lot.get("v") or lot.get("valor") or 0)
             if a > 0 and v > 0:
                 pm2_all.append(v / a)
                 pm2_by_q.setdefault(q, []).append(v / a)
@@ -1265,9 +1264,9 @@ def main(offline_test=False):
                 vid, vtitle, vdesc = ROOT_VIDEOS[low]
                 v_xml = (
                     f"<video:video>"
-                    f"<video:thumbnail_loc>https://img.youtube.com/vi/{vid}/hqdefault.jpg</video:thumbnail_loc>"
-                    f"<video:title>{vtitle}</video:title>"
-                    f"<video:description>{vdesc}</video:description>"
+                    f"<video:thumbnail_loc>https://i.ytimg.com/vi/{vid}/hqdefault.jpg</video:thumbnail_loc>"
+                    f"<video:title>{html.escape(vtitle)}</video:title>"
+                    f"<video:description>{html.escape(vdesc)}</video:description>"
                     f"<video:player_loc>https://www.youtube.com/embed/{vid}</video:player_loc>"
                     f"</video:video>"
                 )
