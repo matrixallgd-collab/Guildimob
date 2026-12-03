@@ -68,6 +68,8 @@
     }
 
   </style>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
 </head>
 <body class="guild-locked bg-slate-50 text-slate-900 min-h-screen antialiased">
 
@@ -83,7 +85,7 @@
     <div class="guild-auth-card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">🏡 GUILD IMOB • RESTRITO</span>
-        <a href="/index.html" style="font-size:12px;color:#94a3b8;text-decoration:none;">← Voltar ao site</a>
+        <a href="/" style="font-size:12px;color:#94a3b8;text-decoration:none;">← Voltar ao site</a>
       </div>
       <h2 id="guildAuthTitle" style="font-size:1.32rem;font-weight:800;color:#ffffff;line-height:1.25;margin-bottom:6px;">Dossiê &amp; Contestação — Bairros (Casas)</h2>
       <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:18px;line-height:1.45;">Ferramenta exclusiva da equipe <strong style="color:#f3e5ab;">GUILD IMOB</strong>. Entre com o mesmo login e senha do painel do site.</p>
@@ -129,7 +131,7 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
-            <a href="/index.html" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 text-xs font-semibold transition">← Site</a>
+            <a href="/" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 text-xs font-semibold transition">← Site</a>
             <a href="/dossie-contestacao-condominios.html" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/35 text-indigo-100 text-xs font-semibold transition">🏢 Condomínios</a>
             <span id="guildUserPill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs font-bold"></span>
             <button id="btnGuildLogout" type="button" class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 text-xs font-bold transition cursor-pointer">Sair</button>
@@ -863,7 +865,7 @@
         try {
           const res = await guildApiLogin(login, senha);
           if (res && res.ok && res.user) {
-            const authUser = Object.assign({}, res.user, { login, senha });
+            const authUser = Object.assign({}, res.user, { login });
             const ttlMs = authUser.role === "MASTER" ? (5 * 60 * 60 * 1000) : (100 * 60 * 1000);
             try {
               localStorage.removeItem(SESSION_KEY);
