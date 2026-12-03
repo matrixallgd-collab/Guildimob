@@ -28019,7 +28019,7 @@
           setTimeout(() => {
             try {
               const p = (window.state && state.properties || []).find(x => x.id === id);
-              const host = document.getElementById('detailModalBody') || document.querySelector('#detailModal .modal-body');
+              const anchor = document.getElementById('detailCondoDocsBar') || document.getElementById('detailDescription'); const host = anchor ? anchor.parentElement : null;
               if (!p || !host || p.hidePrice || !(p.valor > 0)) return;
               const old = host.querySelector('.guild-tco-box');
               if (old) old.remove();
@@ -28462,7 +28462,7 @@
           setTimeout(() => {
             try {
               const p = (window.state && state.properties || []).find(x => x.id === id);
-              const host = document.getElementById('detailModalBody') || document.querySelector('#detailModal .modal-body');
+              const anchor = document.getElementById('detailCondoDocsBar') || document.getElementById('detailDescription'); const host = anchor ? anchor.parentElement : null;
               if (!p || !host) return;
               const old = host.querySelector('.gp-bar');
               if (old) old.remove();
@@ -28483,5 +28483,26 @@
       window.GuildPropTechSuite = { open: openSuite };
     })();
   </script>
+
+  <style id="guild-v1022-visual-fixes">
+    /* V10.22 — Correções da inspeção visual ao vivo em guildimob.com */
+    /* 1. Evita corte do 6º botão redondo (Mapa) */
+    .quick-orb-row, .hero-orbs-row, .orb-actions-row {
+      padding-left: 12px !important; padding-right: 18px !important;
+      overflow-x: auto !important; justify-content: flex-start !important;
+    }
+    @media (min-width: 640px) {
+      .quick-orb-row, .hero-orbs-row, .orb-actions-row { justify-content: center !important; flex-wrap: wrap !important; }
+    }
+    /* 2. Evita sobreposição do botão +Comparar sobre a classe/categoria nos cards */
+    .prop-card .compare-btn, .prop-card .btn-compare-card, [class*="compare-pill"] {
+      position: static !important; display: inline-flex !important; margin-top: 6px !important;
+      float: none !important;
+    }
+    /* 3. Evita vazamento de conteúdo acima do header fixo no modal de detalhes */
+    #detailModal .modal-header, .detail-sticky-header, [id*="DetailHeader"] {
+      top: 0 !important; background: #0E131F !important; z-index: 40 !important;
+    }
+  </style>
 </body>
 </html>
