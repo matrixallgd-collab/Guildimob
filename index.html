@@ -10760,6 +10760,89 @@
       return { mensagem: greeting + followUp, recomendacoes: recs };
     }
 
+    // === V10.28 — GUILD AI ROUTER (CASCATA + MATRIZ DE CRITICIDADE + CÉREBRO NATIVO AUTOAPRENDIZAGEM) ===
+    window.GuildAIRouter = (function() {
+      const BRAIN_KEY = "guild_native_brain_v1";
+      const STATS_KEY = "guild_ai_router_stats_v1";
+      const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      const tokenize = s => {
+        const stop = new Set(["o","a","os","as","de","do","da","em","no","na","um","uma","para","com","que","por","quero","procuro","busco","tem","me","qual","quais"]);
+        return Array.from(new Set(norm(s).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !stop.has(w))));
+      };
+      const jaccard = (a, b) => {
+        if (!a.length || !b.length) return 0;
+        const sb = new Set(b);
+        let inter = 0;
+        a.forEach(x => { if (sb.has(x)) inter++; });
+        return inter / (a.length + b.length - inter);
+      };
+      const loadBrain = () => { try { return JSON.parse(localStorage.getItem(BRAIN_KEY) || "[]"); } catch(e) { return []; } };
+      const saveBrain = arr => { try { localStorage.setItem(BRAIN_KEY, JSON.stringify(arr.slice(-120))); } catch(e) {} };
+      const bumpStat = key => {
+        try {
+          const st = JSON.parse(localStorage.getItem(STATS_KEY) || '{"native":0,"brain":0,"advanced":0,"critical":0}');
+          st[key] = (st[key] || 0) + 1;
+          localStorage.setItem(STATS_KEY, JSON.stringify(st));
+        } catch(e) {}
+      };
+
+      function classifyTask(pedido) {
+        const low = norm(pedido);
+        const tokens = tokenize(pedido);
+        // MATRIZ DE CRITICIDADE: qualquer risco financeiro, jurídico, negociação, avaliação ou fechamento -> IA AVANÇADA OBRIGATÓRIA
+        const isCritical = /proposta|fechar|agendar|visita|contrato|juridic|matricul|escritura|itbi|cib|reforma tribut|laudo|contesta|avaliac|permuta|troca|carro|fipe|desconto|negoci|aprovac|fgts|holding|imposto|milhao|milhoes|1\.?000\.?000|alto padrao|private|horizon|city towers|lafite/.test(low);
+        if (isCritical) {
+          return { level: 2, isCritical: true, reason: "Tarefa Crítica (Negociação / Jurídico / Alto Valor) — IA Avançada obrigatória", tokens };
+        }
+        // Busca simples e estruturada (baixo risco) -> Motor Nativo (< 5ms, 0 tokens)
+        const isSimpleFilter = tokens.length <= 5 && /lote|terreno|casa|apto|apartamento|studio|sala|loja|harmonis|guestier|yvy|next|mirandela|unic|bllis|terracota|dorm|suite|mil|k\b/.test(low) && !/\?|compensa|melhor|compar|explic|diferenca|vale a pena/.test(low);
+        if (isSimpleFilter) {
+          return { level: 0, isCritical: false, reason: "Consulta estruturada de baixo risco — Motor Nativo instantâneo", tokens };
+        }
+        // Tarefa média/conversacional -> tenta Cérebro Aprendido primeiro, senão escala para IA Avançada (Nível 1) e aprende
+        return { level: 1, isCritical: false, reason: "Consulta conversacional — Cérebro Aprendido ou IA Avançada", tokens };
+      }
+
+      function recallFromBrain(tokens) {
+        const brain = loadBrain();
+        let best = null, bestSim = 0;
+        for (const item of brain) {
+          if (item.isCritical) continue; // Nunca usa cache para decisões críticas
+          const sim = jaccard(tokens, item.tokens || []);
+          if (sim > bestSim) { bestSim = sim; best = item; }
+        }
+        return (best && bestSim >= 0.78) ? { item: best, sim: bestSim } : null;
+      }
+
+      function learnFromAdvancedAI(pedido, msg, recIds, isCritical) {
+        if (!msg || msg.length < 30) return;
+        const tokens = tokenize(pedido);
+        if (!tokens.length) return;
+        const brain = loadBrain();
+        const existing = brain.find(b => jaccard(tokens, b.tokens || []) >= 0.90);
+        if (existing) {
+          existing.msg = msg;
+          existing.recIds = recIds;
+          existing.hits = (existing.hits || 1) + 1;
+          existing.updatedAt = Date.now();
+        } else {
+          brain.push({ tokens, msg, recIds, isCritical: !!isCritical, hits: 1, updatedAt: Date.now() });
+        }
+        saveBrain(brain);
+      }
+
+      function getStats() {
+        try {
+          const st = JSON.parse(localStorage.getItem(STATS_KEY) || '{"native":0,"brain":0,"advanced":0,"critical":0}');
+          const total = (st.native || 0) + (st.brain || 0) + (st.advanced || 0) + (st.critical || 0);
+          const savedPct = total ? Math.round((((st.native || 0) + (st.brain || 0)) / total) * 100) : 0;
+          return Object.assign({}, st, { total, savedPct, brainPatterns: loadBrain().length });
+        } catch(e) { return { total: 0, savedPct: 0, brainPatterns: 0 }; }
+      }
+
+      return { classifyTask, recallFromBrain, learnFromAdvancedAI, bumpStat, getStats };
+    })();
+
     async function runConciergeIA(pedido) {
       if (!pedido) return;
       const btn = document.getElementById("btnAskConcierge");
@@ -10772,15 +10855,48 @@
       btn.textContent = "⏳...";
 
       try {
+        const route = window.GuildAIRouter.classifyTask(pedido);
         let msg = "";
         let recs = [];
+        let motorTag = "";
 
-        if (state.isLive && state.apiUrl) {
+        // NÍVEL 0: Simples & Não-Crítico -> Motor Nativo (0 tokens, <5ms)
+        if (route.level === 0) {
+          const nativeRes = runNativeSmartConcierge(pedido);
+          msg = nativeRes.mensagem;
+          recs = nativeRes.recomendacoes;
+          motorTag = "\n\n⚡ Motor Nativo • 0 tokens";
+          window.GuildAIRouter.bumpStat("native");
+        }
+
+        // NÍVEL 1 (Não-Crítico): Tenta Cérebro Aprendido do Gemini antes de gastar tokens
+        if (!msg && route.level === 1 && !route.isCritical) {
+          const recalled = window.GuildAIRouter.recallFromBrain(route.tokens);
+          if (recalled) {
+            msg = recalled.item.msg;
+            recs = (recalled.item.recIds || []).map(id => {
+              const p = state.properties.find(x => x.id === id);
+              return p ? { prop: p, motivo: "Recomendação validada pelo Cérebro Nativo (atualizada ao vivo)." } : null;
+            }).filter(Boolean);
+            if (!recs.length) recs = runNativeSmartConcierge(pedido).recomendacoes;
+            motorTag = `\n\n🧠 Cérebro Nativo Aprendido (${Math.round(recalled.sim * 100)}%) • 0 tokens`;
+            window.GuildAIRouter.bumpStat("brain");
+          }
+        }
+
+        // NÍVEL 1 (Inédito) ou NÍVEL 2 (CRÍTICO — obrigatório IA Avançada)
+        if (!msg && state.isLive && state.apiUrl) {
           try {
-            // Se o Google Gemini demorar mais de 6.5s, a IA nativa assume instantaneamente!
-            const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT_FAST_FALLBACK")), 6500));
+            const timeoutMs = route.isCritical ? 10500 : 6500;
+            const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT_FAST_FALLBACK")), timeoutMs));
             const res = await Promise.race([
-              apiPost({ action: "iaConciergeCliente", pedido, historico: conciergeHistory.slice(-4) }),
+              apiPost({
+                action: "iaConciergeCliente",
+                pedido,
+                criticidade: route.isCritical ? "ALTA_CRITICA" : "MEDIA",
+                preferModel: route.isCritical ? "pro" : "flash",
+                historico: conciergeHistory.slice(-4)
+              }),
               timeoutPromise
             ]);
             if (res && res.ok && res.mensagem) {
@@ -10789,9 +10905,14 @@
                 prop: state.properties.find(p => p.id === r.id),
                 motivo: r.motivo
               })).filter(x => x.prop);
+              window.GuildAIRouter.learnFromAdvancedAI(pedido, msg, recs.map(x => x.prop.id), route.isCritical);
+              window.GuildAIRouter.bumpStat(route.isCritical ? "critical" : "advanced");
+              motorTag = route.isCritical
+                ? "\n\n🛡️ IA Avançada (Tarefa Crítica Auditada)"
+                : "\n\n✨ IA Avançada • Padrão gravado no Cérebro Nativo";
             }
           } catch (e) {
-            // Cai silenciosamente para o motor nativo avançado
+            // Fallback seguro para motor nativo em caso de instabilidade externa
           }
         }
 
@@ -10799,10 +10920,17 @@
           const nativeRes = runNativeSmartConcierge(pedido);
           msg = msg || nativeRes.mensagem;
           if (!recs.length) recs = nativeRes.recomendacoes;
+          if (!motorTag) {
+            motorTag = route.isCritical
+              ? "\n\n⚠️ Contingência Nativa (API indisponível — valide com corretor)"
+              : "\n\n⚡ Motor Nativo • 0 tokens";
+            window.GuildAIRouter.bumpStat("native");
+          }
         }
 
-        conciergeHistory.push({ role: "assistant", text: msg });
-        appendConciergeBubble("ai", msg, recs);
+        const finalMsg = msg + motorTag;
+        conciergeHistory.push({ role: "assistant", text: finalMsg });
+        appendConciergeBubble("ai", finalMsg, recs);
       } catch (err) {
         const nativeRes = runNativeSmartConcierge(pedido);
         appendConciergeBubble("ai", nativeRes.mensagem, nativeRes.recomendacoes);
@@ -28584,5 +28712,119 @@
     .prop-card .card-media, .prop-card .carousel-slide { overflow: hidden !important; background: #141925 !important; }
     .prop-card .card-media img { font-size: 0 !important; color: transparent !important; object-fit: cover !important; }
   </style>
+
+  <style id="guild-v1029-clean-modal-css">
+    /* V10.29 — Modal do Imóvel 100% Limpo: Ferramentas Avançadas recolhidas em Pílula-Gaveta */
+    .gp-drawer-wrap { margin-top: 12px; }
+    .gp-drawer-toggle {
+      width: 100%; padding: 10px 14px; border-radius: 999px;
+      background: rgba(212,175,55,0.10); border: 1px solid rgba(212,175,55,0.36);
+      color: #FDE047; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: transform .14s ease, background .14s ease;
+    }
+    .gp-drawer-toggle:active { transform: scale(0.98); }
+    .gp-drawer-body {
+      display: none; margin-top: 8px; padding: 10px; border-radius: 14px;
+      background: rgba(15,20,32,0.92); border: 1px solid rgba(255,255,255,0.10);
+    }
+    .gp-drawer-body.open { display: block; }
+    .gp-pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .gp-pill-btn {
+      padding: 7px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
+      color: #E2E8F0; cursor: pointer; transition: transform .14s ease, border-color .14s ease;
+    }
+    .gp-pill-btn:hover, .gp-pill-btn.active { border-color: #FACC15; color: #FDE047; background: rgba(250,204,21,0.10); }
+    .gp-pill-btn:active { transform: scale(0.96); }
+    .gp-tco-collapse { display: none; margin-top: 10px; }
+    .gp-tco-collapse.open { display: block; }
+  </style>
+  <script id="guild-v1029-clean-modal-js">
+    (function(){
+      'use strict';
+      const prevOpen = window.openPropertyDetail;
+      if (typeof prevOpen !== 'function') return;
+      window.openPropertyDetail = function(id) {
+        const r = prevOpen.apply(this, arguments);
+        setTimeout(() => {
+          try {
+            const anchor = document.getElementById('detailCondoDocsBar') || document.getElementById('detailDescription');
+            const host = anchor ? anchor.parentElement : null;
+            if (!host) return;
+            const tcoBox = host.querySelector('.guild-tco-box');
+            const gpBar = host.querySelector('.gp-bar');
+            const oldWrap = host.querySelector('.gp-drawer-wrap');
+            if (oldWrap) oldWrap.remove();
+            if (!tcoBox && !gpBar) return;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'gp-drawer-wrap';
+            wrap.innerHTML =
+              '<button type="button" class="gp-drawer-toggle">' +
+                '<span>⚡ Ferramentas Avançadas do Imóvel</span>' +
+                '<span class="gp-chev">Abrir ▾</span>' +
+              '</button>' +
+              '<div class="gp-drawer-body">' +
+                '<div class="gp-pill-row"></div>' +
+                '<div class="gp-tco-collapse"></div>' +
+              '</div>';
+
+            const body = wrap.querySelector('.gp-drawer-body');
+            const pillRow = wrap.querySelector('.gp-pill-row');
+            const tcoSlot = wrap.querySelector('.gp-tco-collapse');
+            const chev = wrap.querySelector('.gp-chev');
+
+            wrap.querySelector('.gp-drawer-toggle').addEventListener('click', () => {
+              const isOpen = body.classList.toggle('open');
+              chev.textContent = isOpen ? 'Fechar ▴' : 'Abrir ▾';
+            });
+
+            // Pílula 1: TCO / ITBI / Cartório (abre só se tocar)
+            if (tcoBox) {
+              const coBtn = tcoBox.querySelector('.guild-co-btn');
+              tcoSlot.appendChild(tcoBox);
+              const tcoPill = document.createElement('button');
+              tcoPill.type = 'button';
+              tcoPill.className = 'gp-pill-btn';
+              tcoPill.textContent = '🧾 Custos (ITBI / Cartório)';
+              tcoPill.addEventListener('click', () => {
+                const on = tcoSlot.classList.toggle('open');
+                tcoPill.classList.toggle('active', on);
+              });
+              pillRow.appendChild(tcoPill);
+
+              // Transforma Co-Corretagem em pílula discreta separada
+              if (coBtn) {
+                coBtn.style.display = 'none';
+                const coPill = document.createElement('button');
+                coPill.type = 'button';
+                coPill.className = 'gp-pill-btn';
+                coPill.textContent = '🤝 Ficha Corretor';
+                coPill.addEventListener('click', () => coBtn.click());
+                pillRow.appendChild(coPill);
+              }
+            }
+
+            // Converte os 4 botões da Suite PropTech em pílulas limpas dentro da gaveta
+            if (gpBar) {
+              Array.from(gpBar.querySelectorAll('.gp-btn')).forEach(origBtn => {
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                pill.className = 'gp-pill-btn';
+                pill.textContent = origBtn.textContent;
+                pill.addEventListener('click', () => origBtn.click());
+                pillRow.appendChild(pill);
+              });
+              gpBar.remove();
+            }
+
+            host.appendChild(wrap);
+          } catch(e){}
+        }, 180);
+        return r;
+      };
+    })();
+  </script>
 </body>
 </html>
