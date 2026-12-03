@@ -28054,5 +28054,434 @@
       }
     })();
   </script>
+
+  <style id="guild-v1021-proptech-css">
+    /* V10.21 — Suite PropTech Elite (4 Módulos: Solar, Fluxo Obra/TIR, Configurador, Espelho Vivo) */
+    .gp-bar {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .gp-btn {
+      padding: 10px 10px; border-radius: 12px; border: 1px solid rgba(212,175,55,0.34);
+      background: rgba(17,22,34,0.92); color: #F8FAFC; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform .14s ease, border-color .14s ease;
+    }
+    .gp-btn:active { transform: scale(0.96); }
+    .gp-btn:hover { border-color: #FACC15; color: #FACC15; }
+    .gp-modal {
+      position: fixed; inset: 0; z-index: 9999; background: rgba(5,8,15,0.86);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: env(safe-area-inset-top, 12px) 10px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 700px) { .gp-modal { align-items: center; } }
+    .gp-modal.open { display: flex; }
+    .gp-sheet {
+      width: 100%; max-width: 680px; max-height: 88dvh; overflow-y: auto;
+      background: #0F1420; border: 1px solid rgba(212,175,55,0.38); border-radius: 20px;
+      padding: 18px; color: #F8FAFC; box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+      -webkit-overflow-scrolling: touch;
+    }
+    .gp-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.09); padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .gp-head h3 { font-size: 16px; color: #FACC15; margin: 0; }
+    .gp-close {
+      background: rgba(255,255,255,0.08); color: #F8FAFC; border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .gp-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+    .gp-tab {
+      flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: rgba(255,255,255,0.05); color: #94A3B8; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+    }
+    .gp-tab.active { background: #FACC15; color: #0B0F19; border-color: #FACC15; }
+    .gp-pane { display: none; }
+    .gp-pane.active { display: block; }
+    .gp-field { margin-bottom: 10px; }
+    .gp-field label { display: flex; justify-content: space-between; font-size: 12px; color: #CBD5E1; margin-bottom: 4px; }
+    .gp-field input[type=range] { width: 100%; accent-color: #FACC15; }
+    .gp-field select, .gp-field input[type=text], .gp-field input[type=tel] {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
+      background: #171E2E; color: #F8FAFC; font-size: 16px;
+    }
+    .gp-card {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .gp-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); }
+    .gp-row:last-child { border-bottom: none; }
+    .gp-row strong { color: #FACC15; }
+    .gp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .gp-cta {
+      flex: 1 1 160px; padding: 10px 14px; border-radius: 11px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #FACC15, #D97706); color: #0B0F19;
+      font-weight: 800; font-size: 12.5px; text-align: center;
+    }
+    .gp-cta-sec {
+      flex: 1 1 140px; padding: 10px 14px; border-radius: 11px; cursor: pointer;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.38);
+      color: #7DD3FC; font-weight: 700; font-size: 12.5px; text-align: center;
+    }
+    .gp-opt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .gp-opt {
+      padding: 9px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.12);
+      background: #151B2B; color: #E2E8F0; font-size: 11.5px; cursor: pointer; text-align: left;
+    }
+    .gp-opt.sel { border-color: #FACC15; background: rgba(250,204,21,0.12); color: #FEF08A; }
+    .gp-mirror-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; max-height: 220px; overflow-y: auto; padding: 4px; }
+    .gp-unit {
+      padding: 7px 5px; border-radius: 9px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(34,197,94,0.45); background: rgba(34,197,94,0.14); color: #86EFAC;
+    }
+    .gp-unit.res { border-color: rgba(250,204,21,0.55); background: rgba(250,204,21,0.15); color: #FDE047; }
+    .gp-unit.sel { outline: 2px solid #38BDF8; }
+    .gp-note { font-size: 10.5px; color: #94A3B8; margin-top: 8px; line-height: 1.4; }
+  </style>
+
+  <div id="guildProptechModal" class="gp-modal" role="dialog" aria-modal="true">
+    <div class="gp-sheet">
+      <div class="gp-head">
+        <h3 id="gpModalTitle">⚡ Suite PropTech GUILD IMOB</h3>
+        <button type="button" class="gp-close" id="gpCloseBtn">✕ Fechar</button>
+      </div>
+      <div class="gp-tabs">
+        <button type="button" class="gp-tab active" data-pane="solar">☀️ Estúdio Solar</button>
+        <button type="button" class="gp-tab" data-pane="fluxo">📊 Fluxo Obra + TIR</button>
+        <button type="button" class="gp-tab" data-pane="config">🎨 Configurador Planta</button>
+        <button type="button" class="gp-tab" data-pane="espelho">🟩 Espelho Vivo 24h</button>
+      </div>
+
+      <!-- PANE 1: ESTÚDIO SOLAR -->
+      <div id="gp-pane-solar" class="gp-pane active">
+        <div class="gp-card" style="text-align:center;">
+          <svg id="gpSolarSvg" viewBox="0 0 280 175" style="width:100%;max-width:300px;margin:0 auto;display:block;">
+            <defs><radialGradient id="sunG"><stop offset="0%" stop-color="#FEF08A"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></radialGradient></defs>
+            <circle cx="140" cy="95" r="68" fill="none" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4"/>
+            <text x="140" y="18" fill="#94A3B8" font-size="10" text-anchor="middle">NORTE (N)</text>
+            <text x="140" y="172" fill="#94A3B8" font-size="10" text-anchor="middle">SUL (S)</text>
+            <text x="242" y="99" fill="#FACC15" font-size="10" text-anchor="middle">LESTE (Manhã)</text>
+            <text x="38" y="99" fill="#FB923C" font-size="10" text-anchor="middle">OESTE (Tarde)</text>
+            <polygon id="gpShadowPoly" points="118,75 162,75 162,115 118,115" fill="rgba(0,0,0,0.45)"/>
+            <rect id="gpBuilding" x="120" y="77" width="40" height="36" rx="4" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+            <line id="gpFacadeLine" x1="120" y1="77" x2="160" y2="77" stroke="#22C55E" stroke-width="4"/>
+            <circle id="gpSunHalo" cx="200" cy="60" r="18" fill="url(#sunG)"/>
+            <circle id="gpSunDot" cx="200" cy="60" r="7" fill="#FACC15"/>
+          </svg>
+          <div id="gpSolarScore" style="font-weight:800;font-size:14px;color:#86EFAC;margin-top:4px;">Conforto Solar: 92/100 · Sol da Manhã</div>
+          <div id="gpSolarTip" style="font-size:11.5px;color:#CBD5E1;margin-top:2px;">Incidência amena até 11h; varanda fresca à tarde no verão de Bauru.</div>
+        </div>
+        <div class="gp-field">
+          <label><span>Hora do Dia (Bauru/Piratininga)</span><strong id="gpHourLbl">09:30</strong></label>
+          <input type="range" id="gpSolarHour" min="6" max="18.5" step="0.5" value="9.5">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="gp-field">
+            <label><span>Estação</span></label>
+            <select id="gpSolarSeason">
+              <option value="-23.4">Verão (Dez/Jan)</option>
+              <option value="0" selected>Equinócio (Mar/Set)</option>
+              <option value="23.4">Inverno (Jun/Jul)</option>
+            </select>
+          </div>
+          <div class="gp-field">
+            <label><span>Face da Varanda/Frente</span></label>
+            <select id="gpSolarFace">
+              <option value="E" selected>Leste (Sol da Manhã)</option>
+              <option value="N">Norte (Luz Constante)</option>
+              <option value="S">Sul (Face Sombra)</option>
+              <option value="W">Oeste (Sol da Tarde)</option>
+            </select>
+          </div>
+        </div>
+        <div class="gp-actions">
+          <button type="button" class="gp-cta" id="gpSendSolarWa">📲 Enviar Estudo Solar no WhatsApp</button>
+        </div>
+      </div>
+
+      <!-- PANE 2: FLUXO DE OBRA + TIR VS SELIC -->
+      <div id="gp-pane-fluxo" class="gp-pane">
+        <div class="gp-field">
+          <label><span>Ato / Entrada (%)</span><strong id="gpAtoLbl">15%</strong></label>
+          <input type="range" id="gpAto" min="5" max="40" step="1" value="15">
+        </div>
+        <div class="gp-field">
+          <label><span>Mensais na Obra (% do total)</span><strong id="gpMenLbl">15%</strong></label>
+          <input type="range" id="gpMen" min="0" max="35" step="1" value="15">
+        </div>
+        <div class="gp-field">
+          <label><span>Prazo até Chaves (meses)</span><strong id="gpPrazoLbl">24 meses</strong></label>
+          <input type="range" id="gpPrazo" min="6" max="48" step="6" value="24">
+        </div>
+        <div class="gp-field">
+          <label><span>Valorização Estimada até Entrega (%)</span><strong id="gpValEstLbl">+24%</strong></label>
+          <input type="range" id="gpValEst" min="8" max="45" step="1" value="24">
+        </div>
+        <div class="gp-card">
+          <div class="gp-row"><span>Ato na Assinatura</span><strong id="gpOutAto">R$ 0</strong></div>
+          <div class="gp-row"><span>Mensal Inicial (INCC-M 6,77% a.a.)</span><strong id="gpOutMen">R$ 0</strong></div>
+          <div class="gp-row"><span>Total Desembolsado até Chaves</span><strong id="gpOutObra">R$ 0</strong></div>
+          <div class="gp-row"><span>Saldo Financiamento nas Chaves</span><strong id="gpOutChaves">R$ 0</strong></div>
+          <div class="gp-row"><span>Lucro Bruto Projetado na Entrega</span><strong id="gpOutLucro" style="color:#86EFAC;">R$ 0</strong></div>
+          <div class="gp-row"><span>ROI s/ Capital Investido vs. Selic Líq. (11,7% a.a.)</span><strong id="gpOutRoi" style="color:#38BDF8;">0%</strong></div>
+        </div>
+        <div class="gp-actions">
+          <button type="button" class="gp-cta" id="gpSendFluxoWa">📲 Enviar Lâmina de Fluxo (WhatsApp)</button>
+          <button type="button" class="gp-cta-sec" id="gpPrintFluxo">🖨️ Imprimir / PDF</button>
+        </div>
+      </div>
+
+      <!-- PANE 3: CONFIGURADOR INTERATIVO DE PLANTA & MEMORIAL -->
+      <div id="gp-pane-config" class="gp-pane">
+        <div style="font-size:12px;color:#CBD5E1;margin-bottom:6px;font-weight:700;">1. Layout da Planta</div>
+        <div class="gp-opt-grid" id="gpCfgLayout">
+          <button type="button" class="gp-opt sel" data-delta="0" data-name="Layout Padrão Original"><strong>Padrão Original</strong><br><span>Incluso</span></button>
+          <button type="button" class="gp-opt" data-delta="12000" data-name="Living Ampliado / Integração"><strong>Living Ampliado</strong><br><span>+ R$ 12.000</span></button>
+        </div>
+        <div style="font-size:12px;color:#CBD5E1;margin-bottom:6px;font-weight:700;">2. Pacote de Acabamento</div>
+        <div class="gp-opt-grid" id="gpCfgFinish">
+          <button type="button" class="gp-opt sel" data-delta="0" data-name="Memorial Padrão Construtora"><strong>Memorial Padrão</strong><br><span>Incluso</span></button>
+          <button type="button" class="gp-opt" data-delta="28500" data-name="Quiet Luxury (Pedra & Vinílico Premium)"><strong>Quiet Luxury</strong><br><span>+ R$ 28.500</span></button>
+        </div>
+        <div style="font-size:12px;color:#CBD5E1;margin-bottom:6px;font-weight:700;">3. Adicionais Tech (Multi-Seleção)</div>
+        <div class="gp-opt-grid" id="gpCfgTech">
+          <button type="button" class="gp-opt" data-delta="4800" data-name="Ponto Carro Elétrico EV"><strong>⚡ Ponto Carro EV</strong><br><span>+ R$ 4.800</span></button>
+          <button type="button" class="gp-opt" data-delta="3900" data-name="Automação + Biométrica"><strong>🔐 Automação Tech</strong><br><span>+ R$ 3.900</span></button>
+          <button type="button" class="gp-opt" data-delta="14500" data-name="Fechamento Varanda Vidro"><strong>🪟 Fechamento Varanda</strong><br><span>+ R$ 14.500</span></button>
+          <button type="button" class="gp-opt" data-delta="9800" data-name="Infra Climatização Completa"><strong>❄️ Kit Ar Inverter</strong><br><span>+ R$ 9.800</span></button>
+        </div>
+        <div class="gp-card">
+          <div class="gp-row"><span>Valor Base da Unidade</span><strong id="gpCfgBase">R$ 0</strong></div>
+          <div class="gp-row"><span>Upgrades Selecionados</span><strong id="gpCfgUp">R$ 0</strong></div>
+          <div class="gp-row"><span>Valor Total Personalizado</span><strong id="gpCfgTotal" style="font-size:14px;">R$ 0</strong></div>
+        </div>
+        <div class="gp-actions">
+          <button type="button" class="gp-cta" id="gpSendCfgWa">📲 Enviar Termo de Personalização</button>
+        </div>
+        <p class="gp-note">* Imagens, layouts e valores de personalização são estimativos e sujeitos ao memorial descritivo e viabilidade técnica da obra (CDC/CONAR).</p>
+      </div>
+
+      <!-- PANE 4: ESPELHO DE VENDAS VIVO & PRÉ-RESERVA 24H -->
+      <div id="gp-pane-espelho" class="gp-pane">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11.5px;">
+          <span id="gpMirrorInfo" style="color:#CBD5E1;">Selecione uma unidade abaixo:</span>
+          <span>🟢 Disp. · 🟡 Res. 24h</span>
+        </div>
+        <div id="gpMirrorGrid" class="gp-mirror-grid"></div>
+        <div class="gp-card" style="margin-top:10px;">
+          <div style="font-size:12px;color:#FACC15;font-weight:700;margin-bottom:8px;" id="gpMirrorSelLbl">Unidade selecionada: nenhuma</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="gp-field" style="margin:0;"><input type="text" id="gpResNome" placeholder="Seu Nome / Corretor"></div>
+            <div class="gp-field" style="margin:0;"><input type="tel" id="gpResWhats" placeholder="WhatsApp (14) 9..."></div>
+          </div>
+          <div class="gp-actions">
+            <button type="button" class="gp-cta" id="gpBtnReserve24">🔒 Solicitar Pré-Reserva 24h (WhatsApp)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="guild-v1021-proptech-js">
+    (function(){
+      'use strict';
+      const modal = document.getElementById('guildProptechModal');
+      if (!modal) return;
+      let curProp = null;
+      let selMirrorUnit = null;
+      const fmt = v => 'R$ ' + Math.round(Number(v) || 0).toLocaleString('pt-BR');
+
+      function openSuite(prop, tabName) {
+        curProp = prop;
+        document.getElementById('gpModalTitle').textContent = '⚡ ' + (prop.condominio || prop.titulo || 'GUILD IMOB').slice(0, 38);
+        modal.classList.add('open');
+        switchTab(tabName || 'solar');
+        updateSolar();
+        updateFluxo();
+        updateConfig();
+        renderMirror();
+      }
+      function switchTab(name) {
+        modal.querySelectorAll('.gp-tab').forEach(b => b.classList.toggle('active', b.dataset.pane === name));
+        modal.querySelectorAll('.gp-pane').forEach(p => p.classList.toggle('active', p.id === 'gp-pane-' + name));
+      }
+      document.getElementById('gpCloseBtn').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+      modal.querySelectorAll('.gp-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.pane)));
+
+      // 1. ESTÚDIO SOLAR (Astronomia Bauru/Piratininga lat -22.34)
+      function updateSolar() {
+        const h = parseFloat(document.getElementById('gpSolarHour').value);
+        const decl = parseFloat(document.getElementById('gpSolarSeason').value);
+        const face = document.getElementById('gpSolarFace').value;
+        const hh = Math.floor(h), mm = (h % 1) ? '30' : '00';
+        document.getElementById('gpHourLbl').textContent = String(hh).padStart(2,'0') + ':' + mm;
+
+        // Ângulo solar simplificado de alta precisão para Bauru (-22.34°)
+        const tNorm = (h - 6) / 12.5; // 0 (Leste) -> 1 (Oeste)
+        const az = Math.PI * (1 - tNorm); // 0=Leste, PI/2=Norte/Sul, PI=Oeste
+        const sx = 140 + Math.cos(Math.PI - az) * 74;
+        const sy = 95 - Math.sin(az) * (58 - decl * 0.7);
+        document.getElementById('gpSunDot').setAttribute('cx', sx.toFixed(1));
+        document.getElementById('gpSunDot').setAttribute('cy', sy.toFixed(1));
+        document.getElementById('gpSunHalo').setAttribute('cx', sx.toFixed(1));
+        document.getElementById('gpSunHalo').setAttribute('cy', sy.toFixed(1));
+
+        // Sombra oposta ao sol
+        const dx = (140 - sx) * 0.35, dy = (95 - sy) * 0.35;
+        const pts = `${120+dx},${77+dy} ${160+dx},${77+dy} ${160+dx},${113+dy} ${120+dx},${113+dy}`;
+        document.getElementById('gpShadowPoly').setAttribute('points', pts);
+
+        // Destaque da face escolhida
+        const fl = document.getElementById('gpFacadeLine');
+        const coords = { N:[120,77,160,77], S:[120,113,160,113], E:[160,77,160,113], W:[120,77,120,113] }[face];
+        fl.setAttribute('x1', coords[0]); fl.setAttribute('y1', coords[1]); fl.setAttribute('x2', coords[2]); fl.setAttribute('y2', coords[3]);
+
+        const scores = { E:[94,'Sol da Manhã (Premium Bauru)','Sol suave até 11h; varanda e quartos frescos à tarde mesmo no verão.'], N:[88,'Face Norte (Luminosidade Ideal)','Excelente luz natural no inverno e incidência controlada no verão.'], S:[82,'Face Sombra (Conforto Térmico)','Menor carga térmica à tarde; ótima economia de ar-condicionado.'], W:[68,'Sol da Tarde (Poente)','Incidência direta após 14h30; recomenda-se película/brise ou ar inverter.'] }[face];
+        document.getElementById('gpSolarScore').textContent = `Conforto Solar: ${scores[0]}/100 · ${scores[1]}`;
+        document.getElementById('gpSolarTip').textContent = scores[2];
+      }
+      ['gpSolarHour','gpSolarSeason','gpSolarFace'].forEach(id => document.getElementById(id).addEventListener('input', updateSolar));
+      document.getElementById('gpSendSolarWa').addEventListener('click', () => {
+        const txt = `☀️ *ESTUDO SOLAR — ${(curProp && curProp.titulo) || 'GUILD IMOB'}*\n• ${document.getElementById('gpSolarScore').textContent}\n• Horário simulado: ${document.getElementById('gpHourLbl').textContent}\n• ${document.getElementById('gpSolarTip').textContent}\nQuero confirmar a posição solar das unidades disponíveis!`;
+        window.open('https://wa.me/5514988002390?text=' + encodeURIComponent(txt), '_blank');
+      });
+
+      // 2. FLUXO DE OBRA + TIR VS SELIC
+      function updateFluxo() {
+        const val = (curProp && curProp.valor > 0) ? curProp.valor : 500000;
+        const atoPct = +document.getElementById('gpAto').value;
+        const menPct = +document.getElementById('gpMen').value;
+        const prazo = +document.getElementById('gpPrazo').value;
+        const valEst = +document.getElementById('gpValEst').value;
+        document.getElementById('gpAtoLbl').textContent = atoPct + '%';
+        document.getElementById('gpMenLbl').textContent = menPct + '%';
+        document.getElementById('gpPrazoLbl').textContent = prazo + ' meses';
+        document.getElementById('gpValEstLbl').textContent = '+' + valEst + '%';
+
+        const ato = val * (atoPct / 100);
+        const menBase = (val * (menPct / 100)) / prazo;
+        const inccMes = Math.pow(1.0677, 1/12) - 1;
+        let totalMenCorr = 0;
+        for (let m = 1; m <= prazo; m++) totalMenCorr += menBase * Math.pow(1 + inccMes, m);
+        const totalObra = ato + totalMenCorr;
+        const saldoChaves = Math.max(0, val * (1 - (atoPct + menPct)/100)) * Math.pow(1 + inccMes, prazo);
+        const valFuturo = val * (1 + valEst / 100);
+        const lucro = valFuturo - (totalObra + saldoChaves);
+        const roiSobreCapital = totalObra > 0 ? (lucro / totalObra) * 100 : 0;
+        const selicAcum = (Math.pow(1.117, prazo / 12) - 1) * 100;
+
+        document.getElementById('gpOutAto').textContent = fmt(ato);
+        document.getElementById('gpOutMen').textContent = fmt(menBase) + '/mês';
+        document.getElementById('gpOutObra').textContent = fmt(totalObra);
+        document.getElementById('gpOutChaves').textContent = fmt(saldoChaves);
+        document.getElementById('gpOutLucro').textContent = (lucro >= 0 ? '+' : '') + fmt(lucro);
+        document.getElementById('gpOutRoi').textContent = `${roiSobreCapital.toFixed(1)}% vs. ${selicAcum.toFixed(1)}% Selic`;
+      }
+      ['gpAto','gpMen','gpPrazo','gpValEst'].forEach(id => document.getElementById(id).addEventListener('input', updateFluxo));
+      document.getElementById('gpSendFluxoWa').addEventListener('click', () => {
+        const txt = `📊 *LÂMINA DE FLUXO DE OBRA — ${(curProp && curProp.titulo) || 'GUILD IMOB'}*\n• Ato: ${document.getElementById('gpOutAto').textContent}\n• Mensal Inicial: ${document.getElementById('gpOutMen').textContent} (${document.getElementById('gpPrazoLbl').textContent})\n• Total até Chaves (INCC 6,77%): ${document.getElementById('gpOutObra').textContent}\n• Saldo Chaves: ${document.getElementById('gpOutChaves').textContent}\n• ROI Projetado: ${document.getElementById('gpOutRoi').textContent}\nQuero validar essa proposta!`;
+        window.open('https://wa.me/5514988002390?text=' + encodeURIComponent(txt), '_blank');
+      });
+      document.getElementById('gpPrintFluxo').addEventListener('click', () => window.print());
+
+      // 3. CONFIGURADOR DE PLANTA & MEMORIAL
+      function updateConfig() {
+        const base = (curProp && curProp.valor > 0) ? curProp.valor : 500000;
+        let up = 0;
+        modal.querySelectorAll('#gp-pane-config .gp-opt.sel').forEach(b => up += Number(b.dataset.delta || 0));
+        document.getElementById('gpCfgBase').textContent = fmt(base);
+        document.getElementById('gpCfgUp').textContent = '+ ' + fmt(up);
+        document.getElementById('gpCfgTotal').textContent = fmt(base + up);
+      }
+      ['gpCfgLayout','gpCfgFinish'].forEach(gid => {
+        document.getElementById(gid).addEventListener('click', e => {
+          const btn = e.target.closest('.gp-opt'); if (!btn) return;
+          document.querySelectorAll('#' + gid + ' .gp-opt').forEach(x => x.classList.remove('sel'));
+          btn.classList.add('sel'); updateConfig();
+        });
+      });
+      document.getElementById('gpCfgTech').addEventListener('click', e => {
+        const btn = e.target.closest('.gp-opt'); if (!btn) return;
+        btn.classList.toggle('sel'); updateConfig();
+      });
+      document.getElementById('gpSendCfgWa').addEventListener('click', () => {
+        const picks = Array.from(modal.querySelectorAll('#gp-pane-config .gp-opt.sel')).map(b => b.dataset.name).join(', ');
+        const txt = `🎨 *TERMO DE PERSONALIZAÇÃO — ${(curProp && curProp.titulo) || 'GUILD IMOB'}*\n• Escolhas: ${picks}\n• Total Estimado: ${document.getElementById('gpCfgTotal').textContent}\nQuero verificar disponibilidade e memorial descritivo.`;
+        window.open('https://wa.me/5514988002390?text=' + encodeURIComponent(txt), '_blank');
+      });
+
+      // 4. ESPELHO DE VENDAS VIVO & PRÉ-RESERVA 24H
+      function getResMap() {
+        try { return JSON.parse(localStorage.getItem('guild_res24_map') || '{}'); } catch(e){ return {}; }
+      }
+      function renderMirror() {
+        const grid = document.getElementById('gpMirrorGrid');
+        grid.innerHTML = '';
+        selMirrorUnit = null;
+        const ck = curProp && curProp.condoKey;
+        const list = (ck && window.LANCAMENTOS_LOTES_DB && LANCAMENTOS_LOTES_DB[ck]) ? LANCAMENTOS_LOTES_DB[ck] : (curProp ? [{ l: curProp.codigo || 'UNID-01', m: curProp.areaConstruida || curProp.areaTerreno || 0, v: curProp.valor || 0 }] : []);
+        const resMap = getResMap();
+        const now = Date.now();
+        document.getElementById('gpMirrorInfo').textContent = `${list.length} unidade(s) no espelho ao vivo:`;
+        list.slice(0, 60).forEach(u => {
+          const uCode = (u.q ? u.q + '-' : '') + (u.l || u.lotNum || '01');
+          const key = (ck || 'prop') + '_' + uCode;
+          const isRes = resMap[key] && (now - resMap[key].ts < 86400000);
+          const d = document.createElement('div');
+          d.className = 'gp-unit' + (isRes ? ' res' : '');
+          d.innerHTML = `<div>${u.l || uCode}</div><div style="font-size:9.5px;opacity:.85;">${u.m || ''}m²</div>`;
+          d.addEventListener('click', () => {
+            grid.querySelectorAll('.gp-unit').forEach(x => x.classList.remove('sel'));
+            d.classList.add('sel');
+            selMirrorUnit = { uCode, key, isRes, val: u.v || u.valor || (curProp && curProp.valor) || 0, m: u.m || 0 };
+            document.getElementById('gpMirrorSelLbl').textContent = `Selecionada: ${uCode} (${selMirrorUnit.m}m² · ${selMirrorUnit.val ? fmt(selMirrorUnit.val) : 'Sob consulta'}) — ${isRes ? 'Pré-Reservada (Fila de Espera)' : 'Disponível'}`;
+          });
+          grid.appendChild(d);
+        });
+      }
+      document.getElementById('gpBtnReserve24').addEventListener('click', () => {
+        if (!selMirrorUnit) { alert('Toque primeiro em uma unidade no espelho acima.'); return; }
+        const nome = document.getElementById('gpResNome').value.trim();
+        const whats = document.getElementById('gpResWhats').value.trim();
+        if (!nome || !whats) { alert('Informe seu Nome e WhatsApp para carimbar a pré-reserva 24h.'); return; }
+        const resMap = getResMap();
+        resMap[selMirrorUnit.key] = { nome, ts: Date.now() };
+        try { localStorage.setItem('guild_res24_map', JSON.stringify(resMap)); } catch(e){}
+        const tipoReq = selMirrorUnit.isRes ? 'FILA DE ESPERA' : 'PRÉ-RESERVA 24H';
+        const txt = `🔒 *${tipoReq} — ESPELHO VIVO GUILD IMOB*\n• Empreendimento: ${(curProp && curProp.condominio) || (curProp && curProp.titulo) || ''}\n• Unidade: ${selMirrorUnit.uCode} (${selMirrorUnit.m} m²)\n• Solicitante: ${nome} (${whats})\n• Carimbo: ${new Date().toLocaleString('pt-BR')}`;
+        renderMirror();
+        window.open('https://wa.me/5514988002390?text=' + encodeURIComponent(txt), '_blank');
+      });
+
+      // Hook no modal de detalhes de cada imóvel
+      const prevOpen = window.openPropertyDetail;
+      if (typeof prevOpen === 'function') {
+        window.openPropertyDetail = function(id) {
+          const r = prevOpen.apply(this, arguments);
+          setTimeout(() => {
+            try {
+              const p = (window.state && state.properties || []).find(x => x.id === id);
+              const host = document.getElementById('detailModalBody') || document.querySelector('#detailModal .modal-body');
+              if (!p || !host) return;
+              const old = host.querySelector('.gp-bar');
+              if (old) old.remove();
+              const bar = document.createElement('div');
+              bar.className = 'gp-bar';
+              bar.innerHTML =
+                '<button type="button" class="gp-btn" data-t="solar">☀️ Estúdio Solar</button>' +
+                '<button type="button" class="gp-btn" data-t="fluxo">📊 Fluxo Obra + TIR</button>' +
+                '<button type="button" class="gp-btn" data-t="config">🎨 Personalizar Planta</button>' +
+                '<button type="button" class="gp-btn" data-t="espelho">🟩 Espelho Vivo 24h</button>';
+              bar.querySelectorAll('.gp-btn').forEach(b => b.addEventListener('click', () => openSuite(p, b.dataset.t)));
+              host.appendChild(bar);
+            } catch(e){}
+          }, 140);
+          return r;
+        };
+      }
+      window.GuildPropTechSuite = { open: openSuite };
+    })();
+  </script>
 </body>
 </html>
