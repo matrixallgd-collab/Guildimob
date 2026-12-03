@@ -6607,7 +6607,7 @@
         condoKey: "harmonis",
         nome: "Harmonis Parque Residencial",
         categoriaEmpreendimento: "LOTEAMENTO_FECHADO",
-        cidade: "Bauru - SP",
+        cidade: "Piratininga - SP",
         status: "LANCAMENTO",
         descontoAvistaPct: 15,
         descricaoBase: "Empreendimento de altíssimo padrão com +244 mil m² de Parque Urbano, 5 Clubes Completos, energia subterrânea, lago e campo de golfe. Valores oficiais da Tabela Nov/2026 direto com a construtora.",
@@ -6869,7 +6869,7 @@
         condoKey: "terracota",
         nome: "Terracota Ecoliving Residence",
         categoriaEmpreendimento: "CONDOMINIO_FECHADO",
-        cidade: "Bauru / Agudos - SP",
+        cidade: "Agudos - SP",
         status: "LANCAMENTO",
         descontoAvistaPct: 10,
         descricaoBase: "Condomínio fechado de lotes de 275 a 500 m² na Zona Sul de Bauru / Agudos (Rod. Marechal Rondon Km 333, a 3 min do Alameda Rodoserv Center). 15 itens de lazer completo (piscinas climatizadas estilo prainha, Market 24h, Espaço Food Truck, quadra de tênis oficial, beach tennis, poliesportiva, academia panorâmica, salão de festas mobiliado, pet place), energia solar e 135.000 m² de área verde preservada. Registro R.04 Matrícula 19.019 (CRI Agudos) • Graprohab 283/2025.",
@@ -28022,17 +28022,23 @@
               if (!p || !host || p.hidePrice || !(p.valor > 0)) return;
               const old = host.querySelector('.guild-tco-box');
               if (old) old.remove();
-              const itbi = p.valor * 0.02; // ITBI Bauru 2%
+              const cidTxt = String((p.cidade || '') + ' ' + (p.bairro || '') + ' ' + (p.condominio || '')).toLowerCase();
+              const isAgudos = /agudos|terracota/.test(cidTxt);
+              const isPira = !isAgudos && /piratininga|harmonis|guestier|villa de le|mercadao|mercadão/.test(cidTxt);
+              const munName = isAgudos ? 'Agudos - SP' : (isPira ? 'Piratininga - SP' : 'Bauru - SP');
+              const criName = isAgudos ? 'CRI Agudos' : (isPira ? 'CRI Piratininga' : 'CRI Bauru');
+              const itbiPct = isAgudos ? 0.02 : (isPira ? 0.02 : 0.02);
+              const itbi = p.valor * itbiPct;
               const rgi = Math.min(18000, Math.max(2400, p.valor * 0.012));
               const entrada20 = p.valor * 0.20;
               const cheque = entrada20 + itbi + rgi;
               const box = document.createElement('div');
               box.className = 'guild-tco-box';
               box.innerHTML =
-                '<div class="guild-tco-title"><span>🧾 Custo Real de Posse (TCO Bauru)</span><span style="font-size:10px;opacity:.85;">CIB 2027 · Estimativa</span></div>' +
+                '<div class="guild-tco-title"><span>🧾 Custo Real de Posse (' + munName + ')</span><span style="font-size:10px;opacity:.85;">' + criName + ' · CIB 2027</span></div>' +
                 '<div class="guild-tco-row"><span>Entrada Ref. (20%)</span><strong>' + fmt(entrada20) + '</strong></div>' +
-                '<div class="guild-tco-row"><span>ITBI Bauru (~2%)</span><strong>' + fmt(itbi) + '</strong></div>' +
-                '<div class="guild-tco-row"><span>Escritura + RGI estimados</span><strong>' + fmt(rgi) + '</strong></div>' +
+                '<div class="guild-tco-row"><span>ITBI ' + munName.split(' ')[0] + ' (~2%)</span><strong>' + fmt(itbi) + '</strong></div>' +
+                '<div class="guild-tco-row"><span>Escritura + ' + criName + ' est.</span><strong>' + fmt(rgi) + '</strong></div>' +
                 '<div class="guild-tco-row" style="color:#FACC15;"><span>Cheque Total na Assinatura</span><strong>' + fmt(cheque) + '</strong></div>' +
                 '<button type="button" class="guild-co-btn">🤝 Copiar Ficha Cega p/ Co-Corretagem (WhatsApp)</button>';
               box.querySelector('.guild-co-btn').addEventListener('click', () => {
