@@ -8070,7 +8070,7 @@
       if (title.length < 44) title = `${title} | GUILD IMOB`;
       title = title.slice(0, 60).trim();
 
-      const tagsTxt = (data.tags || []).slice(0, 3).join(", ");
+      const tagsTxt = (data.tags || []).filter(t => !/^__|__REFREAL__|__P_|\{"piso":/i.test(String(t || "").trim())).slice(0, 3).join(", ");
       let desc = `${tipo} à venda ${bairro ? "em " + bairro : ""} (${cidade})${qts ? " com " + qts.toLowerCase() : ""}${area ? ` e ${area}m²` : ""}${valStr ? ` por ${valStr}` : ""}. ${tagsTxt ? "Destaques: " + tagsTxt + ". " : ""}Agende sua visita na GUILD IMOB.`;
       if (desc.length > 160) desc = desc.slice(0, 157).trim() + "...";
       return { title, desc };
@@ -8939,9 +8939,18 @@
       document.getElementById("detailSpecs").innerHTML = specs.map(s => `
         <div class="spec-box"><strong>${s.v}</strong><span>${s.k}</span></div>`).join("");
 
+      const _isPublicTag = t => {
+        const s = String(t || "").trim();
+        if (!s) return false;
+        if (/^__/.test(s) || s.includes("__REFREAL__") || s.includes("__P_") || /^\{[\s\S]*"piso"\s*:/.test(s)) return false;
+        return true;
+      };
       const detL = (typeof window.splitPropertyTags3Layers === "function")
         ? window.splitPropertyTags3Layers(prop)
-        : { privativo: (prop.tags || []).filter(t => !/^(__P_|Condomínio:|Entorno:)/i.test(String(t))), condominio: [], entorno: [] };
+        : { privativo: (prop.tags || []).filter(t => _isPublicTag(t) && !/^(Condomínio:|Entorno:)/i.test(String(t).trim())), condominio: [], entorno: [] };
+      detL.privativo = (detL.privativo || []).filter(_isPublicTag);
+      detL.condominio = (detL.condominio || []).filter(_isPublicTag);
+      detL.entorno = (detL.entorno || []).filter(_isPublicTag);
       const detSections = [];
       if (detL.privativo.length) {
         detSections.push(`<div style="width:100%;margin-bottom:6px;"><div style="font-size:0.72rem;font-weight:800;color:#f4d26a;margin-bottom:4px;">🏠 Privativo do Imóvel</div><div style="display:flex;flex-wrap:wrap;gap:6px;">` +
@@ -24511,7 +24520,7 @@
       const isCondoProp = Boolean(p.condominio && String(p.condominio).trim().length >= 2) || /condom[ií]nio|portaria 24h/i.test(descLow + " " + rawTags.join(" "));
       const conflicts = [];
 
-      const privRaw = rawTags.filter(t => !/^(Condomínio:|Entorno:|__P_|__REFREAL__:)/i.test(String(t)));
+      const privRaw = rawTags.filter(t => !/^\s*(Condomínio:|Entorno:|__|\{.*"piso":)/i.test(String(t)) && !String(t).includes("__REFREAL__"));
       const condoRaw = rawTags.filter(t => /^Condomínio:\s*/i.test(String(t))).map(t => String(t).replace(/^Condomínio:\s*/i, "").trim());
 
       privRaw.forEach((t) => {
@@ -27914,7 +27923,7 @@
   // Oculta qualquer chip visual que contenha __REFREAL__: na tela pública ou admin
   const cleanHiddenRefChips = () => {
     document.querySelectorAll(".chip, .tag-chip, .detail-tag, [data-tag]").forEach(el => {
-      if ((el.textContent || "").includes("__REFREAL__:")) el.style.display = "none";
+      const _tx = (el.textContent || "").trim(); if (_tx.includes("__REFREAL__") || _tx.includes("__P_") || /^✓?\s*__/.test(_tx)) el.style.display = "none";
     });
   };
 
@@ -29064,6 +29073,77 @@
         }
       });
       window.GuildSecurityShield = { scan: runDomIntegrityScan, getLogs: loadLogs, renderMasterApp: renderSecurityAppInMaster };
+    })();
+  </script>
+
+  <style id="guild-v113-fullscreen-css">
+    /* V11.3 — Botão Tela Cheia (Modo Gravação Limpa) no Header */
+    .guild-fs-btn {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(212,175,55,0.42);
+      background: rgba(15,23,42,0.85); color: #FACC15;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; cursor: pointer; transition: transform .15s ease, background .15s ease;
+    }
+    .guild-fs-btn:active { transform: scale(0.92); }
+    .guild-fs-btn.fs-on {
+      background: rgba(34,197,94,0.22); border-color: rgba(34,197,94,0.65); color: #86EFAC;
+    }
+  </style>
+  <script id="guild-v113-fullscreen-js">
+    (function(){
+      'use strict';
+      function injectFullscreenBtn() {
+        if (document.getElementById('guildFullscreenToggleBtn')) return;
+        const keyBtn = document.getElementById('btnOpenLogin') || document.querySelector('.topbar-actions button:last-child, header button:last-of-type');
+        const parent = keyBtn ? keyBtn.parentElement : document.querySelector('.topbar-actions, .topbar-inner, header');
+        if (!parent) return;
+
+        const btn = document.createElement('button');
+        btn.id = 'guildFullscreenToggleBtn';
+        btn.type = 'button';
+        btn.className = 'guild-fs-btn';
+        btn.title = 'Tela Cheia (Modo Gravação de Vídeo)';
+        btn.setAttribute('aria-label', 'Alternar Tela Cheia');
+        btn.textContent = '⛶';
+
+        const syncIcon = () => {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          btn.classList.toggle('fs-on', isFs);
+          btn.textContent = isFs ? '✕' : '⛶';
+          btn.title = isFs ? 'Sair da Tela Cheia' : 'Tela Cheia (Modo Gravação de Vídeo)';
+        };
+
+        btn.addEventListener('click', async () => {
+          const docEl = document.documentElement;
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          try {
+            if (!isFs) {
+              if (docEl.requestFullscreen) await docEl.requestFullscreen({ navigationUI: 'hide' });
+              else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+              else throw new Error('IOS_NO_FS');
+            } else {
+              if (document.exitFullscreen) await document.exitFullscreen();
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+          } catch (e) {
+            if (typeof showToast === 'function') {
+              showToast('No iPhone/Safari: toque em Compartilhar → "Adicionar à Tela de Início" para abrir 100% sem URL.');
+            } else {
+              alert('No iPhone/Safari: toque em Compartilhar → "Adicionar à Tela de Início" para abrir em tela cheia sem barra de URL.');
+            }
+          }
+          syncIcon();
+        });
+
+        document.addEventListener('fullscreenchange', syncIcon);
+        document.addEventListener('webkitfullscreenchange', syncIcon);
+        if (keyBtn && keyBtn.parentElement === parent) parent.insertBefore(btn, keyBtn);
+        else parent.appendChild(btn);
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectFullscreenBtn);
+      else injectFullscreenBtn();
     })();
   </script>
 </body>
