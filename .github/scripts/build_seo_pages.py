@@ -283,7 +283,7 @@ def build_unique_launch_item(k, meta, lot, idx_in_condo, cohort_stats, neighbor_
     fase = lot.get("fase")
     entrega = str(lot.get("entrega") or "")
     area = float(lot.get("m") or 0)
-    val = float(lot.get("v") or 0)
+    val = float(lot.get("v") or lot.get("valor") or 0)
     va = float(lot.get("va") or val)
     ent = float(lot.get("e") or 0)
     plano = str(lot.get("p") or "")
@@ -444,6 +444,45 @@ def build_unique_launch_item(k, meta, lot, idx_in_condo, cohort_stats, neighbor_
             f"O empreendimento conta com {', '.join(lazer_list[:6])}, além de localização estratégica em {meta['regiao']}."
         ),
     ]
+
+    # === V5.0 ANTI-DUPLICAÇÃO SEMÂNTICA PROFUNDA (TCO + RANKING + 8 ÂNGULOS EDITORIAIS) ===
+    _h5 = int(hashlib.md5(f"{slug}:{q}:{l_pad}:{area}".encode("utf-8")).hexdigest()[:8], 16)
+    _angles = [
+        ("Perfil Moradia & Conforto", f"Para quem planeja morar em {meta['nome']}, a unidade {unit_short} ({area:g} m²) combina privacidade de localização na {q or 'torre'} com acesso prático às áreas comuns do condomínio."),
+        ("Visão Investidor & Valorização", f"Sob a ótica de patrimônio e liquidez em {meta.get('cidade','Bauru - SP')}, a unidade {unit_short} ({area:g} m²) posiciona-se estrategicamente dentro da tabela oficial de {meta['nome']}."),
+        ("Análise de Custo-Benefício por m²", f"Na comparação técnica dentro de {meta['nome']}, o {tipo.lower()} {unit_short} entrega {area:g} m² com eficiência de aproveitamento de planta e equilíbrio de condomínio."),
+        ("Planejamento de Obra & Financiamento", f"Ao estruturar a aquisição da unidade {unit_short} ({area:g} m²), o comprador conta com previsibilidade de fluxo, registro imobiliário regular e suporte bancário completo."),
+        ("Comparativo Intra-Quadra / Torre", f"Entre as unidades ativas na referência {q or 'principal'} de {meta['nome']}, o código {unit_short} ({area:g} m²) se destaca pela combinação objetiva de posição, metragem e condições vigentes."),
+        ("Liquidez de Revenda & Locação", f"Unidades com perfil de {area:g} m² como a {unit_short} em {meta['nome']} apresentam forte demanda tanto para moradia própria quanto para locação qualificada na região."),
+        ("Segurança Patrimonial vs. Renda Fixa", f"Imóveis selecionados em {meta.get('regiao','Bauru/SP')} como a unidade {unit_short} ({area:g} m²) oferecem proteção real contra inflação (INCC/IPCA) somada ao ganho de maturação do entorno."),
+        ("Arquitetura & Personalização", f"Com {area:g} m² na posição {unit_short}, esta unidade de {meta['nome']} permite excelente flexibilidade de projeto, iluminação natural e valorização pós-entrega.")
+    ]
+    _ang_title, _ang_body = _angles[_h5 % len(_angles)]
+
+    _tco_lines = []
+    if val > 0 and not (lot.get("hidePrice") or k in ("citytowers", "citytowerstwo", "citymall2", "horizon")):
+        _ent20 = round(val * 0.20)
+        _itbi = round(val * 0.02)
+        _rgi = round(min(18000, max(2400, val * 0.012)))
+        _cheque = _ent20 + _itbi + _rgi
+        _fin80 = val - _ent20
+        _imes = (1.105 ** (1.0 / 12.0)) - 1.0
+        _sac1 = round((_fin80 / 360.0) + (_fin80 * _imes))
+        def _brl(n): return f"R$ {int(n):,}".replace(",", ".")
+        _tco_lines.append(
+            f"\n\n[{_ang_title} — Unidade {unit_short}]\n{_ang_body}"
+            f"\n• Simulação TCO Exclusiva ({unit_short}): Entrada ref. 20% ({_brl(_ent20)}) + ITBI municipal est. 2% ({_brl(_itbi)}) + Escritura/RGI est. ({_brl(_rgi)}) = Cheque total na assinatura ~{_brl(_cheque)}."
+            f"\n• Financiamento Bancário Ref. (80% em 30 anos SAC, 10,5% a.a.): Saldo {_brl(_fin80)} com 1ª parcela estimada em {_brl(_sac1)}/mês."
+        )
+        # Add unique unit-specific FAQ
+        faqs.append((
+            f"Quanto custa a entrada, ITBI e parcela da unidade {unit_short} no {meta['nome']}?",
+            f"Com base no valor de referência de {_brl(val)}, a entrada de 20% equivale a {_brl(_ent20)}, o ITBI estimado (2%) a {_brl(_itbi)} e a 1ª parcela estimada no sistema SAC (30 anos) gira em torno de {_brl(_sac1)}/mês."
+        ))
+    else:
+        _tco_lines.append(f"\n\n[{_ang_title} — Unidade {unit_short}]\n{_ang_body}\n• Atendimento Private: consulte tabela atualizada e fluxo personalizado diretamente com a curadoria GUILD IMOB.")
+
+    body_parts.append("".join(_tco_lines).strip())
 
     if lot.get("customTitle"):
         titulo = str(lot.get("customTitle"))
@@ -1275,7 +1314,7 @@ def main(offline_test=False):
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write("\n".join(xml_lines) + "\n")
 
-    print(f"SUCCESS V4.2: {len(items)} imóveis/lotes (Anti-Duplicação 5 camadas) + {len(valid_bairros)} bairros + {len(CATEGORY_HUBS)} hubs de categoria + sitemap.xml ({len(xml_lines)-3} URLs) gerados!")
+    print(f"SUCCESS V5.0 (Anti-Duplicação Semântica Profunda): {len(items)} imóveis/lotes (Anti-Duplicação 5 camadas) + {len(valid_bairros)} bairros + {len(CATEGORY_HUBS)} hubs de categoria + sitemap.xml ({len(xml_lines)-3} URLs) gerados!")
 
 if __name__ == "__main__":
     import sys
