@@ -25569,6 +25569,133 @@
     { id: "terracota", nome: "Terracota Eco-Living", endereco: "Rod. Marechal Rondon, Km 332–333 — Agudos/Bauru", regiao: "agudos", lat: -22.3978240, lng: -49.0311940, estagio: "inicio", obraPct: 15, unicidade: 1.16, ritmo: "entrega_piratininga", infraBonus: 0.06, lancData: "Mar/2026", lancM2: 747, atualData: "Dez/2026", atualM2: 800, tetoRegiao: 1120, varHist: "+2,3% a +7,1% (padrão)", nota: "Obra iniciada Dez/2025, entrega Abr/2029. Ticket baixo com margem até o teto regional." }
   ];
 
+
+  // =========================================================================
+  // MOTOR TÉRMICO 100% AUTOMÁTICO (V11.6)
+  // Sincroniza atualM2, varHist, data vigente e novos empreendimentos direto
+  // das tabelas vivas (LANCAMENTOS_LOTES_DB + catálogo da planilha Sheets).
+  // =========================================================================
+  const EXTRA_AUTO_PINS = [
+    { id: "parque_mirandela", nome: "Residencial Parque Mirandela", endereco: "Ao lado do Bauru Shopping — Jd. Infante Dom Henrique, Bauru", regiao: "nacoes", lat: -22.3456500, lng: -49.0518000, estagio: "entregue", obraPct: 100, unicidade: 1.07, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "2023", lancM2: 7100, atualData: "Dez/2026", atualM2: 8340, tetoRegiao: 10200, varHist: "125/126 vend. • Pronto", nota: "Pronto ao lado do Bauru Shopping; liquidez máxima para moradia e locação." },
+    { id: "next_lounge", nome: "NEXT Lounge Home", endereco: "Ao lado do Bauru Shopping — Jd. Infante Dom Henrique, Bauru", regiao: "nacoes", lat: -22.3449500, lng: -49.0511000, estagio: "entregue", obraPct: 100, unicidade: 1.10, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "2023", lancM2: 7600, atualData: "Dez/2026", atualM2: 9120, tetoRegiao: 11200, varHist: "205/206 vend. • Entregue Nov/26", nota: "Entregue Nov/2026 com 18 itens de lazer ao lado do Bauru Shopping." },
+    { id: "vittaazure", nome: "Vitta Azure Residencial", endereco: "Av. José Henrique Ferraz — Granja Cecília B, Bauru", regiao: "nacoes", lat: -22.3612000, lng: -49.0355000, estagio: "entregue", obraPct: 100, unicidade: 1.08, ritmo: "mensal_bauru", infraBonus: 0.03, lancData: "2023", lancM2: 5850, atualData: "Dez/2026", atualM2: 7150, tetoRegiao: 8600, varHist: "20 un. livres • Tab. Dez/26", nota: "Pronto p/ morar com Rooftop panorâmico; tabela Dez/26 de R$ 404k a R$ 482k." }
+  ];
+  EXTRA_AUTO_PINS.forEach(ep => {
+    if (!THERMAL_PROJECTS.some(p => p.id === ep.id)) THERMAL_PROJECTS.push(ep);
+  });
+
+  const THERMAL_TO_DB_KEYS = {
+    horizon: ["horizon"],
+    yvy: ["yvyhome", "yvybusiness", "yvymall"],
+    newvalley: ["newvalley"],
+    lafite: ["lafite"],
+    bllis: ["bllis"],
+    unic: ["unic"],
+    citytowers1: ["citytowers"],
+    citytowerstwo: ["citytowerstwo"],
+    citymall2: ["citymall2"],
+    villadumont: ["villadumont"],
+    harmonis: ["harmonis"],
+    guestier3: ["guestier3"],
+    guestierduplex: ["guestierduplex"],
+    villadeleon: ["villadeleon", "villadeleon2"],
+    terracota: ["terracota"],
+    parque_mirandela: ["mirandela"],
+    next_lounge: ["nextlounge"]
+  };
+
+  function syncThermalFromLiveCatalog() {
+    const db = (typeof LANCAMENTOS_LOTES_DB !== "undefined" && LANCAMENTOS_LOTES_DB) ? LANCAMENTOS_LOTES_DB : (window.LANCAMENTOS_LOTES_DB || {});
+    const meses = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+    const now = new Date();
+    const curLabel = meses[now.getMonth()] + "/" + now.getFullYear();
+    const mappedDbKeys = new Set();
+
+    // 1. Atualiza atualM2, varHist e atualData de cada pino existente com base nas tabelas reais vivas
+    THERMAL_PROJECTS.forEach(proj => {
+      const keys = THERMAL_TO_DB_KEYS[proj.id] || [proj.id];
+      const pm2s = [];
+      let totalUnits = 0;
+      keys.forEach(k => {
+        mappedDbKeys.add(k);
+        const arr = db[k];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(u => {
+          const v = Number(u.v || u.valor || 0);
+          const m = Number(u.m || u.areaConstruida || u.areaTerreno || 0);
+          if (v > 10000 && m > 10) {
+            pm2s.push(v / m);
+            totalUnits++;
+          }
+        });
+      });
+      if (pm2s.length > 0) {
+        pm2s.sort((a, b) => a - b);
+        const mid = Math.floor(pm2s.length / 2);
+        const med = pm2s.length % 2 ? pm2s[mid] : (pm2s[mid - 1] + pm2s[mid]) / 2;
+        const avg = pm2s.reduce((s, x) => s + x, 0) / pm2s.length;
+        const liveM2 = Math.round((med * 0.6 + avg * 0.4));
+        if (liveM2 > 0) {
+          proj.atualM2 = liveM2;
+          proj.atualData = curLabel;
+          proj.liveUnits = totalUnits;
+          if (proj.tetoRegiao && liveM2 > proj.tetoRegiao * 0.96) {
+            proj.tetoRegiao = Math.round(liveM2 * 1.12);
+          }
+          if (proj.lancM2 > 0) {
+            const pct = ((liveM2 / proj.lancM2) - 1) * 100;
+            const sign = pct >= 0 ? "+" : "";
+            const fmtM2 = liveM2 >= 2000 ? ("R$ " + (liveM2 / 1000).toFixed(1).replace(".", ",") + "k/m²") : ("R$ " + liveM2.toLocaleString("pt-BR") + "/m²");
+            proj.varHist = `${sign}${pct.toFixed(1).replace(".", ",")}% • ${fmtM2} (${totalUnits} un. • ${curLabel})`;
+          }
+        }
+      }
+    });
+
+    // 2. Auto-detecta novos empreendimentos adicionados no LANCAMENTOS_LOTES_DB que ainda não tenham pino
+    const metaList = (typeof LANCAMENTOS_EMPREENDIMENTOS !== "undefined" && Array.isArray(LANCAMENTOS_EMPREENDIMENTOS)) ? LANCAMENTOS_EMPREENDIMENTOS : [];
+    Object.keys(db).forEach(k => {
+      if (mappedDbKeys.has(k)) return;
+      const arr = db[k];
+      if (!Array.isArray(arr) || !arr.length) return;
+      const pm2s = arr.map(u => (Number(u.v || 0) > 10000 && Number(u.m || 0) > 10) ? (Number(u.v) / Number(u.m)) : 0).filter(Boolean);
+      if (!pm2s.length) return;
+      const liveM2 = Math.round(pm2s.reduce((s, x) => s + x, 0) / pm2s.length);
+      const meta = metaList.find(e => e.condoKey === k || e.id === k) || {};
+      const lat = Number(meta.lat || -22.3450);
+      const lng = Number(meta.lng || -49.0550);
+      if (!THERMAL_PROJECTS.some(p => p.id === k)) {
+        THERMAL_PROJECTS.push({
+          id: k,
+          nome: meta.nome || k.toUpperCase(),
+          endereco: (meta.cidade || "Bauru - SP"),
+          regiao: /piratininga/i.test(meta.cidade || "") ? "piratininga" : (/agudos/i.test(meta.cidade || "") ? "agudos" : "aviacao"),
+          lat, lng,
+          estagio: meta.status === "PRE_LANCAMENTO" ? "pre" : "inicio",
+          obraPct: meta.status === "PRE_LANCAMENTO" ? 5 : 25,
+          unicidade: 1.08,
+          ritmo: /piratininga|agudos/i.test(meta.cidade || "") ? "entrega_piratininga" : "mensal_bauru",
+          infraBonus: 0.03,
+          lancData: curLabel,
+          lancM2: liveM2,
+          atualData: curLabel,
+          atualM2: liveM2,
+          tetoRegiao: Math.round(liveM2 * 1.24),
+          varHist: `Auto • R$ ${liveM2.toLocaleString("pt-BR")}/m² (${pm2s.length} un.)`,
+          nota: "Sincronizado automaticamente a partir da tabela viva do portal GUILD IMOB."
+        });
+      }
+    });
+  }
+
+  syncThermalFromLiveCatalog();
+  window.refreshGuildThermalEngine = function() {
+    syncThermalFromLiveCatalog();
+    if (typeof renderThermalMap === "function") {
+      try { renderThermalMap(); } catch (e) {}
+    }
+  };
+
   window.GUILD_THERMAL_PROJECTS = THERMAL_PROJECTS;
   window.GUILD_THERMAL_MACRO = THERMAL_MACRO;
 
