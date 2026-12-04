@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dossiê &amp; Contestação de Engenharia — Loteamentos Abertos, Fechados e Terrenos (Bauru, Piratininga e Agudos) | GUILD IMOB</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .lote-btn.active {
+      background-color: #78350f;
+      color: #ffffff;
+      border-color: #78350f;
+    }
+    .lote-btn.active .lote-sub { color: #fde68a; }
+    .lote-btn.active .lote-badge { background-color: rgba(255,255,255,0.18); color: #ffffff; }
+    .lote-btn:not(.active):hover { background-color: #f1f5f9; }
+
+    #printDossie { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm 12mm 14mm 12mm; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      #printDossie { display: block !important; }
+      a { color: #b45309 !important; text-decoration: underline !important; word-break: break-all; }
+      tr { page-break-inside: avoid; }
+    }
+
+    /* GUILD IMOB Auth Gate */
+    body.guild-locked #guildAppWrap,
+    body.guild-locked #printDossie { display: none !important; }
+    #guildAuthGate {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at 20% 15%, rgba(212,175,55,0.20), transparent 45%),
+                  radial-gradient(circle at 85% 85%, rgba(245,158,11,0.20), transparent 45%),
+                  #060d1a;
+    }
+    body:not(.guild-locked) #guildAuthGate { display: none !important; }
+    .guild-auth-card {
+      width: 100%; max-width: 410px; padding: 28px 24px; border-radius: 24px;
+      background: rgba(11, 21, 40, 0.90); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65); color: #f8fafc;
+    }
+    .guild-auth-btn {
+      width: 100%; padding: 12px 16px; border-radius: 12px; border: none; cursor: pointer;
+      font-weight: 800; font-size: 0.9rem; color: #090d16;
+      background: linear-gradient(135deg, #f3e5ab, #d4af37);
+      box-shadow: 0 8px 24px rgba(212,175,55,0.28); transition: transform 0.15s;
+    }
+    .guild-auth-btn:hover { transform: translateY(-1px); }
+    .guild-auth-btn:disabled { opacity: 0.6; cursor: wait; }
+    .guild-auth-input {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      background: rgba(6, 13, 26, 0.85); border: 1px solid rgba(148, 163, 184, 0.32);
+      color: #f8fafc; font-size: 0.9rem; outline: none;
+    }
+    .guild-auth-input:focus { border-color: #d4af37; }
+    @media print {
+      #guildAuthGate { display: none !important; }
+    }
+  </style>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BTB03PK7LE"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BTB03PK7LE');</script>
+</head>
+<body class="guild-locked bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- Toast -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+    <span id="toastMsg">Copiado!</span>
+  </div>
+
+  <!-- GUILD IMOB LOGIN GATE (Mesmo Login e Senha do Portal) -->
+  <div id="guildAuthGate" role="dialog" aria-modal="true" aria-labelledby="guildAuthTitle">
+    <div class="guild-auth-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">🗺️ GUILD IMOB • RESTRITO</span>
+        <a href="/" style="font-size:12px;color:#94a3b8;text-decoration:none;">← Voltar ao site</a>
+      </div>
+      <h2 id="guildAuthTitle" style="font-size:1.32rem;font-weight:800;color:#ffffff;line-height:1.25;margin-bottom:6px;">Dossiê &amp; Contestação — Loteamentos &amp; Terrenos</h2>
+      <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:18px;line-height:1.45;">Ferramenta exclusiva da equipe <strong style="color:#f3e5ab;">GUILD IMOB</strong>. Entre com o mesmo login e senha do painel do site.</p>
+      <form id="guildToolLoginForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label for="gtLogin" style="display:block;font-size:11px;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;">Login (E-mail ou Usuário)</label>
+          <input id="gtLogin" type="text" class="guild-auth-input" required autocomplete="username" placeholder="Seu login do GUILD IMOB" />
+        </div>
+        <div>
+          <label for="gtPass" style="display:block;font-size:11px;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;">Senha</label>
+          <input id="gtPass" type="password" class="guild-auth-input" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <div id="gtError" style="display:none;padding:9px 11px;border-radius:10px;background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.45);color:#fecdd3;font-size:12px;font-weight:600;"></div>
+        <button id="gtSubmit" type="submit" class="guild-auth-btn">🔓 Acessar Dossiê de Loteamentos &amp; Terrenos</button>
+      </form>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:#64748b;text-align:center;">
+        162 terrenos verificados • 43 loteamentos (Bauru, Piratininga e Agudos) • Dossiê PDF A4
+      </div>
+    </div>
+  </div>
+
+  <div id="guildAppWrap">
+  <!-- SCREEN APP -->
+  <div class="no-print">
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-slate-900 via-amber-950 to-stone-950 text-white border-b border-amber-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-semibold uppercase tracking-wide">
+                <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                Loteamentos Abertos, Fechados &amp; Caixa • Até R$ 500 mil
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400/20 border border-yellow-300/30 text-yellow-100 text-xs font-bold uppercase tracking-wide">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                100% Links Verificados (162 Terrenos)
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Central de Comparáveis — Loteamentos &amp; Terrenos (Bauru, Piratininga e Agudos)</h1>
+            <p class="text-amber-100/80 text-sm mt-1">
+              <span id="hdrStats" class="font-semibold text-white">162 lotes e terrenos verificados</span> em <span class="font-semibold text-white">43 loteamentos abertos, fechados e editais Caixa</span> • Coleta 03/12/2026
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="/" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 text-xs font-semibold transition">← Site</a>
+            <a href="/dossie-contestacao-condominios.html" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/35 text-indigo-100 text-xs font-semibold transition">🏢 Condomínios</a>
+            <a href="/dossie-contestacao-bairros.html" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/35 text-emerald-100 text-xs font-semibold transition">🏡 Bairros (Casas)</a>
+            <span id="guildUserPill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs font-bold"></span>
+            <button id="btnGuildLogout" type="button" class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 text-xs font-bold transition cursor-pointer">Sair</button>
+            <button id="btnPrintPdf" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold shadow-md transition cursor-pointer">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              Gerar Dossiê PDF
+            </button>
+            <button id="btnCopyWa" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              Copiar p/ WhatsApp
+            </button>
+            <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold transition cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              CSV
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2-column Layout -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Sidebar: Subdivision Selector -->
+      <aside class="lg:col-span-3 space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <label for="loteSearch" id="loteCountLabel" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Loteamentos (43)</label>
+            <button id="btnResetSidebar" type="button" class="text-[11px] font-semibold text-amber-700 hover:underline cursor-pointer">Limpar</button>
+          </div>
+          <div class="relative mb-2.5">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="loteSearch" type="text" placeholder="Buscar loteamento, bairro, cidade..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none" />
+          </div>
+          <div class="space-y-1.5 mb-2.5">
+            <select id="tipoSidebarFilter" aria-label="Filtrar por tipo" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none">
+              <option value="ALL">Todos os tipos (Aberto + Fechado + Caixa)</option>
+              <option value="Loteamento Aberto">Loteamento Aberto</option>
+              <option value="Loteamento Fechado">Loteamento Fechado</option>
+              <option value="Avaliação Caixa / Leilão">Avaliação Caixa / Leilão</option>
+            </select>
+            <select id="cityFilter" aria-label="Filtrar por cidade" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none">
+              <option value="ALL">Todas as cidades (Bauru, Piratininga, Agudos)</option>
+              <option value="Bauru - SP">Bauru - SP</option>
+              <option value="Piratininga - SP">Piratininga - SP</option>
+              <option value="Agudos - SP">Agudos - SP</option>
+            </select>
+            <select id="priceBandFilter" aria-label="Filtrar por faixa de preço" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none">
+              <option value="ALL">Todas as faixas (até R$ 500k)</option>
+              <option value="0-150">Média até R$ 150 mil</option>
+              <option value="150-300">Média R$ 150 mil a R$ 300 mil</option>
+              <option value="300-500">Média R$ 300 mil a R$ 500 mil</option>
+            </select>
+            <select id="sortLoteSelect" aria-label="Ordenar loteamentos" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none">
+              <option value="count_desc">Ordenar: Mais lotes primeiro</option>
+              <option value="alpha">Ordenar: A–Z (Alfabética)</option>
+              <option value="avg_asc">Ordenar: Menor preço médio</option>
+              <option value="avg_desc">Ordenar: Maior preço médio</option>
+            </select>
+          </div>
+          <div id="loteList" class="space-y-1.5 max-h-[560px] overflow-y-auto pr-1"></div>
+        </div>
+      </aside>
+
+      <!-- Right Workspace -->
+      <section class="lg:col-span-9 space-y-5">
+
+        <!-- Selected Subdivision Header + Live Stats -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="activeLoteTitle" class="text-xl font-extrabold text-slate-900">Loteamento</h2>
+                <span id="activeLoteTipoBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70"></span>
+                <span id="activeLoteCityBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200"></span>
+              </div>
+              <p id="activeLoteSub" class="text-xs text-slate-500 mt-0.5">Terrenos e lotes verificados até R$ 500.000 — Região de Bauru/SP</p>
+            </div>
+            <div id="sampleStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 w-fit"></div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-100">
+              <div class="text-[11px] font-bold text-amber-800 uppercase tracking-wider">Média Selecionados</div>
+              <div id="statAvg" class="text-xl font-extrabold text-amber-950 mt-1">R$ 0</div>
+              <div id="statCountSub" class="text-[11px] text-amber-700 mt-0.5">0 lotes na média</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Mediana &amp; CV%</div>
+              <div id="statMedian" class="text-xl font-extrabold text-slate-900 mt-1">R$ 0</div>
+              <div id="statCvSub" class="text-[11px] text-slate-500 mt-0.5">CV: —</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-yellow-50/70 border border-yellow-200/70">
+              <div class="text-[11px] font-bold text-yellow-800 uppercase tracking-wider">Média R$/m² Terreno</div>
+              <div id="statPpm2" class="text-xl font-extrabold text-yellow-950 mt-1">R$ 0/m²</div>
+              <div id="statPpm2Sub" class="text-[11px] text-yellow-800 mt-0.5">Lotes c/ área informada</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+              <div class="text-[11px] font-bold text-stone-600 uppercase tracking-wider">Faixa (Mín – Máx)</div>
+              <div id="statRange" class="text-sm sm:text-base font-extrabold text-stone-900 mt-1.5">—</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">Amplitude da amostra</div>
+            </div>
+          </div>
+
+          <!-- Optional Dossiê / Contestation Simulator -->
+          <div class="pt-3 border-t border-slate-100">
+            <div class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+              <i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-600"></i>
+              Dados do Lote Avaliando (opcional — aparece no cabeçalho do Dossiê PDF)
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="inputAddr" class="block text-[11px] font-semibold text-slate-500 mb-1">Quadra / Lote / Rua</label>
+                <input id="inputAddr" type="text" placeholder="Ex: Qd F, Lote 12" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none" />
+              </div>
+              <div>
+                <label for="inputAreaT" class="block text-[11px] font-semibold text-slate-500 mb-1">Área do Terreno (m²)</label>
+                <input id="inputAreaT" type="number" step="0.5" min="0" placeholder="Ex: 300" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none" />
+              </div>
+              <div>
+                <label for="inputEngVal" class="block text-[11px] font-semibold text-slate-500 mb-1">Valor Laudo Caixa (R$)</label>
+                <input id="inputEngVal" type="number" step="1000" min="0" placeholder="Ex: 180000" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none" />
+              </div>
+              <div>
+                <label for="inputBroker" class="block text-[11px] font-semibold text-slate-500 mb-1">Corretor / CRECI</label>
+                <input id="inputBroker" type="text" placeholder="Ex: Guilherme — CRECI..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none" />
+              </div>
+            </div>
+            <div id="contestationCallout" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Filters & Bulk Selection Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="agencySearch" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Imobiliária / Portal / Característica</label>
+              <input id="agencySearch" type="text" placeholder="Ex: Concreto, B2B, esquina, plano..." class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none" />
+            </div>
+            <div>
+              <label for="sortSelect" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Ordenar Anúncios</label>
+              <select id="sortSelect" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none">
+                <option value="price_desc">Maior Preço (p/ Contestação)</option>
+                <option value="price_asc">Menor Preço</option>
+                <option value="ppm2_desc">Maior R$/m² terreno</option>
+                <option value="ppm2_asc">Menor R$/m² terreno</option>
+                <option value="area_desc">Maior Metragem (m²)</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none py-2">
+                <input id="chkFatorOferta" type="checkbox" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+                <span>Simular Fator Oferta (-10% Caixa)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/70">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              Amostras reais com link direto (coleta 03/12/2026)
+            </span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnSelAll" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Marcar Todos</button>
+              <button id="btnSelNone" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Desmarcar</button>
+              <button id="btnSelTop5" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold cursor-pointer">Top 5 Maiores</button>
+              <button id="btnSelTop3" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold cursor-pointer">Top 3 Maiores</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Listings Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 pl-4 pr-2 w-10">Sel.</th>
+                  <th class="py-3 px-3">Imobiliária / Portal / Características</th>
+                  <th class="py-3 px-3">Dimensões / Obs.</th>
+                  <th class="py-3 px-3 text-right">Área (m²)</th>
+                  <th class="py-3 px-3 text-right">Valor Oferta</th>
+                  <th class="py-3 px-3 text-right">R$/m²</th>
+                  <th class="py-3 pl-2 pr-4 text-right">Link</th>
+                </tr>
+              </thead>
+              <tbody id="listingsBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+          <div id="emptyState" class="hidden p-10 text-center text-slate-500 text-sm">
+            Nenhum lote corresponde aos filtros selecionados.
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+  </div><!-- /#guildAppWrap -->
+
+  <!-- PRINT-ONLY FORMAL A4 PDF DOSSIÊ -->
+  <div id="printDossie" class="p-2 text-slate-900"></div>
+
+  <script>
+    const LOTEAMENTOS_DATA = [{"name": "Residencial Terre di Toscana", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 4, "minPrice": 295000, "maxPrice": 360000, "avgPrice": 323750, "avgPpm2": 971, "listings": [{"id": 1, "loteamento": "Residencial Terre di Toscana", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 112166)", "price": 360000, "area": 340.0, "ppm2": 1058.82, "dims": "Lote interno", "features": "Lazer completo, portaria 24h, excelente localização interna", "notes": "Cond. ~R$ 380", "url": "https://www.concretoimoveis.com.br/pesquisa-de-imoveis/?id_edi_cond=2324"}, {"id": 2, "loteamento": "Residencial Terre di Toscana", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 111095)", "price": 320000, "area": 336.0, "ppm2": 952.38, "dims": "Av. José Affonso Aiello", "features": "Portaria 24h, beach tennis, tênis, piscinas, academia, sauna, coworking", "notes": "Parque das Nações", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Condominio/Parque-das-Nacoes/111095"}, {"id": 3, "loteamento": "Residencial Terre di Toscana", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 107403)", "price": 320000, "area": 336.0, "ppm2": 952.38, "dims": "10,5 x 32 m", "features": "Lazer completo; obs.: texto cita transferência R$ 290k + saldo devedor", "notes": "Cond. R$ 380", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Condominio/Vila-Serrao/107403"}, {"id": 4, "loteamento": "Residencial Terre di Toscana", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "AX Imobiliária (TE1202-AXAA)", "price": 295000, "area": 320.0, "ppm2": 921.88, "dims": "12 x 32 m (anúncio)", "features": "Condomínio fechado no Parque das Nações", "notes": "Lote padrão", "url": "https://www.aximobiliaria.com.br/imovel/terreno-bauru-320-m/TE1202-AXAA"}]}, {"name": "Residencial Tivoli I e II", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 4, "minPrice": 280000, "maxPrice": 390000, "avgPrice": 342500, "avgPpm2": 800, "listings": [{"id": 5, "loteamento": "Residencial Tivoli I e II", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Imobiliária Grizoni (Cód. 2543)", "price": 390000, "area": 450.0, "ppm2": 866.67, "dims": "Tivoli I — Vila Serrão", "features": "Ótima localização interna em condomínio fechado", "notes": "Tivoli I", "url": "https://www.imobiliariagrizoni.com.br/imovel/terreno-condominio-residencial-tivoli-1-450m/2543"}, {"id": 6, "loteamento": "Residencial Tivoli I e II", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Aero Imóveis / OLX (TE1095 / 1534718608)", "price": 370000, "area": 507.0, "ppm2": 729.78, "dims": "Tivoli II — Lote amplo", "features": "Lote amplo 507 m² em condomínio fechado", "notes": "Cond. R$ 650", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-para-venda-com-507-m-em-residencial-tivoli-ii-bauru-sp-1534718608"}, {"id": 7, "loteamento": "Residencial Tivoli I e II", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Aero Imóveis / OLX (TE1094 / 1534407887)", "price": 330000, "area": 400.55, "ppm2": 823.87, "dims": "Frente p/ duas ruas", "features": "Av. José Vicente Aiello, Tivoli II", "notes": "Cond. R$ 650", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-para-venda-com-400-55-m-em-residencial-tivoli-ii-bauru-sp-1534407887"}, {"id": 8, "loteamento": "Residencial Tivoli I e II", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Portal MaisCasa (Tivoli II — ref. 360m²)", "price": 280000, "area": 360.0, "ppm2": 777.78, "dims": "Tivoli II — 360 m²", "features": "Opções no Tivoli II a partir de R$ 280k–R$ 290k", "notes": "Listagem MaisCasa", "url": "https://maiscasa.com.br/buscar/terreno-condominio/venda/bauru/residencial-tivoli-ii"}]}, {"name": "Residencial Spazio Verde Comendador", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 3, "minPrice": 395000, "maxPrice": 430000, "avgPrice": 406667, "avgPpm2": 1111, "listings": [{"id": 9, "loteamento": "Residencial Spazio Verde Comendador", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "AX Imobiliária (TE1071-AXAA)", "price": 430000, "area": 360.0, "ppm2": 1194.44, "dims": "Vila Santista", "features": "Lote padrão 360 m² em condomínio fechado (Av. Comendador)", "notes": "Lote padrão", "url": "https://www.aximobiliaria.com.br/imoveis/a-venda/bauru/spazio-verde-comendador"}, {"id": 10, "loteamento": "Residencial Spazio Verde Comendador", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Mansano Imobiliária (TE1675)", "price": 395000, "area": 379.0, "ppm2": 1042.22, "dims": "Vila Santista", "features": "Terreno 379 m² em condomínio fechado", "notes": "Não confundir c/ Affonso Aiello", "url": "https://mansanoimobiliaria.com.br/imovel/TE1675/terreno-a-venda-em-condominio-no-residencial-spazio-verde-comendador-bauru-sp"}, {"id": 11, "loteamento": "Residencial Spazio Verde Comendador", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "VivaReal / Sylvio Garcia Jr (TE1079-AXAA)", "price": 395000, "area": 360.0, "ppm2": 1097.22, "dims": "Rua Dr. Waldyr A. Janson", "features": "Condomínio fechado, portaria e lazer", "notes": "Cond. R$ 390 | IPTU R$ 1.200", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/residencial-spazio-verde-comendador/lote-terreno_residencial/"}]}, {"name": "Residencial Quinta Ranieri (Blue & Green)", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 4, "minPrice": 225000, "maxPrice": 330000, "avgPrice": 259500, "avgPpm2": 617, "listings": [{"id": 12, "loteamento": "Residencial Quinta Ranieri (Blue & Green)", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 93797)", "price": 330000, "area": 659.0, "ppm2": 500.76, "dims": "Esquina — 659 m²", "features": "Lote diferenciado de esquina em condomínio fechado", "notes": "Quinta Ranieri", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Condominio/Quinta-Ranieri"}, {"id": 13, "loteamento": "Residencial Quinta Ranieri (Blue & Green)", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 106355)", "price": 249000, "area": 360.0, "ppm2": 691.67, "dims": "Quinta Ranieri Blue", "features": "Lote padrão 360 m² com lazer completo", "notes": "Pronto p/ construir", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Condominio/Quinta-Ranieri/106355"}, {"id": 14, "loteamento": "Residencial Quinta Ranieri (Blue & Green)", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "B2B Imóveis (TE0237-B2B8)", "price": 234000, "area": 360.0, "ppm2": 650.0, "dims": "Quinta Ranieri Green", "features": "Lote padrão 360 m² em condomínio fechado", "notes": "Green", "url": "https://www.b2bimoveis.com.br/imovel/terreno-bauru-360-m/TE0237-B2B8?from=sale"}, {"id": 15, "loteamento": "Residencial Quinta Ranieri (Blue & Green)", "city": "Bauru - SP", "region": "Bauru — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Testa Imóveis (Ref. TE00220)", "price": 225000, "area": 360.0, "ppm2": 625.0, "dims": "12 x 30 m — Plano", "features": "Quinta Ranieri Blue, encaixado, pronto p/ construir; aceita carro e financ.", "notes": "Aceita financ.", "url": "https://testaimoveis.com.br/imprimir/1735"}]}, {"name": "Guestier I (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 4, "minPrice": 290000, "maxPrice": 370000, "avgPrice": 325500, "avgPpm2": 930, "listings": [{"id": 16, "loteamento": "Guestier I (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 99694)", "price": 370000, "area": 439.28, "ppm2": 842.29, "dims": "Lote amplo 439 m²", "features": "Fiação subterrânea, segurança 24h, clube resort c/ praia artificial", "notes": "Cond. R$ 575 | IPTU R$ 150", "url": "https://www.concretoimoveis.com.br/comprar/PIRATININGA/Terreno/Condominio/Piratininga-area-rural/99694"}, {"id": 17, "loteamento": "Guestier I (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Imobiliária Grizoni (Cód. 3887)", "price": 322000, "area": 322.0, "ppm2": 1000.0, "dims": "Guestier Boutique", "features": "Portaria 24h e lazer completo padrão resort", "notes": "R$ 1.000/m²", "url": "https://www.imobiliariagrizoni.com.br/imovel/terreno-condominio-guestier-boutique-322m/3887"}, {"id": 18, "loteamento": "Guestier I (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 97119)", "price": 320000, "area": 322.0, "ppm2": 993.79, "dims": "Fase 1 entregue", "features": "Lote residencial c/ infraestrutura de clube e lazer", "notes": "Pronto p/ construir", "url": "https://www.concretoimoveis.com.br/comprar/Piratininga/Terreno/Condominio/Piratininga-area-rural/97119"}, {"id": 19, "loteamento": "Guestier I (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "B2B Imóveis (TE0088-B2B8)", "price": 290000, "area": 328.0, "ppm2": 884.15, "dims": "Pronto p/ construir", "features": "Condomínio fechado Guestier I entregue", "notes": "Menor R$/m² Fase 1", "url": "https://www.b2bimoveis.com.br/imovel/terreno-piratininga-328-m/TE0088-B2B8"}]}, {"name": "Guestier II (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 5, "minPrice": 259250, "maxPrice": 340000, "avgPrice": 307117, "avgPpm2": 902, "listings": [{"id": 20, "loteamento": "Guestier II (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "B2B Imóveis (TE0029-B2B8)", "price": 340000, "area": 425.0, "ppm2": 800.0, "dims": "Esquina — 425 m²", "features": "Lote de esquina na Fase 2 entregue", "notes": "Clube resort", "url": "https://www.b2bimoveis.com.br/imovel/terreno-piratininga-425-m/TE0029-B2B8"}, {"id": 21, "loteamento": "Guestier II (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Imobiliária Grizoni (Cód. 11565)", "price": 320000, "area": 317.0, "ppm2": 1009.46, "dims": "Plano ao lado portaria", "features": "Lote plano junto à portaria", "notes": "Cond. R$ 400", "url": "https://www.imobiliariagrizoni.com.br/imovel/lote-de-317m-a-venda-ao-lado-da-portaria-guestier-2-piratininga-sp/11565"}, {"id": 22, "loteamento": "Guestier II (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "B2B Imóveis (TE0073-B2B8)", "price": 316336, "area": 372.0, "ppm2": 850.37, "dims": "Diferenciado 372 m²", "features": "Terreno amplo na Fase 2", "notes": "Fase 2", "url": "https://www.b2bimoveis.com.br/imovel/terreno-piratininga-372-m/TE0073-B2B8?from=sale"}, {"id": 23, "loteamento": "Guestier II (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Aero Imóveis (TE1009)", "price": 300000, "area": 300.0, "ppm2": 1000.0, "dims": "100% plano", "features": "Próximo à portaria central, ruas asfaltadas e lazer completo", "notes": "R$ 1.000/m²", "url": "https://aeroimoveis.com.br/imovel/TE1009/terreno-a-venda-300-m2-por-r-30000000-residencial-guestier-2-piratiningasp"}, {"id": 24, "loteamento": "Guestier II (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "B2B Imóveis (TE0158-B2B8)", "price": 259250, "area": 305.0, "ppm2": 850.0, "dims": "Lote padrão 305 m²", "features": "Condomínio fechado Guestier II", "notes": "R$ 850/m²", "url": "https://www.b2bimoveis.com.br/imovel/terreno-piratininga-305-m/TE0158-B2B8"}]}, {"name": "Guestier III (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 3, "minPrice": 244500, "maxPrice": 256000, "avgPrice": 250167, "avgPpm2": 816, "listings": [{"id": 25, "loteamento": "Guestier III (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 101883)", "price": 256000, "area": 320.0, "ppm2": 800.0, "dims": "320 m²", "features": "Acesso a parque aquático, spa e quadras; Estrada PTG-20", "notes": "Cond. est. R$ 500", "url": "https://www.concretoimoveis.com.br/comprar/Piratininga/Terreno/Condominio/Piratininga-area-rural/101883"}, {"id": 26, "loteamento": "Guestier III (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Aero Imóveis (LA0006)", "price": 250000, "area": 300.0, "ppm2": 833.33, "dims": "300 m²", "features": "Praia privativa artificial, energia fotovoltaica, portaria 24h", "notes": "Cond. est. R$ 300", "url": "https://aeroimoveis.com.br/imovel/LA0006/lancamento-terrenos-para-venda-com-300-m2-no-guestier-3-piratininga-sp"}, {"id": 27, "loteamento": "Guestier III (Destino Guestier)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "B2B Imóveis (TE0539-B2B8)", "price": 244500, "area": 300.0, "ppm2": 815.0, "dims": "300 m² (tabela)", "features": "Lote padrão 300 m² (tabela de 300 a 402,87 m²)", "notes": "Cond. est. R$ 600", "url": "https://www.b2bimoveis.com.br/imovel/terreno-piratininga-300-m/TE0539-B2B8"}]}, {"name": "Harmonis Parque Residencial", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 2, "minPrice": 373000, "maxPrice": 430000, "avgPrice": 401500, "avgPpm2": 892, "listings": [{"id": 28, "loteamento": "Harmonis Parque Residencial", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Aero Imóveis (LA0005)", "price": 430000, "area": 450.0, "ppm2": 955.56, "dims": "450 m² — Lançamento", "features": "Fiação subterrânea, 5 clubes (Reserve, Golfe, Social, Lagos, Sports)", "notes": "Cond. est. R$ 300", "url": "https://aeroimoveis.com.br/imovel/LA0005/lancamento-terrenos-para-venda-com-450-m2-no-harmonis-residencial-piratininga-sp"}, {"id": 29, "loteamento": "Harmonis Parque Residencial", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Imobiliária Grizoni (Cód. 9511)", "price": 373000, "area": 450.0, "ppm2": 828.89, "dims": "450 m² — Lançamento", "features": "5 lagos de pesca, clube de golfe, 244 mil m² de área verde (Guestier)", "notes": "Demais anúncios sob consulta", "url": "https://www.imobiliariagrizoni.com.br/imovel/lote-em-condominio-residencial-harmonis/9511"}]}, {"name": "Residencial Villa de León I e II", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 4, "minPrice": 170000, "maxPrice": 260000, "avgPrice": 209975, "avgPpm2": 700, "listings": [{"id": 30, "loteamento": "Residencial Villa de León I e II", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "B2B Imóveis (TE0294-B2B8)", "price": 260000, "area": 300.0, "ppm2": 866.67, "dims": "Villa de León I", "features": "Lote 300 m² sem necessidade de muro de arrimo", "notes": "Pronto p/ construir", "url": "https://www.b2bimoveis.com.br/imovel/terreno-piratininga-300-m/TE0294-B2B8?from=sale"}, {"id": 31, "loteamento": "Residencial Villa de León I e II", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Aero Imóveis (TE1097)", "price": 230000, "area": 300.0, "ppm2": 766.67, "dims": "Villa de León I", "features": "Ótima topografia, aceita permuta (ficha 300 m², texto cita 360 m²)", "notes": "Cond. R$ 350", "url": "https://aeroimoveis.com.br/imovel/TE1097/terreno-para-venda-com-300-m2-em-residencial-villa-de-leon-piratininga-sp"}, {"id": 32, "loteamento": "Residencial Villa de León I e II", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "B2B Imóveis (TE0255-B2B8)", "price": 179900, "area": 300.0, "ppm2": 599.67, "dims": "12 x 25 m — Fase II", "features": "Lazer completo (piscinas, quadras, academia) e portaria 24h", "notes": "Villa de León II", "url": "https://www.b2bimoveis.com.br/imovel/terreno-piratininga-300-m/TE0255-B2B8?from=sale"}, {"id": 33, "loteamento": "Residencial Villa de León I e II", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "B2B Imóveis (TE0578-B2B8)", "price": 170000, "area": 300.0, "ppm2": 566.67, "dims": "Padrão 300 m²", "features": "Terreno residencial em condomínio fechado", "notes": "Em frente ao Guestier", "url": "https://www.b2bimoveis.com.br/imovel/terreno-piratininga-300-m/TE0578-B2B8"}]}, {"name": "Mirante de Paula Parque", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 3, "minPrice": 157000, "maxPrice": 250000, "avgPrice": 188333, "avgPpm2": 753, "listings": [{"id": 34, "loteamento": "Mirante de Paula Parque", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Venturoli Imóveis (Cód. 2524)", "price": 250000, "area": 250.0, "ppm2": 1000.0, "dims": "Lote 250 m²", "features": "Projetado p/ casas térreas até 120 m²; aceita financiamento", "notes": "Cond. est. R$ 280", "url": "https://venturoliimoveis.com.br/imovel/2524/mirante-de-paula-parque-condominio-fechado-em-piratininga-localizado-no-bairro-zona-sul-no-condominio-mirante-de-paula-parque"}, {"id": 35, "loteamento": "Mirante de Paula Parque", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Aero Imóveis (TE1133)", "price": 158000, "area": 250.0, "ppm2": 632.0, "dims": "Plano — 250 m²", "features": "Portaria 24h, frente a parque urbano com lago (prev. 1º sem/2028)", "notes": "Cond. est. R$ 300", "url": "https://aeroimoveis.com.br/imovel/TE1133/terreno-com-250-m2-o-condominio-mirante-de-paula-parque-piratininga-sp"}, {"id": 36, "loteamento": "Mirante de Paula Parque", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Mansano Imobiliária (TE2322)", "price": 157000, "area": 250.0, "ppm2": 628.0, "dims": "10 m frente — Lançamento", "features": "Financiamento direto com loteadora (Grupo De Paula / RKMI)", "notes": "Cond. est. R$ 250", "url": "https://mansanoimobiliaria.com.br/imovel/TE2322/terreno-a-venda-lancamento-condominio-mirante-de-paula-parque-piratininga"}]}, {"name": "Residencial Vale Florido I e II", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 3, "minPrice": 180000, "maxPrice": 210000, "avgPrice": 193333, "avgPpm2": 378, "listings": [{"id": 37, "loteamento": "Residencial Vale Florido I e II", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Turrini Imóveis / OLX (V1176 / 1556344124)", "price": 210000, "area": 627.0, "ppm2": 334.93, "dims": "Lote amplo 627 m²", "features": "Lote diferenciado em condomínio fechado", "notes": "R$ 334,93/m²", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-a-venda-no-residencial-vale-florido-em-piratininga-sp-627-m-1556344124"}, {"id": 38, "loteamento": "Residencial Vale Florido I e II", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 110992)", "price": 190000, "area": 476.0, "ppm2": 399.16, "dims": "Plano e encaixado", "features": "Pronto para construir em condomínio fechado", "notes": "R$ 399,16/m²", "url": "https://www.concretoimoveis.com.br/comprar/Piratininga/Terreno/Condominio/Residencial-Vale-Florido/110992"}, {"id": 39, "loteamento": "Residencial Vale Florido I e II", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Aero Imóveis (TE1110)", "price": 180000, "area": 450.0, "ppm2": 400.0, "dims": "Vale Florido I", "features": "Campo futebol, espaço gourmet, playground e praças", "notes": "Cond. R$ 500 | IPTU R$ 550/ano", "url": "https://aeroimoveis.com.br/imovel/TE1110/terreno-para-venda-com-450-m2-em-residencial-vale-florido-piratininga-sp"}]}, {"name": "Terracota Ecoliving Residence", "city": "Agudos - SP", "region": "Agudos — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 4, "minPrice": 205335, "maxPrice": 220000, "avgPrice": 213834, "avgPpm2": 778, "listings": [{"id": 40, "loteamento": "Terracota Ecoliving Residence", "city": "Agudos - SP", "region": "Agudos — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "OLX / R. Leal Imóveis (Ref. 5635 / 1548710117)", "price": 220000, "area": 275.0, "ppm2": 800.0, "dims": "Rod. Rondon Km 333", "features": "Lote padrão 275 m² a 3 min do Alameda Rodoserv Center", "notes": "Divisa Bauru/Agudos", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-para-venda-com-275-m-em-terracota-ecoliving-residences-bauru-sp-1548710117"}, {"id": 41, "loteamento": "Terracota Ecoliving Residence", "city": "Agudos - SP", "region": "Agudos — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Residem Imóveis (ID 8147)", "price": 215000, "area": 275.0, "ppm2": 781.82, "dims": "11 x 25 m", "features": "Em frente ao Recanto dos Nobres; projeto Artemis Fontana", "notes": "Pré-lançamento", "url": "https://www.residem.com.br/imovel/terreno-lote-em-condominio-a-venda-terra-cota-bauru-sp-id-8147"}, {"id": 42, "loteamento": "Terracota Ecoliving Residence", "city": "Agudos - SP", "region": "Agudos — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Mansano Imobiliária (TE2391)", "price": 215000, "area": 275.0, "ppm2": 781.82, "dims": "11 x 25 m", "features": "Entrada a partir de R$ 32k, até 156 meses; piscinas, beach tennis", "notes": "Cond. est. R$ 360", "url": "https://mansanoimobiliaria.com.br/imovel/TE2391/terreno-a-venda-com-275-m2-em-terracota-ecoliving-residences-bauru-sp"}, {"id": 43, "loteamento": "Terracota Ecoliving Residence", "city": "Agudos - SP", "region": "Agudos — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Portal Apto (Lançamento Oficial)", "price": 205335, "area": 275.0, "ppm2": 746.67, "dims": "275 a 500 m²", "features": "Entrega prev. 04/2029; piscina borda infinita, tênis, coworking", "notes": "Lançamento", "url": "https://apto.vc/br/sp/agudos/centro/terracota-ecoliving-residence"}]}, {"name": "Residencial Recanto dos Nobres I e II", "city": "Agudos - SP", "region": "Agudos — Loteamentos Fechados", "tipo": "Loteamento Fechado", "count": 3, "minPrice": 450000, "maxPrice": 500000, "avgPrice": 483333, "avgPpm2": 242, "listings": [{"id": 44, "loteamento": "Residencial Recanto dos Nobres I e II", "city": "Agudos - SP", "region": "Agudos — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "Concreto Imóveis (Cód. 112215)", "price": 500000, "area": 2000.0, "ppm2": 250.0, "dims": "20 x 100 m — Fase II", "features": "Água mineral/poço artesiano, ronda noturna, portaria 24h", "notes": "Cond. R$ 470", "url": "https://www.concretoimoveis.com.br/comprar/Agudos/Terreno/Condominio/Area-Rural/112215"}, {"id": 45, "loteamento": "Residencial Recanto dos Nobres I e II", "city": "Agudos - SP", "region": "Agudos — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "AX Imobiliária (TE1103-AXAA)", "price": 500000, "area": 2000.0, "ppm2": 250.0, "dims": "Chácara 2.000 m²", "features": "Condomínio fechado às margens da Rod. Marechal Rondon", "notes": "Cond. R$ 420 | IPTU R$ 700/ano", "url": "https://www.aximobiliaria.com.br/imovel/terreno-agudos-2-000-m/TE1103-AXAA"}, {"id": 46, "loteamento": "Residencial Recanto dos Nobres I e II", "city": "Agudos - SP", "region": "Agudos — Loteamentos Fechados", "tipo": "Loteamento Fechado", "agency": "AX Imobiliária (TE1164-AXAA)", "price": 450000, "area": 2000.0, "ppm2": 225.0, "dims": "Fase II — 2.000 m²", "features": "Portaria 24h, lote padrão de chácara em condomínio", "notes": "R$ 225/m²", "url": "https://www.aximobiliaria.com.br/imovel/terreno-agudos-2-000-m/TE1164-AXAA"}]}, {"name": "Jardim / Residencial Barcelona I e II (Terrenos)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "count": 7, "minPrice": 80000, "maxPrice": 260000, "avgPrice": 160000, "avgPpm2": 502, "listings": [{"id": 47, "loteamento": "Jardim / Residencial Barcelona I e II (Terrenos)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "VivaReal / Concreto (Barcelona II — R. Estocolmo)", "price": 260000, "area": 297.0, "ppm2": 875.42, "dims": "Barcelona II", "features": "Terreno residencial na Rua Estocolmo (atenção: não confundir com Aptos Parque Barcelona em Bauru)", "notes": "R$ 875/m²", "url": "https://www.vivareal.com.br/venda/sp/piratininga/bairros/jardim-barcelona-ii/lote-terreno_residencial/"}, {"id": 48, "loteamento": "Jardim / Residencial Barcelona I e II (Terrenos)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 105775)", "price": 220000, "area": 360.0, "ppm2": 611.11, "dims": "12 x 30 m — Barcelona II", "features": "Terreno amplo de 360 m² no Barcelona II", "notes": "R$ 611/m²", "url": "https://www.concretoimoveis.com.br/comprar/Piratininga/Terreno/Condominio/Barcelona-II"}, {"id": 49, "loteamento": "Jardim / Residencial Barcelona I e II (Terrenos)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "VivaReal (Barcelona II — 300 m²)", "price": 175000, "area": 300.0, "ppm2": 583.33, "dims": "Barcelona II", "features": "Lote residencial 300 m² pronto para construir", "notes": "R$ 583/m²", "url": "https://www.vivareal.com.br/venda/sp/piratininga/bairros/jardim-barcelona-ii/lote-terreno_residencial/"}, {"id": 50, "loteamento": "Jardim / Residencial Barcelona I e II (Terrenos)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Seven Imobiliária (Barcelona I)", "price": 145000, "area": 360.0, "ppm2": 402.78, "dims": "12 x 30 m — Barcelona I", "features": "Aceita veículo até R$ 40 mil na negociação", "notes": "Aceita permuta", "url": "https://www.seven7imoveis.com.br/imoveis/a-venda/bairro-jardim-barcelona-ipiratiningasp/?mobilia=talvez&order=mais_proximos"}, {"id": 51, "loteamento": "Jardim / Residencial Barcelona I e II (Terrenos)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Mansano Imobiliária (TE1930)", "price": 145000, "area": 405.0, "ppm2": 358.02, "dims": "405 m² — V. Santa Maria", "features": "Residencial Barcelona (Piratininga), amplo lote", "notes": "R$ 358/m²", "url": "https://mansanoimobiliaria.com.br/imovel/TE1930/terreno-para-venda-com-405-m2-em-vila-santa-maria-piratininga-sp"}, {"id": 52, "loteamento": "Jardim / Residencial Barcelona I e II (Terrenos)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "MFX Imobiliária (Cód. 7096 / 7097 / 7098)", "price": 95000, "area": 255.0, "ppm2": 372.55, "dims": "255 m² — Barcelona II", "features": "3 lotes disponíveis de 255 m² cada no Jardim Barcelona II", "notes": "R$ 373/m²", "url": "https://www.mfximobiliaria.com.br/comprar/Piratininga/Terreno/Condominio/Jardim-Barcelona-II"}, {"id": 53, "loteamento": "Jardim / Residencial Barcelona I e II (Terrenos)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "VivaReal / Casaecia (Barcelona II — R. Florença)", "price": 80000, "area": 255.0, "ppm2": 313.73, "dims": "255 m² — R. Florença", "features": "Lote residencial econômico no Jardim Barcelona II", "notes": "R$ 314/m²", "url": "https://www.vivareal.com.br/venda/sp/piratininga/bairros/jardim-barcelona-ii/lote-terreno_residencial/"}]}, {"name": "Centro / Alameda de Paula Parque (Piratininga)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "count": 4, "minPrice": 145000, "maxPrice": 175000, "avgPrice": 158750, "avgPpm2": 497, "listings": [{"id": 54, "loteamento": "Centro / Alameda de Paula Parque (Piratininga)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Imobiliária Grizoni (Cód. 5997)", "price": 175000, "area": 247.5, "ppm2": 707.07, "dims": "Centro — Plano", "features": "Terreno regularizado e plano próximo a comércios", "notes": "IPTU R$ 56,60", "url": "https://www.imobiliariagrizoni.com.br/imovel/terreno-centro-de-piratininga-i-24750-m/5997"}, {"id": 55, "loteamento": "Centro / Alameda de Paula Parque (Piratininga)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Imobiliária Principal (IMOVD118)", "price": 165000, "area": 402.0, "ppm2": 410.45, "dims": "12 x 33,5 m", "features": "Topografia quase plana no Centro de Piratininga", "notes": "R$ 410/m²", "url": "https://imobiliariaprincipal.com.br/imovel/IMOVD118/terreno-em-centro-piratininga-sp"}, {"id": 56, "loteamento": "Centro / Alameda de Paula Parque (Piratininga)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "B2B Imóveis (TE0253-B2B8)", "price": 150000, "area": 405.71, "ppm2": 369.72, "dims": "Centro — 405 m²", "features": "Terreno urbano amplo em loteamento aberto", "notes": "R$ 370/m²", "url": "https://www.b2bimoveis.com.br/imovel/terreno-piratininga-406-m/TE0253-B2B8"}, {"id": 57, "loteamento": "Centro / Alameda de Paula Parque (Piratininga)", "city": "Piratininga - SP", "region": "Piratininga — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Imobiliária Principal (TE0025)", "price": 145000, "area": 290.0, "ppm2": 500.0, "dims": "Alameda de Paula Parque", "features": "Lote misto (resid./com.), quitado, asfalto, água, esgoto e luz", "notes": "R$ 500/m²", "url": "https://imobiliariaprincipal.com.br/imovel/TE0025/oportunidade-imperdivel-no-alameda-de-paula-parque"}]}, {"name": "Parque Pampulha (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "count": 5, "minPrice": 80000, "maxPrice": 212430, "avgPrice": 123486, "avgPpm2": 383, "listings": [{"id": 58, "loteamento": "Parque Pampulha (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Alfa Leilões (Lote 11040 — Leilão Judicial)", "price": 212430, "area": 1016.49, "ppm2": 208.98, "dims": "Rua Budapeste — 1.016 m²", "features": "Avaliação judicial R$ 212.429,99 (2ª praça R$ 106.214,99 em 17/12/2026)", "notes": "5ª Vara Cível Bauru", "url": "https://www.alfaleiloes.com/lote/11040/"}, {"id": 59, "loteamento": "Parque Pampulha (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (Parque Pampulha)", "price": 120000, "area": 225.0, "ppm2": 533.33, "dims": "225 m²", "features": "Terreno residencial à venda no Parque Pampulha", "notes": "R$ 533/m²", "url": "https://maiscasa.com.br/buscar/terreno/venda/agudos/parque-pampulha"}, {"id": 60, "loteamento": "Parque Pampulha (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (ID 377171)", "price": 110000, "area": 250.0, "ppm2": 440.0, "dims": "250 m²", "features": "Terreno padrão residencial, aceita financiamento", "notes": "Aceita financ.", "url": "https://maiscasa.com.br/imovel/377171/terreno-250m2-venda-parque-pampulha-agudos"}, {"id": 61, "loteamento": "Parque Pampulha (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Gabriela Imóveis (Ref. 1439)", "price": 95000, "area": 231.49, "ppm2": 410.38, "dims": "231,49 m²", "features": "Terreno urbano, aceita financiamento", "notes": "Aceita financ.", "url": "https://gabrielaimoveis.com.br/imovel/1439"}, {"id": 62, "loteamento": "Parque Pampulha (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Gabriela Imóveis (Ref. 1481)", "price": 80000, "area": 250.0, "ppm2": 320.0, "dims": "250 m²", "features": "Terreno padrão residencial no Parque Pampulha", "notes": "R$ 320/m²", "url": "https://gabrielaimoveis.com.br/imovel/1481"}]}, {"name": "Vila Professor Simões (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 80000, "maxPrice": 360000, "avgPrice": 190000, "avgPpm2": 405, "listings": [{"id": 63, "loteamento": "Vila Professor Simões (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Gabriela Imóveis (Ref. 1162)", "price": 360000, "area": 1140.0, "ppm2": 315.79, "dims": "1.140 m² — Grande porte", "features": "Terreno urbano amplo de grande porte", "notes": "R$ 316/m²", "url": "https://gabrielaimoveis.com.br/imovel-print/1162"}, {"id": 64, "loteamento": "Vila Professor Simões (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (Vila Prof. Simões)", "price": 130000, "area": 260.0, "ppm2": 500.0, "dims": "260 m²", "features": "Terreno urbano residencial", "notes": "R$ 500/m²", "url": "https://maiscasa.com.br/buscar/terreno/venda/agudos/vila-professor-simoes"}, {"id": 65, "loteamento": "Vila Professor Simões (Agudos)", "city": "Agudos - SP", "region": "Agudos — Loteamentos Abertos", "tipo": "Loteamento Aberto", "agency": "Aki Tem Imóveis (Ref. 15368)", "price": 80000, "area": 200.0, "ppm2": 400.0, "dims": "200 m²", "features": "Rua asfaltada; possui obra inacabada (2 quartos, sala, coz., wc)", "notes": "R$ 400/m²", "url": "https://akitemimoveis.com.br/imovel/15368/terreno-em-vila-professor-simoes-agudos-sp"}]}, {"name": "Vale do Igapó", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "count": 4, "minPrice": 48000, "maxPrice": 140000, "avgPrice": 77000, "avgPpm2": 254, "listings": [{"id": 66, "loteamento": "Vale do Igapó", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Evaristo Lima / OLX (EL0111 / 1556880266)", "price": 140000, "area": 308.0, "ppm2": 454.55, "dims": "Plano — Esquina", "features": "Próx. portaria, início de construção (cômodo c/ laje e muro c/ baldrame)", "notes": "Assoc. moradores", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-para-venda-com-308-m-em-vale-do-igapo-bauru-sp-1556880266"}, {"id": 67, "loteamento": "Vale do Igapó", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 107314)", "price": 65000, "area": 300.0, "ppm2": 216.67, "dims": "12 x 25 m — Plano", "features": "A 800 m da entrada, escriturado e sem débitos", "notes": "Escriturado", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Vale-do-Igapo/107314"}, {"id": 68, "loteamento": "Vale do Igapó", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Addad Volpe / OLX (V7466 / 1530423267)", "price": 55000, "area": 300.0, "ppm2": 183.33, "dims": "12 x 25 m — Parte alta", "features": "Iluminação, suporte associação de moradores", "notes": "IPTU R$ 98", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-a-venda-vale-do-igapo-300m-bauru-1530423267"}, {"id": 69, "loteamento": "Vale do Igapó", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Imóveis Mercúrio / OLX (TE2045 / 1529779215)", "price": 48000, "area": 300.0, "ppm2": 160.0, "dims": "Esquina — 300 m²", "features": "Pronto p/ construir, água e energia", "notes": "Assoc. R$ 35 | IPTU R$ 109", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-a-venda-com-300m-na-vale-do-igapo-bauru-sp-1529779215"}]}, {"name": "Parque das Nações", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "count": 6, "minPrice": 155000, "maxPrice": 429982, "avgPrice": 290730, "avgPpm2": 794, "listings": [{"id": 70, "loteamento": "Parque das Nações", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "VivaReal / Concreto (Av. José Vicente Aiello)", "price": 429982, "area": 405.0, "ppm2": 1061.68, "dims": "405 m²", "features": "Terreno amplo em eixo comercial/residencial valorizado", "notes": "R$ 1.062/m²", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/parque-das-nacoes/lote-terreno_residencial/"}, {"id": 71, "loteamento": "Parque das Nações", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "VivaReal / Concreto (374 m²)", "price": 397400, "area": 374.0, "ppm2": 1062.57, "dims": "374 m²", "features": "Terreno residencial/comercial no Parque das Nações", "notes": "R$ 1.063/m²", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/parque-das-nacoes/lote-terreno_residencial/"}, {"id": 72, "loteamento": "Parque das Nações", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "VivaReal / Concreto (Av. José Vicente Aiello)", "price": 320000, "area": 320.0, "ppm2": 1000.0, "dims": "320 m²", "features": "Lote na Av. José Vicente Aiello (faixa R$ 320k–380k)", "notes": "R$ 1.000/m²", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/parque-das-nacoes/lote-terreno_residencial/"}, {"id": 73, "loteamento": "Parque das Nações", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "VivaReal / MFX Imobiliária (484 m²)", "price": 262000, "area": 484.0, "ppm2": 541.32, "dims": "484 m²", "features": "Lote amplo no Parque das Nações", "notes": "R$ 541/m²", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/parque-das-nacoes/lote-terreno_residencial/"}, {"id": 74, "loteamento": "Parque das Nações", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 115101)", "price": 180000, "area": 310.31, "ppm2": 580.07, "dims": "11 x 28,21 m", "features": "Terreno padrão residencial", "notes": "R$ 580/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Parque-das-Nacoes"}, {"id": 75, "loteamento": "Parque das Nações", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 90326)", "price": 155000, "area": 298.0, "ppm2": 520.13, "dims": "298 m²", "features": "Terreno padrão no Parque das Nações (há também Cód. 110437 a R$ 160k)", "notes": "R$ 520/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Parque-das-Nacoes"}]}, {"name": "Jardim Chapadão", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "count": 4, "minPrice": 90000, "maxPrice": 175000, "avgPrice": 138750, "avgPpm2": 783, "listings": [{"id": 76, "loteamento": "Jardim Chapadão", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (Jardim Chapadão — 250 m²)", "price": 175000, "area": 250.0, "ppm2": 700.0, "dims": "250 m² — Lote inteiro", "features": "Lote inteiro residencial no Jardim Chapadão", "notes": "R$ 700/m²", "url": "https://maiscasa.com.br/buscar/terreno/venda/bauru/jardim-chapadao"}, {"id": 77, "loteamento": "Jardim Chapadão", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (Jardim Chapadão — 205 m²)", "price": 170000, "area": 205.0, "ppm2": 829.27, "dims": "205 m²", "features": "Terreno residencial no Jardim Chapadão", "notes": "R$ 829/m²", "url": "https://maiscasa.com.br/buscar/terreno/venda/bauru/jardim-chapadao"}, {"id": 78, "loteamento": "Jardim Chapadão", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (Jardim Chapadão — 125 m²)", "price": 120000, "area": 125.0, "ppm2": 960.0, "dims": "125 m² — Meio lote", "features": "Meio lote residencial no Jardim Chapadão", "notes": "R$ 960/m²", "url": "https://maiscasa.com.br/buscar/terreno/venda/bauru/jardim-chapadao"}, {"id": 79, "loteamento": "Jardim Chapadão", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (Jardim Chapadão — 140 m²)", "price": 90000, "area": 140.0, "ppm2": 642.86, "dims": "140 m² — Meio lote", "features": "Opções de 140 m² entre R$ 90k e R$ 95k", "notes": "R$ 643/m²", "url": "https://maiscasa.com.br/buscar/terreno/venda/bauru/jardim-chapadao"}]}, {"name": "Parque Jaraguá", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "count": 6, "minPrice": 70000, "maxPrice": 140000, "avgPrice": 96333, "avgPpm2": 532, "listings": [{"id": 80, "loteamento": "Parque Jaraguá", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "VivaReal / Moraes Imobiliária (300 m²)", "price": 140000, "area": 300.0, "ppm2": 466.67, "dims": "300 m² — Lote inteiro", "features": "Terreno amplo no Parque Jaraguá", "notes": "R$ 467/m²", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/parque-jaragua/lote-terreno_residencial/"}, {"id": 81, "loteamento": "Parque Jaraguá", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 94602)", "price": 110000, "area": 250.0, "ppm2": 440.0, "dims": "10 x 25 m", "features": "Lote inteiro padrão 250 m² (há também Cód. 94163 de 287 m² a R$ 110k)", "notes": "R$ 440/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Parque-Jaragua"}, {"id": 82, "loteamento": "Parque Jaraguá", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 107435)", "price": 95000, "area": 125.0, "ppm2": 760.0, "dims": "5 x 25 m — Meio lote", "features": "Meio lote residencial", "notes": "R$ 760/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Parque-Jaragua"}, {"id": 83, "loteamento": "Parque Jaraguá", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 99931)", "price": 85000, "area": 250.0, "ppm2": 340.0, "dims": "10 x 25 m", "features": "Lote inteiro 250 m² com ótimo custo/m²", "notes": "R$ 340/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Parque-Jaragua"}, {"id": 84, "loteamento": "Parque Jaraguá", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 115148)", "price": 78000, "area": 125.0, "ppm2": 624.0, "dims": "5 x 25 m", "features": "Meio lote padrão", "notes": "R$ 624/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Parque-Jaragua"}, {"id": 85, "loteamento": "Parque Jaraguá", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 98455)", "price": 70000, "area": 125.0, "ppm2": 560.0, "dims": "5 x 25 m", "features": "Meio lote econômico (há também Cód. 98762 a R$ 75k)", "notes": "R$ 560/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Parque-Jaragua"}]}, {"name": "Quinta da Bela Olinda / Novo Jardim Pagani", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 109000, "maxPrice": 400000, "avgPrice": 213000, "avgPpm2": 469, "listings": [{"id": 86, "loteamento": "Quinta da Bela Olinda / Novo Jardim Pagani", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Imovelweb / Aero Negócios (R. Antônio Palhares)", "price": 400000, "area": 890.0, "ppm2": 449.44, "dims": "Esquina — 890 m²", "features": "Terreno amplo de esquina na Quinta da Bela Olinda", "notes": "R$ 449/m²", "url": "https://www.imovelweb.com.br/terrenos-venda-quinta-da-bela-olinda.html"}, {"id": 87, "loteamento": "Quinta da Bela Olinda / Novo Jardim Pagani", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "VivaReal (Novo Jardim Pagani — 200 m²)", "price": 130000, "area": 200.0, "ppm2": 650.0, "dims": "200 m²", "features": "Lote residencial no Novo Jardim Pagani", "notes": "R$ 650/m²", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/quinta-da-bela-olinda/lote-terreno_residencial/"}, {"id": 88, "loteamento": "Quinta da Bela Olinda / Novo Jardim Pagani", "city": "Bauru - SP", "region": "Bauru — Zona Norte / Noroeste", "tipo": "Loteamento Aberto", "agency": "Imovelweb / Aero Negócios (R. João Garcia Villar)", "price": 109000, "area": 353.0, "ppm2": 308.78, "dims": "353 m²", "features": "Terreno residencial amplo na Quinta da Bela Olinda", "notes": "R$ 309/m²", "url": "https://www.imovelweb.com.br/terrenos-venda-quinta-da-bela-olinda.html"}]}, {"name": "Jardim Estoril (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "count": 6, "minPrice": 200000, "maxPrice": 485000, "avgPrice": 365417, "avgPpm2": 1075, "listings": [{"id": 89, "loteamento": "Jardim Estoril (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 115254)", "price": 485000, "area": 484.0, "ppm2": 1002.07, "dims": "11 x 44 m", "features": "Aceita financiamento e estuda permuta", "notes": "Aceita financ.", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Estoril/115254"}, {"id": 90, "loteamento": "Jardim Estoril (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 105171)", "price": 450000, "area": 385.0, "ppm2": 1168.83, "dims": "Plano, murado — Estoril II", "features": "Encaixado, a 200 m da Av. Comendador José da Silva Martha", "notes": "Murado", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Estoril/105171"}, {"id": 91, "loteamento": "Jardim Estoril (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Vaz Relações Imobiliárias (Cód. 2892)", "price": 450000, "area": 385.0, "ppm2": 1168.83, "dims": "Encaixado — 385 m²", "features": "Terreno residencial no Jardim Estoril", "notes": "R$ 1.169/m²", "url": "https://vazrelacoesimobiliarias.com.br/print-imovel/2892?cod=2892"}, {"id": 92, "loteamento": "Jardim Estoril (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 89310)", "price": 307500, "area": 270.0, "ppm2": 1138.89, "dims": "10 x 27 m", "features": "Precisa de muro de arrimo; não aceita permuta", "notes": "Desnível", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Estoril"}, {"id": 93, "loteamento": "Jardim Estoril (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis (TE0796-C9L)", "price": 300000, "area": 307.1, "ppm2": 976.88, "dims": "307,1 m²", "features": "Terreno padrão à venda no Jardim Estoril", "notes": "R$ 977/m²", "url": "https://www.topimoveisbauru.com.br/imoveis/a-venda/terreno/bauru/jardim-estoril"}, {"id": 94, "loteamento": "Jardim Estoril (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis (TE0600-C9L)", "price": 200000, "area": 201.3, "ppm2": 993.54, "dims": "201,3 m²", "features": "Terreno padrão compacto no Jardim Estoril", "notes": "R$ 994/m²", "url": "https://www.topimoveisbauru.com.br/imoveis/a-venda/terreno/bauru/jardim-estoril"}]}, {"name": "Vila Aviação (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "count": 4, "minPrice": 345600, "maxPrice": 450000, "avgPrice": 386400, "avgPpm2": 1038, "listings": [{"id": 95, "loteamento": "Vila Aviação (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 20671)", "price": 450000, "area": 435.0, "ppm2": 1034.48, "dims": "Esquina — Plano", "features": "Finalidade residencial ou comercial na Vila Aviação", "notes": "Esquina", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Vila-Aviacao/20671"}, {"id": 96, "loteamento": "Vila Aviação (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 112869)", "price": 400000, "area": 459.0, "ppm2": 871.46, "dims": "Totalmente murado", "features": "Ideal para construção residencial ou investimento", "notes": "Murado", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Vila-Aviacao/112869"}, {"id": 97, "loteamento": "Vila Aviação (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa / Centro SP (ID 705865)", "price": 350000, "area": 242.0, "ppm2": 1446.28, "dims": "242 m²", "features": "Terreno padrão na Vila Aviação; aceita financiamento", "notes": "Aceita financ.", "url": "https://maiscasa.com.br/imovel/705865/terreno-242m2-venda-vila-aviacao-bauru"}, {"id": 98, "loteamento": "Vila Aviação (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis (TE0359-C9L)", "price": 345600, "area": 432.0, "ppm2": 800.0, "dims": "12 x 36 m", "features": "Aceita financiamento", "notes": "R$ 800/m²", "url": "https://www.topimoveisbauru.com.br/imovel/terreno-bauru-432-m/TE0359-C9L"}]}, {"name": "Jardim Colonial (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 295000, "maxPrice": 380000, "avgPrice": 338333, "avgPpm2": 885, "listings": [{"id": 99, "loteamento": "Jardim Colonial (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa / R3 Broker (ID 724811)", "price": 380000, "area": 432.61, "ppm2": 878.39, "dims": "Esquina — Qd J Lt 1", "features": "Jardim Colonial aberto, próximo à UNESP", "notes": "Sem condomínio", "url": "https://maiscasa.com.br/imovel/724811/terreno-432m2-venda-jardim-colonial-bauru"}, {"id": 100, "loteamento": "Jardim Colonial (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "MFX Imobiliária (Cód. 7470)", "price": 340000, "area": 390.0, "ppm2": 871.79, "dims": "13 x 30 m", "features": "Próximo à UNESP; isento de condomínio", "notes": "Sem condomínio", "url": "https://www.mfximobiliaria.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Colonial"}, {"id": 101, "loteamento": "Jardim Colonial (Aberto)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "MFX Imobiliária (Cód. 9503)", "price": 295000, "area": 326.0, "ppm2": 904.91, "dims": "14,5 x 22,5 m", "features": "A 200 m da UNESP; água instalada; analisa proposta", "notes": "Sem condomínio", "url": "https://www.mfximobiliaria.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Colonial/9503"}]}, {"name": "Jardim Contorno", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 270000, "maxPrice": 280000, "avgPrice": 273333, "avgPpm2": 1085, "listings": [{"id": 102, "loteamento": "Jardim Contorno", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 91928)", "price": 280000, "area": 277.46, "ppm2": 1009.15, "dims": "Esquina — 24,08 x 11,52 m", "features": "Próximo ao Makro; fácil acesso à rodovia", "notes": "Esquina", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Contorno/91928"}, {"id": 103, "loteamento": "Jardim Contorno", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 91927)", "price": 270000, "area": 240.8, "ppm2": 1121.26, "dims": "10 x 24,08 m", "features": "Terreno padrão residencial", "notes": "R$ 1.121/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Contorno/91927"}, {"id": 104, "loteamento": "Jardim Contorno", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 91929)", "price": 270000, "area": 240.08, "ppm2": 1124.63, "dims": "10 x 24,08 m", "features": "Próximo ao Makro; residencial ou comercial", "notes": "R$ 1.125/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Contorno/91929"}]}, {"name": "Jardim Cruzeiro do Sul", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 190000, "maxPrice": 300000, "avgPrice": 251667, "avgPpm2": 755, "listings": [{"id": 105, "loteamento": "Jardim Cruzeiro do Sul", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 113193)", "price": 300000, "area": 363.0, "ppm2": 826.45, "dims": "11 x 33 m", "features": "Possui casa de madeira antiga, área majoritariamente livre", "notes": "R$ 826/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Cruzeiro-do-Sul"}, {"id": 106, "loteamento": "Jardim Cruzeiro do Sul", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 101144)", "price": 265000, "area": 253.0, "ppm2": 1047.43, "dims": "11,5 x 22 m — Comercial", "features": "Frente à Av. Cruzeiro do Sul, em frente ao DETRAN", "notes": "Comercial/Resid.", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Cruzeiro-do-Sul"}, {"id": 107, "loteamento": "Jardim Cruzeiro do Sul", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 84435)", "price": 190000, "area": 484.0, "ppm2": 392.56, "dims": "484 m²", "features": "Terreno amplo padrão, ótima localização", "notes": "R$ 393/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Cruzeiro-do-Sul/84435"}]}, {"name": "Jardim América / Parque Jardim Europa", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "count": 4, "minPrice": 160000, "maxPrice": 350000, "avgPrice": 257500, "avgPpm2": 711, "listings": [{"id": 108, "loteamento": "Jardim América / Parque Jardim Europa", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 94671)", "price": 350000, "area": 363.0, "ppm2": 964.19, "dims": "Totalmente plano", "features": "Parque Jardim Europa; reduzido de R$ 367.990 para R$ 350.000", "notes": "Plano", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Parque-Jardim-Europa/94671"}, {"id": 109, "loteamento": "Jardim América / Parque Jardim Europa", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis (TE0578-C9L)", "price": 270000, "area": 357.0, "ppm2": 756.3, "dims": "357 m²", "features": "Terreno padrão no Parque Jardim Europa", "notes": "R$ 756/m²", "url": "https://www.topimoveisbauru.com.br/imovel/terreno-bauru-357-m/TE0578-C9L"}, {"id": 110, "loteamento": "Jardim América / Parque Jardim Europa", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 112129)", "price": 250000, "area": 484.0, "ppm2": 516.53, "dims": "484 m² — Jd. América", "features": "A 2 quadras da Av. Nossa Sra. de Fátima (reduzido de R$ 280k)", "notes": "R$ 517/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-America/112129"}, {"id": 111, "loteamento": "Jardim América / Parque Jardim Europa", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 94153)", "price": 160000, "area": 264.05, "ppm2": 605.95, "dims": "Esquina — 12 x 23,5 m", "features": "Próx. Av. Nossa Sra. de Fátima; aceita financiamento", "notes": "Aceita financ.", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Parque-Jardim-Europa/94153"}]}, {"name": "Jardim Vitória", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 85000, "maxPrice": 180000, "avgPrice": 118333, "avgPpm2": 648, "listings": [{"id": 112, "loteamento": "Jardim Vitória", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 115947)", "price": 180000, "area": 330.0, "ppm2": 545.45, "dims": "Plano — 330 m²", "features": "Casa antiga no local será demolida e limpa", "notes": "R$ 545/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Vitoria/115947"}, {"id": 113, "loteamento": "Jardim Vitória", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (ID 283755)", "price": 90000, "area": 125.0, "ppm2": 720.0, "dims": "125 m² — Meio lote", "features": "Terreno padrão residencial", "notes": "R$ 720/m²", "url": "https://maiscasa.com.br/imovel/283755/terreno-125m2-venda-jardim-vitoria-bauru"}, {"id": 114, "loteamento": "Jardim Vitória", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (ID 283730)", "price": 85000, "area": 125.0, "ppm2": 680.0, "dims": "125 m² — Meio lote", "features": "Terreno padrão residencial", "notes": "R$ 680/m²", "url": "https://maiscasa.com.br/imovel/283730/terreno-125m2-venda-jardim-vitoria-bauru"}]}, {"name": "Jardim Shangri-Lá (Aberto / Assoc.)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "count": 2, "minPrice": 190000, "maxPrice": 390000, "avgPrice": 290000, "avgPpm2": 513, "listings": [{"id": 115, "loteamento": "Jardim Shangri-Lá (Aberto / Assoc.)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "OLX / ZAP Imóveis (TE0074)", "price": 390000, "area": 1000.0, "ppm2": 390.0, "dims": "Av. Mário Ranieri — 1.000 m²", "features": "Terreno amplo com taxa de associação R$ 300/mês", "notes": "R$ 390/m²", "url": "https://www.olx.com.br/imoveis/terrenos/estado-sp/bauru/jardim-shangri-la"}, {"id": 116, "loteamento": "Jardim Shangri-Lá (Aberto / Assoc.)", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis (TE0383-C9L)", "price": 190000, "area": 298.52, "ppm2": 636.47, "dims": "298,52 m²", "features": "Terreno à venda sem taxa de condomínio informada", "notes": "R$ 636/m²", "url": "https://www.topimoveisbauru.com.br/imoveis/a-venda/terreno/bauru/jardim-shangri-la"}]}, {"name": "Parque Paulistano", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "count": 2, "minPrice": 150000, "maxPrice": 250000, "avgPrice": 200000, "avgPpm2": 1136, "listings": [{"id": 117, "loteamento": "Parque Paulistano", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "RR Imóveis Bauru (TE00516)", "price": 250000, "area": 242.0, "ppm2": 1033.06, "dims": "242 m²", "features": "Terreno padrão residencial (demais lotes do bairro superam R$ 500k)", "notes": "R$ 1.033/m²", "url": "https://mail.rrimoveisbauru.com.br/imovel/TE00516/terreno-242m2-a-venda-por-r-25000000-parque-paulistano-baurusp"}, {"id": 118, "loteamento": "Parque Paulistano", "city": "Bauru - SP", "region": "Bauru — Zona Sul / Sudoeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis (TE0178-C9L)", "price": 150000, "area": 121.0, "ppm2": 1239.67, "dims": "121 m² — Meio lote", "features": "Terreno compacto no Parque Paulistano", "notes": "R$ 1.240/m²", "url": "https://www.topimoveisbauru.com.br/imoveis/bauru/parque-paulistano?pagina=2"}]}, {"name": "Jardim Flórida", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 4, "minPrice": 100000, "maxPrice": 280000, "avgPrice": 151250, "avgPpm2": 846, "listings": [{"id": 119, "loteamento": "Jardim Flórida", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 94012)", "price": 280000, "area": 275.0, "ppm2": 1018.18, "dims": "11 x 25 m — Encaixado", "features": "Lote inteiro bem localizado no Jardim Flórida", "notes": "Lote inteiro", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Florida"}, {"id": 120, "loteamento": "Jardim Flórida", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 107434)", "price": 115000, "area": 137.5, "ppm2": 836.36, "dims": "137,5 m² — Meio lote", "features": "Meio lote padrão residencial", "notes": "R$ 836/m²", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Florida"}, {"id": 121, "loteamento": "Jardim Flórida", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Imovelweb / Claro Imóveis (CM1810765-11)", "price": 110000, "area": 137.0, "ppm2": 802.92, "dims": "137 m² — Meio lote", "features": "Meio lote residencial", "notes": "R$ 803/m²", "url": "https://www.imovelweb.com.br/propriedades/terreno-para-venda-em-jardim-florida-de-137.00m-3042241928.html"}, {"id": 122, "loteamento": "Jardim Flórida", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa / R3 Broker (ID 724644)", "price": 100000, "area": 137.5, "ppm2": 727.27, "dims": "5,5 x 25 m — Meio lote", "features": "Pronto para construir", "notes": "R$ 727/m²", "url": "https://maiscasa.com.br/imovel/724644/terreno-137m2-venda-jardim-florida-bauru"}]}, {"name": "Parque Real", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 5, "minPrice": 56000, "maxPrice": 110000, "avgPrice": 70900, "avgPpm2": 434, "listings": [{"id": 123, "loteamento": "Parque Real", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Morada Prime (CRECI 41926-J)", "price": 110000, "area": 276.0, "ppm2": 398.55, "dims": "276 m² — Muro parcial", "features": "2 lotes desmembrados disponíveis; não aceita financiamento", "notes": "R$ 399/m²", "url": "https://moradaprime.com/terreno-lote/a-venda/bauru-sp/ate-200-mil"}, {"id": 124, "loteamento": "Parque Real", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (ID 541164)", "price": 68500, "area": 131.0, "ppm2": 522.9, "dims": "131 m² — Plano", "features": "Pronto p/ construir, próx. Av. das Bandeiras; aceita financ.", "notes": "Aceita financ.", "url": "https://maiscasa.com.br/imovel/541164/terreno-131m2-venda-parque-real-bauru"}, {"id": 125, "loteamento": "Parque Real", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa / R3 Broker (ID 724301)", "price": 60000, "area": 150.0, "ppm2": 400.0, "dims": "5 x 30 m", "features": "Meio lote 150 m² no Parque Real", "notes": "R$ 400/m²", "url": "https://maiscasa.com.br/imovel/724301/terreno-150m2-venda-parque-real-bauru"}, {"id": 126, "loteamento": "Parque Real", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "OLX / R Leal Imóveis (Cód. 5310 / 1550688736)", "price": 60000, "area": 150.0, "ppm2": 400.0, "dims": "150 m² — CEP 17057-070", "features": "Terreno residencial no Parque Real", "notes": "R$ 400/m²", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-com-150-m-em-parque-real-bauru-sp-1550688736"}, {"id": 127, "loteamento": "Parque Real", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Lopes (REO740075)", "price": 56000, "area": 125.0, "ppm2": 448.0, "dims": "Rua Benedito A. Silva", "features": "Asfalto e saneamento; aceita financ. terreno + construção", "notes": "Aceita financ.", "url": "https://www.lopes.com.br/imovel/REO740075/venda-terreno-125-m2-bauru-parque-real"}]}, {"name": "Jardim Eldorado", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 5, "minPrice": 78000, "maxPrice": 150000, "avgPrice": 114600, "avgPpm2": 623, "listings": [{"id": 128, "loteamento": "Jardim Eldorado", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Casa e Cia Imobiliária (5100L)", "price": 150000, "area": 250.0, "ppm2": 600.0, "dims": "10 x 25 m — Plano", "features": "Rua Victório Perin, 10-79; água, esgoto, asfalto, luz; aceita financ.", "notes": "Aceita financ.", "url": "https://www.casaecia.com.br/241/imoveis/venda-terreno-jardim-eldorado-bauru-sp"}, {"id": 129, "loteamento": "Jardim Eldorado", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa / Morada 360 (ID 577486)", "price": 125000, "area": 120.0, "ppm2": 1041.67, "dims": "120 m²", "features": "Meio lote, aceita financiamento", "notes": "Aceita financ.", "url": "https://maiscasa.com.br/imovel/577486/terreno-120m2-venda-jardim-eldorado-bauru"}, {"id": 130, "loteamento": "Jardim Eldorado", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis Bauru (TE0511-C9L)", "price": 120000, "area": 250.0, "ppm2": 480.0, "dims": "250 m²", "features": "Próx. Posto Comandante; aceita permuta por apto 1 dorm. ou carro", "notes": "Aceita permuta", "url": "https://www.topimoveisbauru.com.br/imovel/terreno-bauru-250-m/TE0511-C9L"}, {"id": 131, "loteamento": "Jardim Eldorado", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa / Larissa Ruiz (ID 121074)", "price": 100000, "area": 270.0, "ppm2": 370.37, "dims": "10 x 27 m", "features": "Lote inteiro 270 m² no Jardim Eldorado", "notes": "R$ 370/m²", "url": "https://maiscasa.com.br/imovel/121074/terreno-venda-jardim-eldorado-bauru"}, {"id": 132, "loteamento": "Jardim Eldorado", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Lopes (REO832631)", "price": 78000, "area": 125.0, "ppm2": 624.0, "dims": "5 x 25 m — R. Antônio Martins", "features": "Rua asfaltada, pronto para construir", "notes": "R$ 624/m²", "url": "https://www.lopes.com.br/imovel/REO832631/venda-terreno-125-m2-bauru-jardim-eldorado"}]}, {"name": "Jardim Solange", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 150000, "maxPrice": 160000, "avgPrice": 155000, "avgPpm2": 929, "listings": [{"id": 133, "loteamento": "Jardim Solange", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Mansano Imobiliária (TE2609)", "price": 160000, "area": 154.57, "ppm2": 1035.13, "dims": "5,33 x 29 m", "features": "Vista panorâmica, acesso p/ rodovia, aceita financ. e permuta", "notes": "Aceita financ.", "url": "https://mansanoimobiliaria.com.br/imovel/TE2609/terreno-a-venda-no-jardim-solange-bauru-sp"}, {"id": 134, "loteamento": "Jardim Solange", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa / Mercúrio (ID 653356)", "price": 155000, "area": 198.7, "ppm2": 780.07, "dims": "198,7 m²", "features": "Aceita financiamento, IPTU R$ 49/mês", "notes": "Aceita financ.", "url": "https://maiscasa.com.br/imovel/653356/terreno-198m2-venda-jardim-solange-bauru"}, {"id": 135, "loteamento": "Jardim Solange", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa (ID 625439)", "price": 150000, "area": 154.57, "ppm2": 970.43, "dims": "154,57 m²", "features": "Terreno residencial no Jardim Solange", "notes": "R$ 970/m²", "url": "https://maiscasa.com.br/imovel/625439/terreno-154m2-venda-jardim-solange-bauru"}]}, {"name": "Núcleo Habitacional Mary Dota", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 4, "minPrice": 90000, "maxPrice": 320000, "avgPrice": 202622, "avgPpm2": 920, "listings": [{"id": 136, "loteamento": "Núcleo Habitacional Mary Dota", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis Bauru (TE0595-C9L)", "price": 320000, "area": 465.0, "ppm2": 688.17, "dims": "10 x 46,5 m — Encaixado", "features": "Próx. Av. Marcos Paula Raphael, ótima topografia, infra completa", "notes": "R$ 688/m²", "url": "https://www.topimoveisbauru.com.br/imovel/terreno-bauru-465-m/TE0595-C9L"}, {"id": 137, "loteamento": "Núcleo Habitacional Mary Dota", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "ZAP Imóveis / Newcore (R. Alberto Badini)", "price": 209690, "area": 146.0, "ppm2": 1436.23, "dims": "146 m² — R. Alberto Badini", "features": "Localizado na Rua Alberto Badini, IPTU R$ 487", "notes": "Comercial/Resid.", "url": "https://www.zapimoveis.com.br/venda/imoveis/sp+bauru/rua-alberto-badini/"}, {"id": 138, "loteamento": "Núcleo Habitacional Mary Dota", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Lopes (REO729586)", "price": 190800, "area": 200.0, "ppm2": 954.0, "dims": "10 x 20 m", "features": "Rua Prof. Josias de Souza Lima (contíguo Isaura Pitta Garms); aceita financ.", "notes": "Aceita financ.", "url": "https://www.lopes.com.br/imovel/REO729586/venda-terreno-200-m2-bauru-nucleo-habitacional-mary-dota"}, {"id": 139, "loteamento": "Núcleo Habitacional Mary Dota", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "VivaReal (Av. Rosa Malandrino Mondelli)", "price": 90000, "area": 150.0, "ppm2": 600.0, "dims": "150 m²", "features": "Lotes na Av. Rosa Malandrino Mondelli", "notes": "R$ 600/m²", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/nucleo-habitacional-mary-dota/avenida-rosa-malandrino-mondelli/lote-terreno_residencial/"}]}, {"name": "Jardim Marambá", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 280000, "maxPrice": 350000, "avgPrice": 320000, "avgPpm2": 1037, "listings": [{"id": 140, "loteamento": "Jardim Marambá", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "OLX / Moraes Consultoria (V5245 / 1556367014)", "price": 350000, "area": 300.0, "ppm2": 1166.67, "dims": "10 x 30 m", "features": "Terreno residencial no Jardim Marambá, IPTU R$ 59/mês", "notes": "R$ 1.167/m²", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-a-venda-300-m-por-r-350-000-jardim-maramba-bauru-sp-1556367014"}, {"id": 141, "loteamento": "Jardim Marambá", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis Bauru (TE0775-C9L)", "price": 330000, "area": 364.0, "ppm2": 906.59, "dims": "364 m² (URL 300 m²)", "features": "Terreno residencial no Jardim Marambá", "notes": "R$ 907/m²", "url": "https://www.topimoveisbauru.com.br/imovel/terreno-bauru-300-m/TE0775-C9L"}, {"id": 142, "loteamento": "Jardim Marambá", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "VivaReal (Rua Gutemberg de Campos)", "price": 280000, "area": 270.0, "ppm2": 1037.04, "dims": "270 m²", "features": "Rua Gutemberg de Campos, IPTU isento", "notes": "R$ 1.037/m²", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/jardim-maramba/lote-terreno_residencial/"}]}, {"name": "Jardim Petrópolis", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 4, "minPrice": 98000, "maxPrice": 150000, "avgPrice": 116000, "avgPpm2": 633, "listings": [{"id": 143, "loteamento": "Jardim Petrópolis", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "OLX / Bolsa de Imóveis (FC2182 / 1557639076)", "price": 150000, "area": 300.0, "ppm2": 500.0, "dims": "300 m² — Lote inteiro", "features": "Possui casa antiga para demolição", "notes": "Demolição", "url": "https://sp.olx.com.br/regiao-de-bauru-e-marilia/terrenos/terreno-possui-uma-casa-para-demolir-1557639076"}, {"id": 144, "loteamento": "Jardim Petrópolis", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Lopes (REO1000438)", "price": 115000, "area": 150.0, "ppm2": 766.67, "dims": "5 x 30 m — Plano e murado", "features": "Rua Tertuliano Andrade Bueno; plano e murado", "notes": "Murado", "url": "https://www.lopes.com.br/imovel/REO1000438/venda-terreno-150-m2-bauru-jardim-petropolis"}, {"id": 145, "loteamento": "Jardim Petrópolis", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Lopes (REO900740)", "price": 101000, "area": 165.0, "ppm2": 612.12, "dims": "165 m² — Encaixado", "features": "Rua Joaquim Radicopa; limpo, encaixado entre muros dos vizinhos", "notes": "Encaixado", "url": "https://www.lopes.com.br/imovel/REO900740/venda-terreno-165-m2-bauru-jardim-petropolis"}, {"id": 146, "loteamento": "Jardim Petrópolis", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Residem Imóveis (Jardim Petrópolis)", "price": 98000, "area": 150.0, "ppm2": 653.33, "dims": "5 x 30 m", "features": "Meio lote, aceita financiamento", "notes": "Aceita financ.", "url": "https://www.residem.com.br/imoveis/a-venda/bauru-sp/ate-110-mil"}]}, {"name": "Parque Bauru", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 106000, "maxPrice": 227000, "avgPrice": 182667, "avgPpm2": 947, "listings": [{"id": 147, "loteamento": "Parque Bauru", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Canal Imobiliária (TE0001 — Lote 06)", "price": 227000, "area": 226.9, "ppm2": 1000.44, "dims": "10,50 x 21,61 m", "features": "Lote desmembrado (há também Lote 05 de 225,65 m² a R$ 226k); aceita financ.", "notes": "Aceita financ.", "url": "https://canalimobiliaria.com.br/imovel/TE0001/terreno-para-venda-em-parque-bauru-bauru-sp"}, {"id": 148, "loteamento": "Parque Bauru", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Canal Imobiliária (TE0001 — Lote 07)", "price": 215000, "area": 215.0, "ppm2": 1000.0, "dims": "10 x 21,61 m", "features": "Lote desmembrado, água, asfalto, acesso p/ rodovia; aceita financ.", "notes": "Aceita financ.", "url": "https://canalimobiliaria.com.br/imovel/TE0001/terreno-para-venda-em-parque-bauru-bauru-sp"}, {"id": 149, "loteamento": "Parque Bauru", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Lopes (REO1016300)", "price": 106000, "area": 126.0, "ppm2": 841.27, "dims": "Esquina — 126 m²", "features": "Rua Jorge Schneyder Filho; rua asfaltada, próx. comércios e escolas", "notes": "Esquina", "url": "https://www.lopes.com.br/imovel/REO1016300/venda-terreno-126-m2-bauru-parque-bauru"}]}, {"name": "Jardim Silvestre I e II", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 3, "minPrice": 90000, "maxPrice": 220000, "avgPrice": 168333, "avgPpm2": 932, "listings": [{"id": 150, "loteamento": "Jardim Silvestre I e II", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Top Imóveis Bauru (TE0647-C9L)", "price": 220000, "area": 200.0, "ppm2": 1100.0, "dims": "Jardim Silvestre II", "features": "Lote inteiro 200 m² residencial", "notes": "R$ 1.100/m²", "url": "https://www.topimoveisbauru.com.br/imovel/terreno-bauru-200-m/TE0647-C9L"}, {"id": 151, "loteamento": "Jardim Silvestre I e II", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Portal MaisCasa / Mercúrio (ID 710374)", "price": 195000, "area": 200.0, "ppm2": 975.0, "dims": "10 x 20 m — Encaixado", "features": "Lote inteiro no Jardim Silvestre II (também na Concreto por R$ 195k)", "notes": "R$ 975/m²", "url": "https://maiscasa.com.br/imovel/710374/terreno-200m2-venda-jardim-silvestre-ii-bauru"}, {"id": 152, "loteamento": "Jardim Silvestre I e II", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Lopes (REO1044382)", "price": 90000, "area": 125.0, "ppm2": 720.0, "dims": "5 x 25 m — Limpo", "features": "Rua Florinda Ferreira Rabello; meio lote limpo com calçada", "notes": "R$ 720/m²", "url": "https://www.lopes.com.br/imovel/REO1044382/venda-terreno-125-m2-bauru-jardim-silvestri"}]}, {"name": "Jardim Redentor", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 2, "minPrice": 120000, "maxPrice": 130000, "avgPrice": 125000, "avgPpm2": 658, "listings": [{"id": 153, "loteamento": "Jardim Redentor", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Concreto Imóveis (Cód. 114258)", "price": 130000, "area": 200.0, "ppm2": 650.0, "dims": "10 x 20 m", "features": "Lote inteiro com construção antiga (142 m²) para demolição ou reforma", "notes": "Demolição", "url": "https://www.concretoimoveis.com.br/comprar/Bauru/Terreno/Padrao/Jardim-Redentor"}, {"id": 154, "loteamento": "Jardim Redentor", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Aero Imóveis (TE0961)", "price": 120000, "area": 180.0, "ppm2": 666.67, "dims": "180 m²", "features": "Água, luz, esgoto, asfalto, vista panorâmica; aceita financiamento", "notes": "Aceita financ.", "url": "https://aeroimoveis.com.br/imovel/TE0961/terreno-para-venda-com-180-m2-em-jardim-redentor-bauru-sp"}]}, {"name": "Jardim Araruna", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "count": 2, "minPrice": 159000, "maxPrice": 265000, "avgPrice": 212000, "avgPpm2": 695, "listings": [{"id": 155, "loteamento": "Jardim Araruna", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "VivaReal / Moraes Imobiliária", "price": 265000, "area": 305.0, "ppm2": 868.85, "dims": "305 m²", "features": "Isento de condomínio, IPTU R$ 700", "notes": "R$ 869/m²", "url": "https://www.vivareal.com.br/venda/sp/bauru/bairros/jardim-araruna/"}, {"id": 156, "loteamento": "Jardim Araruna", "city": "Bauru - SP", "region": "Bauru — Zona Leste / Nordeste", "tipo": "Loteamento Aberto", "agency": "Spy Leilões (ID 1058413 — Leilão Judicial)", "price": 159000, "area": 305.0, "ppm2": 521.31, "dims": "Rua Roberto Boletti", "features": "2º leilão R$ 159k (1º leilão/avaliação R$ 265k)", "notes": "Leilão Judicial", "url": "https://spyleiloes.com.br/leilao/1058413/terreno-rua-roberto-boletti-jardim-araruna-bauru-sp"}]}, {"name": "Terrenos Avaliados Caixa / Leilões (Região)", "city": "Bauru / Piratininga / Agudos", "region": "Avaliações Caixa & Leilões", "tipo": "Avaliação Caixa / Leilão", "count": 6, "minPrice": 84000, "maxPrice": 342572, "avgPrice": 173940, "avgPpm2": 735, "listings": [{"id": 157, "loteamento": "Terrenos Avaliados Caixa / Leilões (Região)", "city": "Bauru / Piratininga / Agudos", "region": "Avaliações Caixa & Leilões", "tipo": "Avaliação Caixa / Leilão", "agency": "Caixa Econômica Federal (Nº 000001000519-3 — Piratininga)", "price": 342572, "area": 600.0, "ppm2": 570.95, "dims": "Res. Primavera — Piratininga", "features": "Avaliação Caixa R$ 342.572,44 | Mín. Licitação R$ 172.567,20 (-49,6%) em 07/01/2027; à vista", "notes": "Matrícula 4.771", "url": "https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=0000010005193"}, {"id": 158, "loteamento": "Terrenos Avaliados Caixa / Leilões (Região)", "city": "Bauru / Piratininga / Agudos", "region": "Avaliações Caixa & Leilões", "tipo": "Avaliação Caixa / Leilão", "agency": "Légis Leilões (Lote 30117 — Jd. Santa Cecília, Agudos)", "price": 306590, "area": 300.3, "ppm2": 1020.95, "dims": "Av. Joaquim F. Souto — Agudos", "features": "Avaliação judicial R$ 306.590,26 (Matrícula 11.955 CRI Agudos)", "notes": "Leilão Judicial", "url": "https://www.legisleiloes.com.br/lote/agudos-sp-imoveis/30117/"}, {"id": 159, "loteamento": "Terrenos Avaliados Caixa / Leilões (Região)", "city": "Bauru / Piratininga / Agudos", "region": "Avaliações Caixa & Leilões", "tipo": "Avaliação Caixa / Leilão", "agency": "Caixa Econômica Federal (Nº 844443375740-0 — Ferradura Mirim)", "price": 130000, "area": 134.75, "ppm2": 964.75, "dims": "Ferradura Mirim — Bauru", "features": "Avaliação Caixa R$ 130.000,00 | 2º Leilão R$ 132.642,54; somente à vista", "notes": "Matrícula 116.344", "url": "https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=8444433757400"}, {"id": 160, "loteamento": "Terrenos Avaliados Caixa / Leilões (Região)", "city": "Bauru / Piratininga / Agudos", "region": "Avaliações Caixa & Leilões", "tipo": "Avaliação Caixa / Leilão", "agency": "Caixa Econômica Federal (Nº 844443298636-8 — Pousada da Esperança I)", "price": 95475, "area": 126.5, "ppm2": 754.74, "dims": "5,5 x 23 m — Bauru", "features": "Avaliação Caixa R$ 95.475,38 | 2º Leilão R$ 130.230,74 (29/01/2027); obra inacabada; à vista", "notes": "Edital 0063/0226", "url": "https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnOrigem=index&hdnimovel=08444432986368"}, {"id": 161, "loteamento": "Terrenos Avaliados Caixa / Leilões (Região)", "city": "Bauru / Piratininga / Agudos", "region": "Avaliações Caixa & Leilões", "tipo": "Avaliação Caixa / Leilão", "agency": "Caixa Econômica Federal (Nº 844442649466-1 — Bairro dos Tangarás)", "price": 85000, "area": 196.63, "ppm2": 432.28, "dims": "Tangarás — Bauru", "features": "Avaliação Caixa R$ 85.000,00 | Mín. Licitação R$ 49.208,01 (-42,1%) em 10/12/2026; à vista", "notes": "Matrícula 80.914", "url": "https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnOrigem=index&hdnimovel=08444426494661"}, {"id": 162, "loteamento": "Terrenos Avaliados Caixa / Leilões (Região)", "city": "Bauru / Piratininga / Agudos", "region": "Avaliações Caixa & Leilões", "tipo": "Avaliação Caixa / Leilão", "agency": "Caixa / Leilão Imóvel (Nº 844444072755-4 — Pq. Santa Edwiges)", "price": 84000, "area": 126.0, "ppm2": 666.67, "dims": "Santa Edwiges — Bauru", "features": "Avaliação Caixa R$ 84.000,00 | 2º Leilão R$ 96.827,85 (22/01/2027); somente à vista", "notes": "Matrícula 150.207", "url": "https://www.leilaoimovel.com.br/imovel/sp/bauru/terreno-parque-santa-edwiges-imovel-caixa-economica-federal-cef-3109535-8444440727554-venda-direta-caixa"}]}];
+
+    let activeLoteName = LOTEAMENTOS_DATA.length ? LOTEAMENTOS_DATA[0].name : "";
+    const selectionMap = new Map();
+
+    function initSelections() {
+      LOTEAMENTOS_DATA.forEach(group => {
+        const set = new Set();
+        group.listings.forEach(l => set.add(l.id));
+        selectionMap.set(group.name, set);
+      });
+    }
+
+    function fmtBRL(v) {
+      if (!Number.isFinite(v)) return "R$ 0";
+      return "R$ " + Math.round(v).toLocaleString("pt-BR");
+    }
+
+    function fmtNum(v, dec = 0) {
+      if (!Number.isFinite(v)) return "—";
+      return v.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      t.classList.remove("hidden");
+      t.classList.add("flex");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.add("hidden");
+        t.classList.remove("flex");
+      }, 2600);
+    }
+
+    function getActiveGroup() {
+      return LOTEAMENTOS_DATA.find(x => x.name === activeLoteName) || LOTEAMENTOS_DATA[0];
+    }
+
+    function getFilteredSidebarGroups() {
+      const q = document.getElementById("loteSearch").value.trim().toLowerCase();
+      const tipo = document.getElementById("tipoSidebarFilter").value;
+      const city = document.getElementById("cityFilter").value;
+      const band = document.getElementById("priceBandFilter").value;
+      const sortBy = document.getElementById("sortLoteSelect").value;
+
+      let list = LOTEAMENTOS_DATA.filter(g => {
+        if (tipo !== "ALL" && g.tipo !== tipo) return false;
+        if (city !== "ALL" && !g.city.includes(city.replace(" - SP", ""))) return false;
+        if (band === "0-150" && g.avgPrice > 150000) return false;
+        if (band === "150-300" && (g.avgPrice <= 150000 || g.avgPrice > 300000)) return false;
+        if (band === "300-500" && g.avgPrice <= 300000) return false;
+        if (q) {
+          const hay = (g.name + " " + g.city + " " + g.region + " " + g.tipo).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === "alpha") list.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+      else if (sortBy === "avg_asc") list.sort((a, b) => a.avgPrice - b.avgPrice);
+      else if (sortBy === "avg_desc") list.sort((a, b) => b.avgPrice - a.avgPrice);
+      else list.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "pt-BR"));
+
+      return list;
+    }
+
+    function renderSidebar() {
+      const list = getFilteredSidebarGroups();
+      document.getElementById("loteCountLabel").textContent = `Loteamentos (${list.length})`;
+      const container = document.getElementById("loteList");
+      container.innerHTML = list.map(g => {
+        const active = g.name === activeLoteName ? "active" : "";
+        const tagIcon = g.tipo === "Loteamento Fechado" ? "🔒" : (g.tipo.includes("Caixa") ? "🏦" : "🗺️");
+        return `
+          <button type="button" data-lote="${escHtml(g.name)}" class="lote-btn ${active} w-full text-left px-3 py-2.5 rounded-xl border border-slate-200/80 transition cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xs font-bold leading-snug">${tagIcon} ${escHtml(g.name)}</span>
+              <span class="lote-badge shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900">${g.count}</span>
+            </div>
+            <div class="lote-sub text-[10px] text-slate-500 mt-1 flex items-center justify-between gap-1">
+              <span class="truncate">${escHtml(g.city)}</span>
+              <span class="font-semibold shrink-0">Méd. ${fmtBRL(g.avgPrice)}</span>
+            </div>
+          </button>`;
+      }).join("");
+
+      container.querySelectorAll(".lote-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeLoteName = btn.getAttribute("data-lote");
+          renderSidebar();
+          renderWorkspace();
+        });
+      });
+    }
+
+    function getFilteredListings(group) {
+      const q = document.getElementById("agencySearch").value.trim().toLowerCase();
+      const sortBy = document.getElementById("sortSelect").value;
+      let items = group.listings.filter(l => {
+        if (!q) return true;
+        const hay = (l.agency + " " + l.dims + " " + l.features + " " + l.notes).toLowerCase();
+        return hay.includes(q);
+      });
+      if (sortBy === "price_asc") items.sort((a, b) => a.price - b.price);
+      else if (sortBy === "ppm2_desc") items.sort((a, b) => b.ppm2 - a.ppm2);
+      else if (sortBy === "ppm2_asc") items.sort((a, b) => a.ppm2 - b.ppm2);
+      else if (sortBy === "area_desc") items.sort((a, b) => b.area - a.area);
+      else items.sort((a, b) => b.price - a.price);
+      return items;
+    }
+
+    function calcStats(items) {
+      const fator = document.getElementById("chkFatorOferta").checked ? 0.90 : 1.0;
+      const prices = items.map(i => i.price * fator).sort((a, b) => a - b);
+      const ppm2s = items.filter(i => i.area > 0).map(i => (i.price * fator) / i.area);
+      if (!prices.length) return { count: 0, avg: 0, median: 0, cv: 0, min: 0, max: 0, avgPpm2: 0, fator };
+      const avg = prices.reduce((s, v) => s + v, 0) / prices.length;
+      const mid = Math.floor(prices.length / 2);
+      const median = prices.length % 2 ? prices[mid] : (prices[mid - 1] + prices[mid]) / 2;
+      const variance = prices.reduce((s, v) => s + Math.pow(v - avg, 2), 0) / prices.length;
+      const cv = avg > 0 ? (Math.sqrt(variance) / avg) * 100 : 0;
+      const avgPpm2 = ppm2s.length ? ppm2s.reduce((s, v) => s + v, 0) / ppm2s.length : 0;
+      return { count: prices.length, avg, median, cv, min: prices[0], max: prices[prices.length - 1], avgPpm2, fator };
+    }
+
+    function renderWorkspace() {
+      const group = getActiveGroup();
+      if (!group) return;
+      const selSet = selectionMap.get(group.name) || new Set();
+      const visible = getFilteredListings(group);
+      const selected = visible.filter(l => selSet.has(l.id));
+      const st = calcStats(selected);
+
+      document.getElementById("activeLoteTitle").textContent = group.name;
+      document.getElementById("activeLoteTipoBadge").textContent = group.tipo;
+      document.getElementById("activeLoteCityBadge").textContent = group.city;
+      document.getElementById("activeLoteSub").textContent = `${group.region} • ${group.count} lotes verificados até R$ 500.000`;
+
+      const statusBadge = document.getElementById("sampleStatusBadge");
+      if (st.count >= 3) {
+        statusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 w-fit";
+        statusBadge.textContent = `✓ Amostra NBR 14653 (${st.count} lotes)`;
+      } else {
+        statusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 w-fit";
+        statusBadge.textContent = `⚠ ${st.count} lote(s) selecionado(s)`;
+      }
+
+      document.getElementById("statAvg").textContent = fmtBRL(st.avg);
+      document.getElementById("statCountSub").textContent = `${st.count} lotes na média${st.fator < 1 ? " (-10% Caixa)" : ""}`;
+      document.getElementById("statMedian").textContent = fmtBRL(st.median);
+      document.getElementById("statCvSub").textContent = st.count > 1 ? `CV: ${fmtNum(st.cv, 1)}%` : "CV: —";
+      document.getElementById("statPpm2").textContent = st.avgPpm2 > 0 ? `${fmtBRL(st.avgPpm2)}/m²` : "—";
+      document.getElementById("statPpm2Sub").textContent = `${selected.filter(i => i.area > 0).length} lotes c/ área`;
+      document.getElementById("statRange").textContent = st.count ? `${fmtBRL(st.min)} – ${fmtBRL(st.max)}` : "—";
+
+      // Contestation Callout
+      const engVal = parseFloat(document.getElementById("inputEngVal").value) || 0;
+      const areaT = parseFloat(document.getElementById("inputAreaT").value) || 0;
+      const callout = document.getElementById("contestationCallout");
+      if (engVal > 0 && st.count > 0) {
+        const refVal = (areaT > 0 && st.avgPpm2 > 0) ? (areaT * st.avgPpm2) : st.avg;
+        const diff = refVal - engVal;
+        const pct = (diff / engVal) * 100;
+        const modeTxt = (areaT > 0 && st.avgPpm2 > 0)
+          ? `Projeção por R$/m² (${fmtNum(areaT, 0)} m² × ${fmtBRL(st.avgPpm2)}/m²) = <strong>${fmtBRL(refVal)}</strong>`
+          : `Média da amostra = <strong>${fmtBRL(refVal)}</strong>`;
+        callout.innerHTML = `
+          <div>${modeTxt} vs. Laudo Caixa <strong>${fmtBRL(engVal)}</strong></div>
+          <div class="font-extrabold ${diff >= 0 ? "text-emerald-800" : "text-rose-700"}">
+            Diferença: ${diff >= 0 ? "+" : ""}${fmtBRL(diff)} (${pct >= 0 ? "+" : ""}${fmtNum(pct, 1)}%)
+          </div>`;
+        callout.classList.remove("hidden");
+      } else {
+        callout.classList.add("hidden");
+      }
+
+      // Table
+      const tbody = document.getElementById("listingsBody");
+      const empty = document.getElementById("emptyState");
+      if (!visible.length) {
+        tbody.innerHTML = "";
+        empty.classList.remove("hidden");
+      } else {
+        empty.classList.add("hidden");
+        tbody.innerHTML = visible.map(l => {
+          const checked = selSet.has(l.id) ? "checked" : "";
+          const adjPrice = l.price * st.fator;
+          const adjPpm2 = l.area > 0 ? adjPrice / l.area : 0;
+          return `
+            <tr class="hover:bg-amber-50/40 transition">
+              <td class="py-3 pl-4 pr-2 align-top">
+                <input type="checkbox" class="row-chk rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer" data-id="${l.id}" ${checked} />
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="font-bold text-slate-900">${escHtml(l.agency)}</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">${escHtml(l.features)}</div>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="font-semibold text-slate-800">${escHtml(l.dims)}</div>
+                <div class="text-[11px] text-amber-800 mt-0.5">${escHtml(l.notes)}</div>
+              </td>
+              <td class="py-3 px-3 align-top text-right font-semibold text-slate-800 whitespace-nowrap">${fmtNum(l.area, 2)} m²</td>
+              <td class="py-3 px-3 align-top text-right font-extrabold text-slate-900 whitespace-nowrap">${fmtBRL(adjPrice)}</td>
+              <td class="py-3 px-3 align-top text-right font-semibold text-amber-800 whitespace-nowrap">${adjPpm2 > 0 ? fmtBRL(adjPpm2) + "/m²" : "—"}</td>
+              <td class="py-3 pl-2 pr-4 align-top text-right whitespace-nowrap">
+                <a href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold border border-amber-200/80 transition">Abrir ↗</a>
+              </td>
+            </tr>`;
+        }).join("");
+
+        tbody.querySelectorAll(".row-chk").forEach(chk => {
+          chk.addEventListener("change", () => {
+            const id = Number(chk.getAttribute("data-id"));
+            if (chk.checked) selSet.add(id); else selSet.delete(id);
+            renderWorkspace();
+          });
+        });
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function buildPrintDossie() {
+      const group = getActiveGroup();
+      const selSet = selectionMap.get(group.name) || new Set();
+      const selected = getFilteredListings(group).filter(l => selSet.has(l.id));
+      const st = calcStats(selected);
+      const addr = document.getElementById("inputAddr").value.trim() || "Não informado";
+      const areaT = parseFloat(document.getElementById("inputAreaT").value) || 0;
+      const engVal = parseFloat(document.getElementById("inputEngVal").value) || 0;
+      const broker = document.getElementById("inputBroker").value.trim() || "GUILD IMOB — CRECI J-50143";
+      const proj = (areaT > 0 && st.avgPpm2 > 0) ? areaT * st.avgPpm2 : st.avg;
+
+      document.getElementById("printDossie").innerHTML = `
+        <div style="border-bottom:2px solid #78350f;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:.08em;">GUILD IMOB • CRECI J-50143 • DOSSIÊ DE CONTESTAÇÃO DE ENGENHARIA</div>
+            <h1 style="font-size:18px;font-weight:800;margin:2px 0;">${escHtml(group.name)} (${escHtml(group.city)})</h1>
+            <div style="font-size:11px;color:#475569;">${escHtml(group.tipo)} • ${escHtml(group.region)} • Coleta 03/12/2026</div>
+          </div>
+          <div style="text-align:right;font-size:10px;color:#475569;">
+            <div><strong>Responsável:</strong> ${escHtml(broker)}</div>
+            <div><strong>Fator Oferta:</strong> ${st.fator < 1 ? "-10% (Caixa)" : "Oferta Bruta (0%)"}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;font-size:11px;">
+          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>Lote Avaliando</strong><div>${escHtml(addr)}</div></div>
+          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>Área / Laudo Caixa</strong><div>${areaT ? fmtNum(areaT,1) + " m²" : "—"} | ${engVal ? fmtBRL(engVal) : "—"}</div></div>
+          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>Média Amostra (${st.count})</strong><div>${fmtBRL(st.avg)} (${fmtBRL(st.avgPpm2)}/m²)</div></div>
+          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>Valor Projetado</strong><div><strong>${fmtBRL(proj)}</strong></div></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:10px;">
+          <thead>
+            <tr style="background:#fef3c7;border-bottom:1px solid #d97706;text-align:left;">
+              <th style="padding:6px;">#</th>
+              <th style="padding:6px;">Imobiliária / Portal</th>
+              <th style="padding:6px;">Características &amp; Dimensões</th>
+              <th style="padding:6px;text-align:right;">Área</th>
+              <th style="padding:6px;text-align:right;">Valor</th>
+              <th style="padding:6px;text-align:right;">R$/m²</th>
+              <th style="padding:6px;">URL Comprobatória</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${selected.map((l, i) => {
+              const p = l.price * st.fator;
+              const pm = l.area > 0 ? p / l.area : 0;
+              return `<tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:5px;">${i + 1}</td>
+                <td style="padding:5px;font-weight:700;">${escHtml(l.agency)}</td>
+                <td style="padding:5px;">${escHtml(l.dims)} — ${escHtml(l.features)}</td>
+                <td style="padding:5px;text-align:right;">${fmtNum(l.area,1)} m²</td>
+                <td style="padding:5px;text-align:right;font-weight:700;">${fmtBRL(p)}</td>
+                <td style="padding:5px;text-align:right;">${pm ? fmtBRL(pm) + "/m²" : "—"}</td>
+                <td style="padding:5px;"><a href="${escHtml(l.url)}">${escHtml(l.url)}</a></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    // Bind events
+    ["loteSearch", "tipoSidebarFilter", "cityFilter", "priceBandFilter", "sortLoteSelect"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderSidebar);
+      document.getElementById(id).addEventListener("change", renderSidebar);
+    });
+    document.getElementById("btnResetSidebar").addEventListener("click", () => {
+      document.getElementById("loteSearch").value = "";
+      document.getElementById("tipoSidebarFilter").value = "ALL";
+      document.getElementById("cityFilter").value = "ALL";
+      document.getElementById("priceBandFilter").value = "ALL";
+      document.getElementById("sortLoteSelect").value = "count_desc";
+      renderSidebar();
+    });
+    ["agencySearch", "sortSelect", "chkFatorOferta", "inputAddr", "inputAreaT", "inputEngVal", "inputBroker"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderWorkspace);
+      document.getElementById(id).addEventListener("change", renderWorkspace);
+    });
+
+    document.getElementById("btnSelAll").addEventListener("click", () => {
+      const g = getActiveGroup();
+      const s = selectionMap.get(g.name);
+      getFilteredListings(g).forEach(l => s.add(l.id));
+      renderWorkspace();
+    });
+    document.getElementById("btnSelNone").addEventListener("click", () => {
+      const g = getActiveGroup();
+      selectionMap.get(g.name).clear();
+      renderWorkspace();
+    });
+    document.getElementById("btnSelTop5").addEventListener("click", () => {
+      const g = getActiveGroup();
+      const s = selectionMap.get(g.name);
+      s.clear();
+      [...getFilteredListings(g)].sort((a, b) => b.price - a.price).slice(0, 5).forEach(l => s.add(l.id));
+      renderWorkspace();
+    });
+    document.getElementById("btnSelTop3").addEventListener("click", () => {
+      const g = getActiveGroup();
+      const s = selectionMap.get(g.name);
+      s.clear();
+      [...getFilteredListings(g)].sort((a, b) => b.price - a.price).slice(0, 3).forEach(l => s.add(l.id));
+      renderWorkspace();
+    });
+
+    document.getElementById("btnPrintPdf").addEventListener("click", () => {
+      buildPrintDossie();
+      window.print();
+    });
+
+    document.getElementById("btnCopyWa").addEventListener("click", async () => {
+      const g = getActiveGroup();
+      const selSet = selectionMap.get(g.name) || new Set();
+      const sel = getFilteredListings(g).filter(l => selSet.has(l.id));
+      const st = calcStats(sel);
+      const lines = [
+        `📊 *DOSSIÊ DE COMPARÁVEIS — ${g.name.toUpperCase()}* (${g.city})`,
+        `Tipo: ${g.tipo} | Amostra: ${st.count} lotes | Média: *${fmtBRL(st.avg)}* (${fmtBRL(st.avgPpm2)}/m²)`,
+        ""
+      ];
+      sel.forEach((l, i) => {
+        lines.push(`${i + 1}. *${fmtBRL(l.price * st.fator)}* — ${fmtNum(l.area, 0)} m² (${fmtBRL((l.price * st.fator) / (l.area || 1))}/m²) | ${l.agency}`);
+        lines.push(`   🔗 ${l.url}`);
+      });
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("Resumo copiado para o WhatsApp!");
+      } catch (e) {
+        showToast("Não foi possível copiar automaticamente.");
+      }
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const g = getActiveGroup();
+      const selSet = selectionMap.get(g.name) || new Set();
+      const sel = getFilteredListings(g).filter(l => selSet.has(l.id));
+      const header = "Loteamento;Cidade;Tipo;Imobiliaria;Area_m2;Valor_BRL;R$_m2;Caracteristicas;URL";
+      const rows = sel.map(l => [l.loteamento, l.city, l.tipo, l.agency, l.area, l.price, l.ppm2, l.features, l.url].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";"));
+      const blob = new Blob(["\uFEFF" + header + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `dossie-loteamentos-${g.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
+      a.click();
+      showToast("CSV exportado!");
+    });
+
+    initSelections();
+    renderSidebar();
+    renderWorkspace();
+  </script>
+
+  <script>
+  (function() {
+    const GUILD_API_URL = "https://script.google.com/macros/s/AKfycbx8WPOIIrLHjj_e9s_ZgXpriYzY4pTQi1N0a-LTbSSlacUMxE9l0dHioUTAga7-_LTp4A/exec";
+    const SESSION_KEY = "guild_auth_session_v1";
+
+    function getSavedSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (obj && obj.user && (!obj.expiresAt || Number(obj.expiresAt) > Date.now())) {
+          return obj.user;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function unlockTool(user) {
+      document.body.classList.remove("guild-locked");
+      const pill = document.getElementById("guildUserPill");
+      if (pill && user) {
+        const roleTag = user.role === "MASTER" ? "MASTER" : "CORRETOR";
+        pill.textContent = "👤 " + (user.nome || user.login || "Equipe") + " (" + roleTag + ")";
+      }
+      const brokerInp = document.getElementById("inputBroker");
+      if (brokerInp && !brokerInp.value.trim() && user) {
+        const creci = user.creci ? (" — CRECI " + user.creci) : " — GUILD IMOB (CRECI J-50143)";
+        brokerInp.value = (user.nome || "Guilherme Delfino") + creci;
+        brokerInp.dispatchEvent(new Event("input"));
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function guildApiLogin(login, senha) {
+      const resp = await fetch(GUILD_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "login", login, senha })
+      });
+      const text = await resp.text();
+      return JSON.parse(text);
+    }
+
+    const existing = getSavedSession();
+    if (existing) {
+      unlockTool(existing);
+    }
+
+    const form = document.getElementById("guildToolLoginForm");
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const login = document.getElementById("gtLogin").value.trim();
+        const senha = document.getElementById("gtPass").value.trim();
+        const btn = document.getElementById("gtSubmit");
+        const errBox = document.getElementById("gtError");
+        errBox.style.display = "none";
+        btn.disabled = true;
+        btn.textContent = "Verificando credenciais...";
+        try {
+          const res = await guildApiLogin(login, senha);
+          if (res && res.ok && res.user) {
+            const authUser = Object.assign({}, res.user, { login });
+            const ttlMs = authUser.role === "MASTER" ? (5 * 60 * 60 * 1000) : (100 * 60 * 1000);
+            try {
+              localStorage.removeItem(SESSION_KEY);
+              sessionStorage.setItem(SESSION_KEY, JSON.stringify({ user: authUser, expiresAt: Date.now() + ttlMs }));
+            } catch (se) {}
+            form.reset();
+            unlockTool(authUser);
+            return;
+          }
+          errBox.textContent = (res && res.error) ? res.error : "Login ou senha inválidos.";
+          errBox.style.display = "block";
+        } catch (err) {
+          errBox.textContent = "Erro ao conectar ao servidor GUILD IMOB: " + (err && err.message ? err.message : "tente novamente.");
+          errBox.style.display = "block";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🔓 Acessar Dossiê de Loteamentos & Terrenos";
+        }
+      });
+    }
+
+    const btnOut = document.getElementById("btnGuildLogout");
+    if (btnOut) {
+      btnOut.addEventListener("click", () => {
+        try {
+          sessionStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
+        document.body.classList.add("guild-locked");
+      });
+    }
+  })();
+  </script>
+
+</body>
+</html>
