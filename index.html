@@ -182,7 +182,6 @@
       border: none;
       overflow: visible;
       padding: 0;
-      perspective: 400px;
     }
 
     @keyframes logoGoldSheen {
@@ -193,8 +192,7 @@
     }
 
     @keyframes blacksmithSwing {
-      0%, 100% { transform: rotateZ(-2.2deg) rotateY(-4deg); }
-      50% { transform: rotateZ(2.2deg) rotateY(4deg); }
+      0%, 100% { transform: none; }
     }
 
     .brand-logo {
@@ -202,8 +200,7 @@
       width: auto;
       max-width: 165px;
       object-fit: contain;
-      transform-origin: top center;
-      animation: blacksmithSwing 6.4s ease-in-out infinite;
+      animation: none !important;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
     }
     @media (max-width: 640px) {
@@ -3526,7 +3523,7 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 5;
+      z-index: 0;
       overflow: hidden;
     }
     .seasonal-particle {
@@ -3866,6 +3863,111 @@
     padding-right: 4px;
   }
 </style>
+
+<style id="guild-v12-desktop-polish-css">
+  /* === V12.0 DESKTOP PRO POLISH (Mantém 100% do tema e dados, corrige sobreposições e cortes) === */
+
+  /* 1. Orbes redondos: evita corte "Lançament..." e mantém carrossel limpo */
+  .quick-orbs-row .quick-orb-item {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 74px !important;
+    max-width: 86px !important;
+  }
+  .quick-orbs-row .quick-orb-label {
+    max-width: 84px !important;
+    font-size: 0.67rem !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  /* 2. Banner Principal ("Destaque Diamante"): altura travada no desktop para fotos verticais não esticarem o card */
+  @media (min-width: 769px) {
+    .hero-spotlight {
+      max-height: 360px !important;
+      align-items: stretch !important;
+    }
+    .hero-spotlight-img {
+      height: 340px !important;
+      max-height: 360px !important;
+      overflow: hidden !important;
+    }
+    .hero-spotlight-img img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      object-position: center !important;
+    }
+    /* Respiro lateral no desktop para botões flutuantes (NOTÍCIAS / Início / WhatsApp) não invadirem os cards */
+    main.container {
+      padding-left: 46px !important;
+      padding-right: 46px !important;
+    }
+    .mana-whats-fab {
+      width: 50px !important;
+      height: 50px !important;
+      right: 12px !important;
+      bottom: 16px !important;
+    }
+    .btn-back-home-float {
+      left: 12px !important;
+      bottom: 16px !important;
+      padding: 6px 11px !important;
+      font-size: 0.74rem !important;
+    }
+  }
+
+  /* 3. Modal de Detalhes: elimina vazamento de texto no header sticky + scrollbars escuras elegantes */
+  #propertyModal .modal-header {
+    width: calc(100% + 40px) !important;
+    margin: -20px -20px 14px -20px !important;
+    padding: 14px 20px 12px 20px !important;
+    box-sizing: border-box !important;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.22) !important;
+  }
+  @media (max-width: 680px) {
+    #propertyModal .modal-header {
+      width: calc(100% + 28px) !important;
+      margin: -14px -14px 12px -14px !important;
+      padding: 12px 14px 10px 14px !important;
+    }
+  }
+  #propertyModal .modal-sheet,
+  #propertyModal .thumb-strip,
+  .modal-sheet {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.45) rgba(6, 13, 26, 0.85);
+  }
+  #propertyModal .modal-sheet::-webkit-scrollbar,
+  #propertyModal .thumb-strip::-webkit-scrollbar,
+  .modal-sheet::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  #propertyModal .modal-sheet::-webkit-scrollbar-track,
+  #propertyModal .thumb-strip::-webkit-scrollbar-track,
+  .modal-sheet::-webkit-scrollbar-track {
+    background: rgba(6, 13, 26, 0.85);
+    border-radius: 999px;
+  }
+  #propertyModal .modal-sheet::-webkit-scrollbar-thumb,
+  #propertyModal .thumb-strip::-webkit-scrollbar-thumb,
+  .modal-sheet::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.45);
+    border-radius: 999px;
+  }
+  #propertyModal .modal-sheet::-webkit-scrollbar-thumb:hover,
+  .modal-sheet::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.72);
+  }
+
+  /* 4. Garante que o conteúdo principal fique sempre acima das partículas sazonais */
+  header, main.container, footer {
+    position: relative;
+    z-index: 2;
+  }
+</style>
+
 </head>
 <body>
 <div style="text-align:center;padding:8px 12px;background:linear-gradient(90deg,rgba(244,210,106,0.14),rgba(16,185,129,0.16));border-bottom:1px solid rgba(244,210,106,0.32);"><a href="/quanto-vale-meu-imovel-bauru.html" style="color:#f4d26a;font-weight:800;font-size:0.84rem;text-decoration:none;">💰 Quer saber quanto vale seu imóvel em Bauru ou Piratininga? <span style="text-decoration:underline;color:#34d399;">Simule grátis agora →</span></a></div>
@@ -3965,6 +4067,13 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
           </span>
           <span class="quick-orb-label">Prontos</span>
+        </button>
+
+        <button type="button" class="quick-orb-item orb-ferramentas" id="btnOpenToolsHub" title="Abrir Gaveta de Ferramentas" aria-label="Abrir Gaveta de Ferramentas">
+          <span class="quick-orb-circle" style="border-color:rgba(212,175,55,0.65);box-shadow:0 0 14px rgba(212,175,55,0.22);color:#f3e5ab;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </span>
+          <span class="quick-orb-label">Ferramentas</span>
         </button>
       </div>
 
@@ -4108,7 +4217,6 @@
         <span id="resultsCountLabel">Carregando vitrine...</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="v951-tools-btn" id="btnOpenToolsHub" aria-label="Abrir Gaveta de Ferramentas">🧰 Ferramentas</button>
         <button type="button" class="pill" id="btnResetTaste" style="display:none;font-size:0.72rem;padding:5px 10px;" aria-label="Resetar gostos"><span style="display:inline-flex;align-items:center;gap:5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span>Resetar gostos</span></span></button>
         <button type="button" class="pill" id="btnToggleViewMode" style="font-size:0.74rem;padding:6px 11px;" aria-label="Alternar modo de visualização"><span style="display:inline-flex;align-items:center;gap:5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Grade</span></span></button>
         <span style="color:var(--gold-300);font-weight:600;font-size:0.8rem;">guildimob.com</span>
@@ -7402,7 +7510,9 @@
         </div>`).join("");
 
       const dotsHtml = midias.length > 1
-        ? `<div class="carousel-dots">${midias.map((_, i) => `<span class="carousel-dot ${i === idx ? "active" : ""}"></span>`).join("")}</div>`
+        ? (midias.length <= 7
+            ? `<div class="carousel-dots">${midias.map((_, i) => `<span class="carousel-dot ${i === idx ? "active" : ""}"></span>`).join("")}</div>`
+            : `<div class="carousel-dots" style="padding:2px 8px;border-radius:999px;background:rgba(6,13,26,0.72);font-size:0.65rem;font-weight:700;color:#f3e5ab;letter-spacing:0.04em;">${idx + 1} / ${midias.length}</div>`)
         : "";
 
       const pipsHtml = [1, 2, 3, 4, 5].map(n =>
@@ -7608,7 +7718,7 @@
               <span class="card-spec-item">${escapeHtml(tipoNorm)}</span>
               ${heroProp.suites ? `<span class="card-spec-item">${heroProp.suites} ${Number(heroProp.suites) === 1 ? "suíte" : "suítes"}</span>` : (heroProp.quartos ? `<span class="card-spec-item">${heroProp.quartos} ${Number(heroProp.quartos) === 1 ? "quarto" : "quartos"}</span>` : "")}
               ${heroProp.vagas ? `<span class="card-spec-item">${heroProp.vagas} ${Number(heroProp.vagas) === 1 ? "vaga" : "vagas"}</span>` : ""}
-              <span class="card-spec-item">${heroProp.areaConstruida || heroProp.areaTerreno || 0} m²</span>
+              ${(Number(heroProp.areaConstruida) > 0 || Number(heroProp.areaTerreno) > 0) ? `<span class="card-spec-item">${heroProp.areaConstruida || heroProp.areaTerreno} m²</span>` : ""}
             </div>
             <div style="margin-top:2px;">
               <span class="btn-gold" style="padding:7px 14px;font-size:0.78rem;">Ver Detalhes & Simular →</span>
@@ -8000,7 +8110,7 @@
       if (!active || active === "off") return;
 
       const configs = {
-        natal:     { glyphs: ["❄", "❅", "✦"], colors: ["#e0f2fe", "#ffffff", "#bae6fd"], count: 16, rise: false, size: [11, 18], dur: [9, 16], op: 0.45 },
+        natal:     { glyphs: ["❄", "✦", "•"], colors: ["#e0f2fe", "#ffffff", "#bae6fd"], count: 14, rise: false, size: [10, 15], dur: [11, 18], op: 0.28 },
         anonovo:   { glyphs: ["✦", "✧", "•"], colors: ["#f3e5ab", "#fbbf24", "#ffffff"], count: 16, rise: true,  size: [10, 16], dur: [8, 14], op: 0.50 },
         carnaval:  { glyphs: ["◆", "●", "▲"], colors: ["#34d399", "#fbbf24", "#c084fc", "#38bdf8", "#f472b6"], count: 18, rise: false, size: [8, 13], dur: [7, 13], op: 0.42 },
         junina:    { glyphs: ["✦", "•"],      colors: ["#fbbf24", "#f97316", "#fde68a"], count: 12, rise: true,  size: [8, 13], dur: [8, 14], op: 0.42, bunting: true },
@@ -9043,7 +9153,7 @@
       if (cur.type === "video") {
         stage.innerHTML = `<iframe src="${escapeHtml(cur.full)}" allow="autoplay; fullscreen" allowfullscreen title="Vídeo do imóvel"></iframe>`;
       } else {
-        stage.innerHTML = `<img id="activeStageImg" src="${escapeHtml(cur.full || cur.thumb)}" alt="${escapeHtml(prop.titulo)}" style="transform:rotate(${state.stageRotation}deg);cursor:zoom-in;" title="Toque para abrir em tela cheia">`; const sImg = document.getElementById("activeStageImg"); if (sImg) sImg.addEventListener("click", () => { const fb = document.getElementById("btnFullscreenStage"); if (fb) fb.click(); });
+        stage.innerHTML = `<img id="activeStageImg" src="${escapeHtml(cur.full || cur.thumb)}" alt="${escapeHtml(prop.titulo)}" style="transform:rotate(${state.stageRotation}deg);cursor:zoom-in;" title="Clique para ampliar em tela cheia">`; const sImg = document.getElementById("activeStageImg"); if (sImg) sImg.addEventListener("click", () => { const fb = document.getElementById("btnFullscreenStage"); if (fb) fb.click(); });
       }
 
       document.getElementById("stageCounterBadge").textContent = `${state.stageIndex + 1} / ${midias.length}`;
@@ -14249,10 +14359,10 @@
       trackIdx: 0,
       isPlaying: false,
       mode: safeGetLS("guild_ambient_mode", "mp3"), // "mp3" | "rpg" | "lounge"
-      mutedByUser: safeGetLS("guild_ambient_muted", false),
+      mutedByUser: true, // V11.9: Música sempre OFF por padrão até clique explícito no botão
       timer: null,
       step: 0,
-      autoArmed: true
+      autoArmed: false
     };
 
     function updateAmbientUI() {
@@ -14405,6 +14515,9 @@
     }
 
     function setupAmbientAudioController() {
+      ambientEngine.isPlaying = false;
+      ambientEngine.mutedByUser = true;
+      ambientEngine.autoArmed = false;
       updateAmbientUI();
       const btn = document.getElementById("btnAmbientAudio");
       if (btn) {
@@ -14412,37 +14525,22 @@
           e.stopPropagation();
           if (!ambientEngine.isPlaying) {
             ambientEngine.mutedByUser = false;
-            safeSetLS("guild_ambient_muted", false);
-            startAmbientAudio(true);
-          } else if (ambientEngine.mode === "rpg") {
-            ambientEngine.mode = "lounge";
-            safeSetLS("guild_ambient_mode", "lounge");
-            updateAmbientUI();
-            showToast("✨ Som ambiente: Lounge Luxo");
+            if (typeof window.startAmbientAudio === "function") {
+              window.startAmbientAudio(true);
+            } else {
+              startAmbientAudio(true);
+            }
           } else {
-            ambientEngine.mode = "rpg";
-            safeSetLS("guild_ambient_mode", "rpg");
             ambientEngine.mutedByUser = true;
-            safeSetLS("guild_ambient_muted", true);
-            stopAmbientAudio();
+            if (typeof window.stopAmbientAudio === "function") {
+              window.stopAmbientAudio();
+            } else {
+              stopAmbientAudio();
+            }
           }
         });
       }
-      // Tenta iniciar se o navegador permitir, senão arma no primeiro toque em qualquer lugar da página
-      if (!ambientEngine.mutedByUser) {
-        const started = startAmbientAudio(false);
-        if (!started) {
-          const armHandler = () => {
-            if (ambientEngine.autoArmed && !ambientEngine.mutedByUser && !ambientEngine.isPlaying) {
-              startAmbientAudio(true);
-            }
-            window.removeEventListener("pointerdown", armHandler);
-            window.removeEventListener("keydown", armHandler);
-          };
-          window.addEventListener("pointerdown", armHandler, { passive: true, once: true });
-          window.addEventListener("keydown", armHandler, { passive: true, once: true });
-        }
-      }
+      // V11.9: Autoplay e disparo no primeiro toque/tecla removidos — música só toca ao clicar no botão de som.
           const btnUpMp3 = document.getElementById("btnUploadMp3Drive");
       if (btnUpMp3) {
         btnUpMp3.addEventListener("click", async () => {
@@ -15548,8 +15646,7 @@
     100% { background-position: 0% 50%; }
   }
   @keyframes v6OrbFloat {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-2px); }
+    0%, 100% { transform: none; }
   }
   .v6-master-orb {
     position: relative;
@@ -23158,15 +23255,18 @@
   content-visibility: auto;
   contain-intrinsic-size: 340px 430px;
 }
-/* Substitui repaints de box-shadow/filter na CPU por animações 100% GPU (transform + opacity) */
-@keyframes fireGoldGlow { 0%,100% { transform:scale(1) translateZ(0); opacity:0.96; } 50% { transform:scale(1.012) translateZ(0); opacity:1; } }
-@keyframes dropPulseGlow { 0%,100% { transform:scale(1) translateZ(0); opacity:0.94; } 50% { transform:scale(1.02) translateZ(0); opacity:1; } }
-@keyframes pulseMic { 0%,100% { transform:scale(1) translateZ(0); opacity:0.92; } 50% { transform:scale(1.06) translateZ(0); opacity:1; } }
-@keyframes goldPulseGlow { 0%,100% { transform:scale(1) translateZ(0); opacity:0.95; } 50% { transform:scale(1.015) translateZ(0); opacity:1; } }
-@keyframes map3dGlowPulse { 0%,100% { transform:scale(1) translateZ(0); opacity:0.94; } 50% { transform:scale(1.018) translateZ(0); opacity:1; } }
-@keyframes manaPulseGlow { 0%,100% { transform:scale(1) translateZ(0); opacity:0.95; } 50% { transform:scale(1.02) translateZ(0); opacity:1; } }
-@keyframes v7GoldPulse { 0%,100% { transform:scale(1) translateZ(0); opacity:0.94; } 50% { transform:scale(1.015) translateZ(0); opacity:1; } }
-@keyframes anunciePulseV936 { 0%,100% { transform:scale(1) translateZ(0); opacity:0.94; } 50% { transform:scale(1.04) translateZ(0); opacity:1; } }
+/* V11.9: Zero tremor/escala em cards e botões no desktop; preserva brilho/luz suave */
+@keyframes fireGoldGlow { 0%,100% { opacity:1; } 50% { opacity:1; } }
+@keyframes dropPulseGlow { 0%,100% { opacity:1; } 50% { opacity:1; } }
+@keyframes pulseMic { 0%,100% { opacity:0.86; } 50% { opacity:1; } }
+@keyframes goldPulseGlow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.10); } }
+@keyframes map3dGlowPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
+@keyframes manaPulseGlow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.10); } }
+@keyframes v7GoldPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.10); } }
+@keyframes anunciePulseV936 { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.14); } }
+.prop-card.aura-fire, .prop-card.aura-drop, .prop-card.selected-glow, .prop-card:hover { animation: none !important; transform: none !important; }
+.prop-card:hover { border-color: rgba(243, 229, 171, 0.68); }
+.brand-logo { animation: none !important; transform: none !important; }
 @keyframes manaPortalOpen { 0% { transform:scale(0.96) translateZ(0); opacity:0; } 100% { transform:scale(1) translateZ(0); opacity:1; } }
 @media (hover: none) and (pointer: coarse) {
   .glass, .glass-soft, .prop-card, .modal-sheet {
@@ -23623,6 +23723,14 @@
       <button class="modal-close" id="btnCloseToolsHub" type="button">✕ Fechar</button>
     </div>
     <div class="v951-tools-grid">
+      <button type="button" class="v951-tool-card" style="text-align:left;cursor:pointer;width:100%;border-color:rgba(248,113,113,0.45);" onclick="document.getElementById('v951ToolsDrawerModal').classList.remove('open');if(document.getElementById('v975BtnHomeCalor'))document.getElementById('v975BtnHomeCalor').click();">
+        <div class="v951-tool-ico">🔥</div>
+        <div><strong>Mapa de Calor</strong><span style="display:block;font-size:0.74rem;color:#94a3b8;margin-top:2px;">Valorização, m² e zonas quentes em Bauru</span></div>
+      </button>
+      <button type="button" class="v951-tool-card" style="text-align:left;cursor:pointer;width:100%;border-color:rgba(212,175,55,0.45);" onclick="document.getElementById('v951ToolsDrawerModal').classList.remove('open');if(document.getElementById('v975BtnHomeBolsa'))document.getElementById('v975BtnHomeBolsa').click();">
+        <div class="v951-tool-ico">📈</div>
+        <div><strong>Bolsa Imobiliária</strong><span style="display:block;font-size:0.74rem;color:#94a3b8;margin-top:2px;">Comparativo de ativos e tendências</span></div>
+      </button>
       <a class="v951-tool-card" href="/quanto-vale-meu-imovel-bauru.html">
         <div class="v951-tool-ico">💰</div>
         <div><strong>Quanto Vale Meu Imóvel</strong><small>Avaliador com terreno, cômodos, mobília, lazer do condomínio e IA Gemini</small></div>
@@ -26434,32 +26542,37 @@
     drawBolsaChart();
   };
 
-  // Botões diretos na barra rápida (ao lado de "Ferramentas" e "Grade") sem alterar o layout principal!
+  // V11.9: Unifica Mapa de Calor e Bolsa Imob como orbes redondos no carrossel horizontal (.quick-orbs-row) para eliminar poluição na barra inferior!
   const injectHomeDirectButtons = () => {
-    const gradeBtn = document.getElementById("btnToggleViewMode");
-    if (!gradeBtn || document.getElementById("v975BtnHomeCalor")) return;
+    const orbsRow = document.querySelector(".quick-orbs-row");
+    if (!orbsRow || document.getElementById("v975BtnHomeCalor")) return;
 
     const btnCalor = document.createElement("button");
     btnCalor.type = "button";
     btnCalor.id = "v975BtnHomeCalor";
-    btnCalor.className = "btn-glass";
-    btnCalor.style.cssText = "font-size:0.76rem;padding:7px 12px;border-color:rgba(239,68,68,0.55);color:#fca5a5;font-weight:800;";
-    btnCalor.textContent = "🔥 Mapa de Calor";
+    btnCalor.className = "quick-orb-item";
+    btnCalor.title = "Mapa de Calor — Valorização e m² em Bauru";
+    btnCalor.innerHTML =
+      '<span class="quick-orb-circle" style="border-color:rgba(248,113,113,0.65);box-shadow:0 0 14px rgba(239,68,68,0.24);color:#fca5a5;">' +
+        '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>' +
+      '</span>' +
+      '<span class="quick-orb-label">Mapa Calor</span>';
     btnCalor.onclick = openStandaloneThermalMap;
 
     const btnBolsa = document.createElement("button");
     btnBolsa.type = "button";
     btnBolsa.id = "v975BtnHomeBolsa";
-    btnBolsa.className = "btn-glass";
-    btnBolsa.style.cssText = "font-size:0.76rem;padding:7px 12px;border-color:rgba(212,175,55,0.55);color:#f4d26a;font-weight:800;";
-    btnBolsa.textContent = "📈 Bolsa Imob";
+    btnBolsa.className = "quick-orb-item";
+    btnBolsa.title = "Bolsa Imobiliária — Comparativo e Tendências";
+    btnBolsa.innerHTML =
+      '<span class="quick-orb-circle" style="border-color:rgba(212,175,55,0.65);box-shadow:0 0 14px rgba(212,175,55,0.24);color:#f4d26a;">' +
+        '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>' +
+      '</span>' +
+      '<span class="quick-orb-label">Bolsa Imob</span>';
     btnBolsa.onclick = openBolsaImobiliariaModal;
 
-    const toolsBtn = document.getElementById("btnOpenToolsHub") || gradeBtn;
-    btnCalor.style.background = "linear-gradient(135deg, rgba(239,68,68,0.26), rgba(249,115,22,0.22))";
-    btnBolsa.style.background = "linear-gradient(135deg, rgba(212,175,55,0.24), rgba(16,185,129,0.18))";
-    toolsBtn.insertAdjacentElement("afterend", btnBolsa);
-    toolsBtn.insertAdjacentElement("afterend", btnCalor);
+    orbsRow.appendChild(btnCalor);
+    orbsRow.appendChild(btnBolsa);
   };
 
   const bootV974 = () => {
@@ -28960,7 +29073,7 @@
       gap: 12px !important;
     }
     @media (min-width: 769px) {
-      .quick-orbs-row { justify-content: center !important; overflow-x: visible !important; }
+      .quick-orbs-row { justify-content: safe center !important; overflow-x: auto !important; }
       /* Restaura posição desktop do WhatsApp e Botão Início (não conflitar com Portal Corretor) */
       .mana-whats-fab { bottom: 20px !important; right: 20px !important; }
       .btn-back-home-float { bottom: 22px !important; left: 20px !important; }
@@ -29236,12 +29349,14 @@
         btn.className = 'guild-fs-btn';
         btn.title = 'Tela Cheia (Modo Gravação de Vídeo)';
         btn.setAttribute('aria-label', 'Alternar Tela Cheia');
-        btn.textContent = '⛶';
+        const FS_ENTER_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+        const FS_EXIT_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+        btn.innerHTML = FS_ENTER_SVG;
 
         const syncIcon = () => {
           const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
           btn.classList.toggle('fs-on', isFs);
-          btn.textContent = isFs ? '✕' : '⛶';
+          btn.innerHTML = isFs ? FS_EXIT_SVG : FS_ENTER_SVG;
           btn.title = isFs ? 'Sair da Tela Cheia' : 'Tela Cheia (Modo Gravação de Vídeo)';
         };
 
