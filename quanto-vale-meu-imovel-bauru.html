@@ -352,9 +352,9 @@ section.glass:first-of-type { content-visibility: visible; }
     <span>GUILD IMOB <small style="display:block;font-size:0.65rem;color:#94a3b8;font-weight:600;">CRECI J-50143 • Bauru &amp; Piratininga</small></span>
   </a>
   <div class="nav-links">
-    <a class="nav-btn" href="https://guildimob.com/">🏠 Ver Imóveis</a>
-    <a class="nav-btn" href="https://guildimob.com/permuta-imoveis-bauru.html">🔄 Permutas</a>
-    <a class="nav-btn nav-btn-gold" href="https://guildimob.com/#anunciar">🏛️ Anunciar Imóvel</a>
+    <a class="nav-btn" href="https://guildimob.com/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Ver Imóveis</a>
+    <a class="nav-btn" href="https://guildimob.com/permuta-imoveis-bauru.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>Permutas</a>
+    <a class="nav-btn nav-btn-gold" href="https://guildimob.com/#anunciar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>Anunciar Imóvel</a>
   </div>
 </header>
 
@@ -366,7 +366,7 @@ section.glass:first-of-type { content-visibility: visible; }
 
   <!-- SIMULADOR SIMPLES EM 3 PASSOS -->
   <section class="glass" id="simCard">
-    <div class="step-title">💰 Calcule o Valor Estimado do Seu Imóvel (Grátis)</div>
+    <div class="step-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:5px;" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Calcule o Valor Estimado do Seu Imóvel (Grátis)</div>
     <div class="grid-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
       <div>
         <label for="simBairro">1. Bairro ou Condomínio *</label>
@@ -376,11 +376,11 @@ section.glass:first-of-type { content-visibility: visible; }
       <div>
         <label for="simTipo">2. Tipo e Padrão do Imóvel *</label>
         <select id="simTipo">
-          <option value="casaProntaM2">🏠 Casa Pronta para Morar</option>
-          <option value="casaCompletaM2">✨ Casa Alto Padrão / Completa</option>
-          <option value="aptoM2">🏢 Apartamento</option>
-          <option value="terrenoInteiroM2">📐 Terreno / Lote Inteiro (250 m² ou mais)</option>
-          <option value="terrenoMeioM2">📏 Meio Lote (até 160 m²)</option>
+          <option value="casaProntaM2">Casa Pronta para Morar</option>
+          <option value="casaCompletaM2">Casa Alto Padrão / Completa</option>
+          <option value="aptoM2">Apartamento</option>
+          <option value="terrenoInteiroM2">Terreno / Lote Inteiro (250 m² ou mais)</option>
+          <option value="terrenoMeioM2">Meio Lote (até 160 m²)</option>
         </select>
       </div>
       <div>
@@ -395,36 +395,36 @@ section.glass:first-of-type { content-visibility: visible; }
     <div id="wrapComodos" style="margin-top:10px;">
       <label style="margin-bottom:4px;">5. Cômodos &amp; Vagas</label>
       <div class="room-row">
-        <div class="room-box"><small>🛏️ Quartos</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="quartos" data-d="-1">−</button><span class="rm-val" id="rmQuartos">3</span><button type="button" class="rm-btn" data-rm="quartos" data-d="1">+</button></div></div>
-        <div class="room-box"><small>👑 Suítes</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="suites" data-d="-1">−</button><span class="rm-val" id="rmSuites">1</span><button type="button" class="rm-btn" data-rm="suites" data-d="1">+</button></div></div>
-        <div class="room-box"><small>🚿 Banheiros</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="banheiros" data-d="-1">−</button><span class="rm-val" id="rmBanheiros">2</span><button type="button" class="rm-btn" data-rm="banheiros" data-d="1">+</button></div></div>
-        <div class="room-box"><small>🚗 Vagas</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="vagas" data-d="-1">−</button><span class="rm-val" id="rmVagas">2</span><button type="button" class="rm-btn" data-rm="vagas" data-d="1">+</button></div></div>
+        <div class="room-box"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>Quartos</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="quartos" data-d="-1">−</button><span class="rm-val" id="rmQuartos">3</span><button type="button" class="rm-btn" data-rm="quartos" data-d="1">+</button></div></div>
+        <div class="room-box"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>Suítes</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="suites" data-d="-1">−</button><span class="rm-val" id="rmSuites">1</span><button type="button" class="rm-btn" data-rm="suites" data-d="1">+</button></div></div>
+        <div class="room-box"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-.5C4.683 3 4 3.683 4 4.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><line x1="10" y1="5" x2="8" y2="7"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Banheiros</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="banheiros" data-d="-1">−</button><span class="rm-val" id="rmBanheiros">2</span><button type="button" class="rm-btn" data-rm="banheiros" data-d="1">+</button></div></div>
+        <div class="room-box"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>Vagas</small><div class="room-ctrl"><button type="button" class="rm-btn" data-rm="vagas" data-d="-1">−</button><span class="rm-val" id="rmVagas">2</span><button type="button" class="rm-btn" data-rm="vagas" data-d="1">+</button></div></div>
       </div>
     </div>
     <div id="wrapMobilia" style="margin-top:10px;">
       <label style="margin-bottom:4px;">6. Estado de Mobília / Planejados</label>
       <div class="mob-row" id="mobGroup">
-        <button type="button" class="mob-pill active" data-mob="vazia">📦 Vazia (Sem mobília)</button>
-        <button type="button" class="mob-pill" data-mob="planejados">🪵 Com Planejados (+6%)</button>
-        <button type="button" class="mob-pill" data-mob="mobiliada">🛋️ Mobiliada / Porteira Fechada (+12%)</button>
+        <button type="button" class="mob-pill active" data-mob="vazia">Vazia (Sem mobília)</button>
+        <button type="button" class="mob-pill" data-mob="planejados">Com Planejados (+6%)</button>
+        <button type="button" class="mob-pill" data-mob="mobiliada">Mobiliada / Porteira Fechada (+12%)</button>
       </div>
     </div>
     <div style="margin-top:10px;">
       <label for="simDesc">7. Conte os diferenciais do seu imóvel <span style="color:#a78bfa;font-weight:600;">(opcional — a IA Gemini classifica o padrão e refina o preço)</span></label>
       <textarea id="simDesc" rows="2" placeholder="Ex: Piscina aquecida, energia solar, móveis planejados, área gourmet, pé-direito duplo, sol da manhã, esquina..." style="width:100%;border-radius:12px;padding:10px 12px;color:#fff;font-size:0.86rem;resize:vertical;min-height:60px;"></textarea>
       <div class="feat-chips" id="featChips">
-        <button type="button" class="feat-chip" data-txt="piscina aquecida">🏊 Piscina</button>
-        <button type="button" class="feat-chip" data-txt="energia solar">☀️ Energia Solar</button>
-        <button type="button" class="feat-chip" data-txt="área gourmet completa">🍖 Área Gourmet</button>
-        <button type="button" class="feat-chip" data-txt="móveis planejados">🪵 Planejados</button>
-        <button type="button" class="feat-chip" data-txt="pé-direito duplo e alto padrão">✨ Alto Padrão</button>
-        <button type="button" class="feat-chip" data-txt="sol da manhã">🌅 Sol da Manhã</button>
-        <button type="button" class="feat-chip" data-txt="precisa de reforma">🔧 Precisa Reforma</button>
+        <button type="button" class="feat-chip" data-txt="piscina aquecida">Piscina</button>
+        <button type="button" class="feat-chip" data-txt="energia solar">Energia Solar</button>
+        <button type="button" class="feat-chip" data-txt="área gourmet completa">Área Gourmet</button>
+        <button type="button" class="feat-chip" data-txt="móveis planejados">Planejados</button>
+        <button type="button" class="feat-chip" data-txt="pé-direito duplo e alto padrão">Alto Padrão</button>
+        <button type="button" class="feat-chip" data-txt="sol da manhã">Sol da Manhã</button>
+        <button type="button" class="feat-chip" data-txt="precisa de reforma">Precisa Reforma</button>
       </div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-gold" id="btnCalcular" style="flex:1;min-width:210px;">💰 Ver Valor Estimado Agora</button>
-      <button type="button" class="btn btn-ghost" id="btnGpsSim">📍 Usar Meu GPS</button>
+      <button type="button" class="btn btn-gold" id="btnCalcular" style="flex:1;min-width:210px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:5px;" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Ver Valor Estimado Agora</button>
+      <button type="button" class="btn btn-ghost" id="btnGpsSim"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Usar Meu GPS</button>
     </div>
 
     <!-- RESULTADO + CAPTAÇÃO -->
@@ -432,7 +432,7 @@ section.glass:first-of-type { content-visibility: visible; }
       <div id="resultHeadline" style="font-size:0.86rem;color:#93c5fd;font-weight:700;margin-bottom:10px;"></div>
       <div class="grid-3">
         <div class="tier-card">
-          <small>⚡ Venda Rápida (Liquidez)</small>
+          <small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Venda Rápida (Liquidez)</small>
           <strong id="valLiquidez">—</strong>
           <span>Ideal para fechar mais rápido</span>
         </div>
@@ -442,7 +442,7 @@ section.glass:first-of-type { content-visibility: visible; }
           <span id="valM2Info">Mediana real da região</span>
         </div>
         <div class="tier-card">
-          <small>✨ Padrão Superior / Reformado</small>
+          <small><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>Padrão Superior / Reformado</small>
           <strong id="valSuperior">—</strong>
           <span>Com planejados, lazer ou reforma</span>
         </div>
@@ -452,8 +452,8 @@ section.glass:first-of-type { content-visibility: visible; }
 
       <div class="ai-eval-box" id="aiEvalBox">
         <div class="ai-eval-head">
-          <div style="font-size:0.84rem;font-weight:800;color:#ddd6fe;">✨ Classificação &amp; Parecer da IA Gemini</div>
-          <button type="button" class="ai-eval-btn" id="btnAiClassify">✨ Refinar Preço com IA</button>
+          <div style="font-size:0.84rem;font-weight:800;color:#ddd6fe;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>Classificação &amp; Parecer da IA Gemini</div>
+          <button type="button" class="ai-eval-btn" id="btnAiClassify"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>Refinar Preço com IA</button>
         </div>
         <div style="font-size:0.74rem;color:#cbd5e1;" id="aiEvalHint">Nossa IA lê os diferenciais que você descreveu (acabamento, lazer, mobília, reforma) e classifica a faixa ideal de anúncio e venda na sua região.</div>
         <div class="ai-eval-out" id="aiEvalOut"></div>
@@ -461,20 +461,20 @@ section.glass:first-of-type { content-visibility: visible; }
 
       <!-- CAPTAÇÃO DE PROPRIETÁRIO (DIRETO PARA O CADASTRO OFICIAL) -->
       <div class="lead-box" id="leadBox" style="text-align:center;">
-        <h2>🚀 Deseja anunciar ou vender seu imóvel com a GUILD IMOB?</h2>
+        <h2><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>Deseja anunciar ou vender seu imóvel com a GUILD IMOB?</h2>
         <p>Cadastre seu imóvel gratuitamente no nosso <strong>cofre privado seguro</strong> e receba avaliação presencial, vídeo profissional 9:16, página no Google e Match Real de Permuta.</p>
-        <a href="https://guildimob.com/#anunciar" class="btn btn-emerald" style="width:100%;max-width:440px;padding:14px 18px;font-size:0.98rem;text-decoration:none;">🏛️ Cadastrar &amp; Anunciar Meu Imóvel Grátis →</a>
+        <a href="https://guildimob.com/#anunciar" class="btn btn-emerald" style="width:100%;max-width:440px;padding:14px 18px;font-size:0.98rem;text-decoration:none;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>Cadastrar &amp; Anunciar Meu Imóvel Grátis →</a>
       </div>
     </div>
   </section>
 
   <!-- MAPA INTERATIVO DE PREÇO POR M² -->
   <section class="glass" id="mapCard">
-    <div class="step-title">🗺️ Mapa de Preço por m² — Bauru, Piratininga &amp; Condomínios</div>
+    <div class="step-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:5px;" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Mapa de Preço por m² — Bauru, Piratininga &amp; Condomínios</div>
     <div class="map-toolbar">
-      <input type="search" id="mapSearchInp" list="dlBairrosMkt" placeholder="🔍 Ir para bairro ou condomínio no mapa..." style="flex:1;min-width:180px;">
-      <button type="button" class="btn btn-ghost" id="btnGpsMap">📍 GPS</button>
-      <button type="button" class="btn btn-ghost" id="btnSatMap">🛰️ Satélite</button>
+      <input type="search" id="mapSearchInp" list="dlBairrosMkt" placeholder="Ir para bairro ou condomínio no mapa..." style="flex:1;min-width:180px;">
+      <button type="button" class="btn btn-ghost" id="btnGpsMap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>GPS</button>
+      <button type="button" class="btn btn-ghost" id="btnSatMap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Satélite</button>
     </div>
     <div id="mktMap" class="map-box"></div>
     <div id="mktStatus" style="font-size:0.75rem;color:#93c5fd;margin-top:8px;">Carregando mapa de preços da região...</div>
@@ -482,7 +482,7 @@ section.glass:first-of-type { content-visibility: visible; }
 
   <!-- CONTEÚDO RICO SEO + FAQ -->
   <section class="glass" id="faqCard">
-    <div class="step-title">📌 Dúvidas Frequentes sobre Avaliação de Imóveis em Bauru e Piratininga</div>
+    <div class="step-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:5px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Dúvidas Frequentes sobre Avaliação de Imóveis em Bauru e Piratininga</div>
     <div class="faq-item">
       <h3>Como funciona o cálculo do preço por m² na GUILD IMOB?</h3>
       <p>Monitoramos continuamente anúncios ativos nas principais imobiliárias de Bauru, Piratininga e condomínios da divisa SP-300 (como Harmonis, Guestier, Tamboré, Alphaville, Vale do Igapó, Recanto dos Nobres e Terracota Ecoliving), aplicando mediana estatística para evitar distorções de anúncios fora da realidade.</p>
@@ -496,10 +496,10 @@ section.glass:first-of-type { content-visibility: visible; }
       <p>Sim! Temos um motor exclusivo de Match de Permuta em Bauru e Piratininga para cruzar proprietários que desejam trocar casa, apartamento ou terreno com segurança jurídica.</p>
     </div>
     <div class="links-bar">
-      <a class="nav-btn" href="https://guildimob.com/">🏠 Catálogo Completo GUILD IMOB</a>
-      <a class="nav-btn" href="https://guildimob.com/permuta-imoveis-bauru.html">🔄 Match de Permuta Bauru</a>
-      <a class="nav-btn" href="https://harmonis.guildimob.com/" target="_blank" rel="noopener">🌳 Harmonis 3D</a>
-      <a class="nav-btn" href="https://guestier.guildimob.com/" target="_blank" rel="noopener">🏖️ Guestier III 3D</a>
+      <a class="nav-btn" href="https://guildimob.com/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Catálogo Completo GUILD IMOB</a>
+      <a class="nav-btn" href="https://guildimob.com/permuta-imoveis-bauru.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>Match de Permuta Bauru</a>
+      <a class="nav-btn" href="https://harmonis.guildimob.com/" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>Harmonis 3D</a>
+      <a class="nav-btn" href="https://guestier.guildimob.com/" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>Guestier III 3D</a>
     </div>
   </section>
 </main>
@@ -642,10 +642,10 @@ section.glass:first-of-type { content-visibility: visible; }
       });
       const pop = '<div style="font-family:sans-serif;font-size:12px;color:#0f172a;min-width:170px;"><strong>' + cname + '</strong><br>' +
         '<span style="color:#64748b;font-size:11px;">' + (b.cidade || 'Bauru') + ' • ' + b.amostras + ' amostras</span><hr style="margin:5px 0;border:0;border-top:1px solid #cbd5e1;">' +
-        '🏠 Casa Pronta: <b>' + fmtBRL(b.casaProntaM2 || b.casaM2) + '/m²</b><br>' +
-        '✨ Casa Completa: <b>' + fmtBRL(b.casaCompletaM2) + '/m²</b><br>' +
-        '🏢 Apto: <b>' + fmtBRL(b.aptoM2) + '/m²</b><br>' +
-        '📐 Terreno: <b>' + fmtBRL(b.terrenoInteiroM2 || b.terrenoM2) + '/m²</b></div>';
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Casa Pronta: <b>' + fmtBRL(b.casaProntaM2 || b.casaM2) + '/m²</b><br>' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>Casa Completa: <b>' + fmtBRL(b.casaCompletaM2) + '/m²</b><br>' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/></svg>Apto: <b>' + fmtBRL(b.aptoM2) + '/m²</b><br>' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>Terreno: <b>' + fmtBRL(b.terrenoInteiroM2 || b.terrenoM2) + '/m²</b></div>';
       L.marker(ll, { icon }).addTo(pinLayer).bindPopup(pop).on('click', () => {
         document.getElementById('simBairro').value = cname;
       });
@@ -663,7 +663,7 @@ section.glass:first-of-type { content-visibility: visible; }
       .map(b => titleCase(b.nome))
       .sort((a, b) => a.localeCompare(b, 'pt-BR'));
     dl.innerHTML = names.map(n => '<option value="' + n.replace(/"/g, '&quot;') + '">').join('');
-    document.getElementById('mktStatus').textContent = '📡 Base sincronizada: ' + (mktData.amostrasAnalisadas || 0) + ' imóveis únicos em ' + names.length + ' bairros e condomínios de Bauru, Piratininga e região.';
+    document.getElementById('mktStatus').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Base de referência do mercado regional (preço médio do m²): <strong>' + (mktData.amostrasAnalisadas || 0) + '</strong> amostras monitoradas em <strong>' + names.length + '</strong> bairros e condomínios de Bauru e região <span style="color:#94a3b8;">(base estatística regional, independente do estoque ativo da GUILD IMOB)</span>';
   };
 
   const loadMarket = async () => {
@@ -687,7 +687,7 @@ section.glass:first-of-type { content-visibility: visible; }
         drawMapPins();
       }
     } catch (_) {
-      document.getElementById('mktStatus').textContent = '⚠️ Base temporariamente indisponível — tente recarregar em instantes.';
+      document.getElementById('mktStatus').textContent = 'Base de referência temporariamente indisponível — tente recarregar em instantes.';
     }
   };
 
@@ -761,20 +761,20 @@ section.glass:first-of-type { content-visibility: visible; }
   });
 
   const runCalc = () => {
-    if (!mktData || !mktData.bairros) { toast('⏳ Aguarde a base carregar (2 segundos)...'); return; }
+    if (!mktData || !mktData.bairros) { toast('Aguarde a base carregar (2 segundos)...'); return; }
     const rawB = (document.getElementById('simBairro').value || '').trim();
     const tipo = document.getElementById('simTipo').value;
     const area = Number(document.getElementById('simArea').value || 0);
     const terrenoArea = Number((document.getElementById('simTerrenoArea') || {}).value || 0);
-    if (!rawB || !area || area < 15) { toast('⚠️ Informe o bairro/condomínio e a metragem (m²).'); return; }
+    if (!rawB || !area || area < 15) { toast('Informe o bairro/condomínio e a metragem (m²).'); return; }
 
     const nb = norm(rawB);
     const allB = Object.values(mktData.bairros).filter(b => b && (Number(b.amostras) || 0) > 0);
     const hit = allB.find(b => norm(b.nome) === nb) || allB.find(b => norm(b.nome).includes(nb) || nb.includes(norm(b.nome)));
-    if (!hit) { toast('⚠️ Bairro não encontrado na base ainda — escolha um bairro próximo na lista.'); return; }
+    if (!hit) { toast('Bairro não encontrado na base ainda — escolha um bairro próximo na lista.'); return; }
 
     const pm2 = getPriceForType(hit, tipo);
-    if (!pm2) { toast('⚠️ Ainda não temos amostras suficientes para este tipo neste bairro. Tente outro tipo ou fale conosco!'); return; }
+    if (!pm2) { toast('Ainda não temos amostras suficientes para este tipo neste bairro. Tente outro tipo ou fale conosco!'); return; }
 
     const isTerreno = tipo === 'terrenoInteiroM2' || tipo === 'terrenoMeioM2';
     const isCasa = tipo === 'casaProntaM2' || tipo === 'casaCompletaM2';
@@ -792,9 +792,9 @@ section.glass:first-of-type { content-visibility: visible; }
         terrenoDeltaVal = Math.round(diffLote * landM2 * (diffLote > 0 ? 0.65 : 0.45));
         terrenoDeltaVal = Math.max(-Math.round(medBase * 0.20), Math.min(Math.round(medBase * 0.60), terrenoDeltaVal));
         medBase += terrenoDeltaVal;
-        notes.push(`🗺️ Terreno de <strong>${terrenoArea} m²</strong> (ref. padrão ${refLote} m²): <strong>${terrenoDeltaVal >= 0 ? '+' : ''}${fmtBRL(terrenoDeltaVal)}</strong>`);
+        notes.push(`Terreno de <strong>${terrenoArea} m²</strong> (ref. padrão ${refLote} m²): <strong>${terrenoDeltaVal >= 0 ? '+' : ''}${fmtBRL(terrenoDeltaVal)}</strong>`);
       } else {
-        notes.push(`🗺️ Terreno de <strong>${terrenoArea} m²</strong> (dentro do lote padrão de ${refLote} m² da região)`);
+        notes.push(`Terreno de <strong>${terrenoArea} m²</strong> (dentro do lote padrão de ${refLote} m² da região)`);
       }
     }
 
@@ -807,9 +807,9 @@ section.glass:first-of-type { content-visibility: visible; }
       if (roomPct !== 0) {
         const rmDelta = Math.round(medBase * (roomPct / 100));
         medBase += rmDelta;
-        notes.push(`🛏️ Programa (${rmSt.quartos}Q, ${rmSt.suites}S, ${rmSt.banheiros}B, ${rmSt.vagas} vagas): <strong>${rmDelta >= 0 ? '+' : ''}${fmtBRL(rmDelta)}</strong> (${roomPct > 0 ? '+' : ''}${roomPct}%)`);
+        notes.push(`Programa (${rmSt.quartos}Q, ${rmSt.suites}S, ${rmSt.banheiros}B, ${rmSt.vagas} vagas): <strong>${rmDelta >= 0 ? '+' : ''}${fmtBRL(rmDelta)}</strong> (${roomPct > 0 ? '+' : ''}${roomPct}%)`);
       } else {
-        notes.push(`🛏️ Programa padrão: <strong>${rmSt.quartos} quartos (${rmSt.suites} suíte), ${rmSt.banheiros} banheiros, ${rmSt.vagas} vagas</strong>`);
+        notes.push(`Programa padrão: <strong>${rmSt.quartos} quartos (${rmSt.suites} suíte), ${rmSt.banheiros} banheiros, ${rmSt.vagas} vagas</strong>`);
       }
     }
 
@@ -817,7 +817,7 @@ section.glass:first-of-type { content-visibility: visible; }
     const condoLazer = findCondoLazer(hit.nome) || findCondoLazer(rawB);
     if (condoLazer && condoLazer.items.length) {
       const previewLazer = condoLazer.items.slice(0, 5).join(', ') + (condoLazer.items.length > 5 ? ' e +' + (condoLazer.items.length - 5) + ' itens' : '');
-      notes.push(`🏰 <strong>Lazer do condomínio (${condoLazer.items.length} itens cadastrados):</strong> ${previewLazer} <span style="color:#94a3b8;">(já refletido no m² do condomínio e enviado à IA)</span>`);
+      notes.push(`<strong>Lazer do condomínio (${condoLazer.items.length} itens cadastrados):</strong> ${previewLazer} <span style="color:#94a3b8;">(já refletido no m² do condomínio e enviado à IA)</span>`);
     }
 
     // Ajuste real por Mobília / Planejados (Casas e Aptos)
@@ -826,9 +826,9 @@ section.glass:first-of-type { content-visibility: visible; }
     if (!isTerreno && mobMult > 1) {
       const mobAdd = Math.round(medBase * (mobMult - 1));
       medBase += mobAdd;
-      notes.push(`🛋️ <strong>${mobLabel}</strong>: <strong>+${fmtBRL(mobAdd)}</strong> (+${Math.round((mobMult - 1) * 100)}%)`);
+      notes.push(`<strong>${mobLabel}</strong>: <strong>+${fmtBRL(mobAdd)}</strong> (+${Math.round((mobMult - 1) * 100)}%)`);
     } else if (!isTerreno) {
-      notes.push(`📦 <strong>Imóvel vazio (sem mobília)</strong>: valor base limpo da região`);
+      notes.push(`<strong>Imóvel vazio (sem mobília)</strong>: valor base limpo da região`);
     }
 
     const med = Math.round(medBase);
@@ -840,7 +840,7 @@ section.glass:first-of-type { content-visibility: visible; }
     const amTxt = nAm === 1 ? '1 amostra real' : (nAm + ' amostras reais');
     const extraTxt = (isCasa && terrenoArea >= 60 ? (' • terreno ' + terrenoArea + ' m²') : '') + (mobLabel ? (' • ' + mobLabel) : '');
 
-    document.getElementById('resultHeadline').textContent = '📍 Estimativa para ' + tipoLabel + ' com ' + area + ' m²' + extraTxt + ' em ' + cname + ' (' + amTxt + ' na região):';
+    document.getElementById('resultHeadline').textContent = 'Estimativa para ' + tipoLabel + ' com ' + area + ' m²' + extraTxt + ' em ' + cname + ' (' + amTxt + ' na região):';
     document.getElementById('valLiquidez').textContent = fmtBRL(liq);
     document.getElementById('valMediana').textContent = fmtBRL(med);
     document.getElementById('valM2Info').textContent = 'Base: ' + fmtBRL(pm2) + '/m² • Final: ' + fmtBRL(med / area) + '/m²';
@@ -858,15 +858,15 @@ section.glass:first-of-type { content-visibility: visible; }
   };
 
   const locateGps = () => {
-    if (!navigator.geolocation) { toast('⚠️ GPS indisponível neste navegador.'); return; }
-    toast('📍 Detectando sua localização...');
+    if (!navigator.geolocation) { toast('GPS indisponível neste navegador.'); return; }
+    toast('Detectando sua localização...');
     navigator.geolocation.getCurrentPosition((pos) => {
       const lat = pos.coords.latitude, lng = pos.coords.longitude;
       if (map) {
         map.flyTo([lat, lng], 15, { duration: 0.8 });
         const ic = L.divIcon({ className: 'g-gps', html: '<div style="width:16px;height:16px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,0.35);"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
         if (gpsMarker) map.removeLayer(gpsMarker);
-        gpsMarker = L.marker([lat, lng], { icon: ic }).addTo(map).bindPopup('📍 Você está aqui').openPopup();
+        gpsMarker = L.marker([lat, lng], { icon: ic }).addTo(map).bindPopup('Você está aqui').openPopup();
       }
       if (mktData && mktData.bairros) {
         let best = null, bestD = Infinity;
@@ -879,12 +879,12 @@ section.glass:first-of-type { content-visibility: visible; }
         });
         if (best) {
           document.getElementById('simBairro').value = titleCase(best.nome);
-          toast('📍 Bairro detectado: ' + titleCase(best.nome));
+          toast('Bairro detectado: ' + titleCase(best.nome));
           return;
         }
       }
-      toast('📍 Localização encontrada!');
-    }, () => toast('⚠️ Permita o acesso ao GPS no navegador.'), { enableHighAccuracy: true, timeout: 10000 });
+      toast('Localização encontrada!');
+    }, () => toast('Permita o acesso ao GPS no navegador.'), { enableHighAccuracy: true, timeout: 10000 });
   };
 
   document.getElementById('btnCalcular').onclick = runCalc;
@@ -927,7 +927,7 @@ section.glass:first-of-type { content-visibility: visible; }
     const desc = (document.getElementById('simDesc').value || '').trim();
     const e = lastEstimate;
     btn.disabled = true;
-    btn.textContent = '✨ Classificando com IA Gemini...';
+    btn.textContent = 'Classificando com IA Gemini...';
     out.style.display = 'block';
     out.textContent = 'Analisando acabamento, diferenciais e liquidez real em ' + e.bairro + '...';
 
@@ -961,12 +961,12 @@ section.glass:first-of-type { content-visibility: visible; }
       const adjVal = Math.round(e.med * (1 + bonus / 100));
       const tierTxt = bonus >= 7 ? 'Alto Padrão / Premium' : (bonus <= -5 ? 'Oportunidade / Necessita Reforma' : (bonus > 0 ? 'Padrão Superior' : 'Padrão de Mercado'));
       out.textContent =
-        `🏷️ Classificação: ${tierTxt}${hits.length ? ' (destaques: ' + hits.join(', ') + ')' : ''}\n\n` +
-        `💰 Faixa Refinada: Anúncio sugerido em ${fmtBRL(Math.round(adjVal * 1.05))} com fechamento provável entre ${fmtBRL(Math.round(adjVal * 0.96))} e ${fmtBRL(adjVal)}.\n\n` +
-        `🎯 Dica de Venda: Para imóveis com esses diferenciais em ${e.bairro}, fotos profissionais e vídeo vertical destacando os acabamentos aceleram a venda sem queimar preço.`;
+        `Classificação: ${tierTxt}${hits.length ? ' (destaques: ' + hits.join(', ') + ')' : ''}\n\n` +
+        `Faixa Refinada: Anúncio sugerido em ${fmtBRL(Math.round(adjVal * 1.05))} com fechamento provável entre ${fmtBRL(Math.round(adjVal * 0.96))} e ${fmtBRL(adjVal)}.\n\n` +
+        `Dica de Venda: Para imóveis com esses diferenciais em ${e.bairro}, fotos profissionais e vídeo vertical destacando os acabamentos aceleram a venda sem queimar preço.`;
     } finally {
       btn.disabled = false;
-      btn.textContent = '✨ Atualizar Parecer IA';
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>Atualizar Parecer IA';
     }
   };
   document.getElementById('btnAiClassify').onclick = runAiClassification;
