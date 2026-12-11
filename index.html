@@ -3970,7 +3970,7 @@
 
 </head>
 <body>
-<div style="text-align:center;padding:8px 12px;background:linear-gradient(90deg,rgba(244,210,106,0.14),rgba(16,185,129,0.16));border-bottom:1px solid rgba(244,210,106,0.32);"><a href="/quanto-vale-meu-imovel-bauru.html" style="color:#f4d26a;font-weight:800;font-size:0.84rem;text-decoration:none;">💰 Quer saber quanto vale seu imóvel em Bauru ou Piratininga? <span style="text-decoration:underline;color:#34d399;">Simule grátis agora →</span></a></div>
+<div id="guildPromoBanner" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 38px 7px 14px;position:relative;background:linear-gradient(90deg,rgba(244,210,106,0.14),rgba(16,185,129,0.14));border-bottom:1px solid rgba(244,210,106,0.32);"><a href="/quanto-vale-meu-imovel-bauru.html" style="color:#f4d26a;font-weight:700;font-size:0.82rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Quer saber quanto vale seu imóvel em Bauru ou Piratininga?</span> <span style="text-decoration:underline;color:#6ee7b7;">Simule grátis agora →</span></a><button type="button" id="btnClosePromoBanner" aria-label="Fechar faixa promocional" title="Fechar" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(6,13,26,0.65);border:1px solid rgba(212,175,55,0.45);color:#f3e5ab;border-radius:999px;padding:2px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;line-height:1.3;">✕ Fechar</button></div>
 
 
   <!-- TOP NAVIGATION -->
@@ -4039,7 +4039,7 @@
           <span class="quick-orb-label">Busca IA</span>
         </button>
 
-        <button type="button" class="quick-orb-item orb-ranking" id="btnOrbRanking" data-drawer="ranking" aria-expanded="false" aria-controls="drawerRanking">
+        <button type="button" class="quick-orb-item orb-ranking" id="btnOrbRanking" style="display:none !important;" data-drawer="ranking" aria-expanded="false" aria-controls="drawerRanking">
           <span class="quick-orb-circle">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             <span class="quick-orb-badge" id="orbRankingBadge"></span>
@@ -4069,12 +4069,7 @@
           <span class="quick-orb-label">Prontos</span>
         </button>
 
-        <button type="button" class="quick-orb-item orb-ferramentas" id="btnOpenToolsHub" title="Abrir Gaveta de Ferramentas" aria-label="Abrir Gaveta de Ferramentas">
-          <span class="quick-orb-circle" style="border-color:rgba(212,175,55,0.65);box-shadow:0 0 14px rgba(212,175,55,0.22);color:#f3e5ab;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          </span>
-          <span class="quick-orb-label">Ferramentas</span>
-        </button>
+
       </div>
 
       <!-- GAVETA 1: RANKING (2 TRILHOS HORIZONTAIS) -->
@@ -4218,6 +4213,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
         <button type="button" class="pill" id="btnResetTaste" style="display:none;font-size:0.72rem;padding:5px 10px;" aria-label="Resetar gostos"><span style="display:inline-flex;align-items:center;gap:5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span>Resetar gostos</span></span></button>
+        <button type="button" class="pill" id="btnOpenToolsHub" aria-label="Abrir Gaveta de Ferramentas" style="font-size:0.74rem;padding:5px 10px;border-color:rgba(212,175,55,0.48);color:#f3e5ab;"><span style="display:inline-flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Ferramentas</span></span></button>
         <button type="button" class="pill" id="btnToggleViewMode" style="font-size:0.74rem;padding:6px 11px;" aria-label="Alternar modo de visualização"><span style="display:inline-flex;align-items:center;gap:5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Grade</span></span></button>
         <span style="color:var(--gold-300);font-weight:600;font-size:0.8rem;">guildimob.com</span>
       </div>
@@ -4242,9 +4238,9 @@
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-glass" id="btnOpenRadarCard" style="border-color:rgba(212,175,55,0.45);color:var(--gold-300);">🎯 Radar de Desejos</button>
-          <button type="button" class="btn-glass" id="btnOpenOwnerPortalFooter">🔐 Área do Proprietário</button>
-          <button type="button" class="btn-gold" id="btnOpenCaptacaoFooter">🏛️ Anuncie seu Imóvel</button>
+          <button type="button" class="btn-glass" id="btnOpenRadarCard" style="border-color:rgba(212,175,55,0.45);color:var(--gold-300);display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#d4af37"/></svg>Radar de Desejos</button>
+          <button type="button" class="btn-glass" id="btnOpenOwnerPortalFooter" style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.9"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Área do Proprietário</button>
+          <button type="button" class="btn-gold" id="btnOpenCaptacaoFooter" style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/></svg>Anuncie seu Imóvel</button>
         </div>
       </div>
       <div style="font-size:0.75rem;color:var(--text-muted);line-height:1.45;border-top:1px solid rgba(255,255,255,0.08);padding-top:10px;" id="footerLgpdText">
@@ -4260,15 +4256,15 @@
 
   <!-- BOTÃO FLUTUANTE CLARO PARA VOLTAR AO INÍCIO DA VITRINE -->
   <button type="button" class="btn-back-home-float" id="btnBackHomeFloat" aria-label="Voltar ao início do site">
-    <span>🏠</span><span>Início</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg><span>Início</span>
   </button>
 
   <!-- FLOATING MOBILE DOCK -->
   <nav class="mobile-dock" aria-label="Navegação rápida">
-    <button class="dock-item active" id="dockVitrine" type="button">🏛️ Vitrine</button>
+    <button class="dock-item active" id="dockVitrine" type="button">Vitrine</button>
     <button class="dock-item" id="dockFavoritos" type="button">★ Lista (<span id="dockFavCount">0</span>)</button>
-    <button class="dock-item" id="dockRadar" type="button">🎯 Radar</button>
-    <button class="dock-item" id="dockAnuncie" type="button">➕ Anuncie</button>
+    <button class="dock-item" id="dockRadar" type="button">Radar</button>
+    <button class="dock-item" id="dockAnuncie" type="button">+ Anuncie</button>
   </nav>
 
   <!-- ORBE DE MANA FLUTUANTE WHATSAPP + PORTAL DO CORRETOR GUILHERME DELFINO -->
@@ -7177,7 +7173,56 @@
         return;
       }
 
-      const filterRealSheetImoveis = (arr) => (Array.isArray(arr) ? arr : []).filter(p => !/^(HM|G3|TC|GDX|NV|VA|MG|LF|BL|UN|VD|VL|VL2|CT)[-_]/i.test(String((p && p.codigo) || "").trim()));
+      // V12.1 — Reconciliador canônico de ficha técnica (título × quartos × suítes × metragem)
+      window.reconcilePropertySpecs = function(p) {
+        if (!p || typeof p !== "object") return p;
+        const titulo = String(p.titulo || "");
+        const tipoLow = String(p.tipo || "").toLowerCase();
+        const isLote = /terreno|lote|gleba|area rural/.test(tipoLow) && !/casa|sobrado|apto|apartamento/.test(titulo.toLowerCase());
+        if (isLote) {
+          p.quartos = 0;
+          p.suites = 0;
+        } else {
+          let q = Number(p.quartos || 0);
+          let s = Number(p.suites || 0);
+          const mDorm = titulo.match(/(\d+)\s*(?:dormit[óo]rios?|dorms?\.?|quartos?|qtos?)/i);
+          const mSuite = titulo.match(/(\d+)\s*su[íi]tes?/i);
+          const tDorm = mDorm ? parseInt(mDorm[1], 10) : null;
+          const tSuite = mSuite ? parseInt(mSuite[1], 10) : null;
+          if (tDorm !== null && tDorm > 0 && tDorm <= 12) {
+            q = tDorm;
+            if (tSuite !== null && tSuite <= tDorm) {
+              s = tSuite;
+            } else if (s > tDorm) {
+              s = 0; // Elimina contradição (ex.: "2 Dormitórios" com selo "4 suítes")
+            }
+          } else if (tSuite !== null && tSuite > 0 && tSuite <= 12) {
+            s = tSuite;
+            if (q > 0 && q < s) q = s;
+          } else if (q > 0 && s > q) {
+            s = q;
+          }
+          p.quartos = q;
+          p.suites = s;
+        }
+        const ac = Number(p.areaConstruida || 0);
+        const at = Number(p.areaTerreno || 0);
+        if (ac <= 0 && at <= 0) {
+          const mArea = titulo.match(/(\d+(?:[.,]\d+)?)\s*m(?:²|2)/i);
+          if (mArea) {
+            const val = parseFloat(mArea[1].replace(",", "."));
+            if (val > 10 && val < 500000) {
+              if (isLote) p.areaTerreno = val;
+              else p.areaConstruida = val;
+            }
+          }
+        }
+        return p;
+      };
+
+      const filterRealSheetImoveis = (arr) => (Array.isArray(arr) ? arr : [])
+        .filter(p => !/^(HM|G3|TC|GDX|NV|VA|MG|LF|BL|UN|VD|VL|VL2|CT)[-_]/i.test(String((p && p.codigo) || "").trim()))
+        .map(p => window.reconcilePropertySpecs(p));
 
       // V9.95 TURBO INSTANTÂNEO (Stale-While-Revalidate): pinta a vitrine em <0.2s do cache local enquanto sincroniza ao vivo em segundo plano!
       if (!silent) {
@@ -7471,13 +7516,13 @@
           badge = e.isOutlier ? "💎 Fora da Curva" : "💎 Oportunidade";
         } else if (isHot) {
           aura = "aura-fire";
-          badge = "🔥 Em Alta";
+          badge = "Em Alta";
         } else if (isNew) {
           aura = "aura-prism";
-          badge = "✨ Novo";
+          badge = "Novo";
         } else if (taste >= 6) {
           aura = "aura-prism";
-          badge = "🎯 Para Você";
+          badge = "Para Você";
         }
 
         stats[e.p.id] = { tier, label: label + ' • ' + e.rankClassName, pips, aura, badge, isHot, isNew, hasDrop, taste, isOutlier: e.isOutlier, rankClass: e.rankClass, rankClassName: e.rankClassName };
@@ -7519,9 +7564,14 @@
         `<span class="rank-pip ${n <= meta.pips ? "filled " + meta.tier : ""}"></span>`
       ).join("");
 
+      if (typeof window.reconcilePropertySpecs === "function") window.reconcilePropertySpecs(p);
       const areaVal = p.areaConstruida || p.areaTerreno || 0;
+      const qNum = Number(p.quartos || 0), sNum = Number(p.suites || 0);
+      const roomLabel = (qNum > 0 && sNum > 0 && qNum > sNum)
+        ? `${qNum} dorms (${sNum} ${sNum === 1 ? "suíte" : "suítes"})`
+        : (sNum > 0 ? `${sNum} ${sNum === 1 ? "suíte" : "suítes"}` : (qNum > 0 ? `${qNum} ${qNum === 1 ? "dorm" : "dorms"}` : ""));
       const specLine = [
-        p.suites ? `${p.suites} ${Number(p.suites) === 1 ? "suíte" : "suítes"}` : (p.quartos ? `${p.quartos} ${Number(p.quartos) === 1 ? "qto" : "qts"}` : ""),
+        roomLabel,
         p.banheiros ? `${p.banheiros} ban` : "",
         p.vagas ? `${p.vagas} ${Number(p.vagas) === 1 ? "vaga" : "vagas"}` : "",
         areaVal ? `${areaVal} m²` : ""
@@ -7530,9 +7580,9 @@
       return `
         <article class="prop-card glass tier-${meta.tier} ${meta.aura} ${p.isSold48h ? "sold-48h" : ""}" data-prop-id="${escapeHtml(p.id)}">
           <div class="card-carousel" data-carousel-id="${escapeHtml(p.id)}">
-            <div class="card-slides" style="transform:translateX(-${idx * 100}%)">${slidesHtml}</div>
+            <div class="card-slides" style="transform:translate3d(-${idx * 100}%, 0, 0)">${slidesHtml}</div>
             <div class="card-overlay-top" style="justify-content:space-between;align-items:flex-start;">
-              <span class="tarja-badge ${p.isSold48h ? "tarja-vendido-48h" : (p.listingOrigin === "PRE_LANCAMENTO" ? "tarja-prelancamento" : (p.isLaunch ? "tarja-lancamento" : "tarja-proprietario"))}">${p.isSold48h ? "🔴 LOTE VENDIDO" : (p.listingOrigin === "PRE_LANCAMENTO" ? "⏳ PRÉ-LANÇAMENTO" : (p.isLaunch ? "🚀 LANÇAMENTO" : "👤 PROPRIETÁRIO"))}</span>
+              <span class="tarja-badge ${p.isSold48h ? "tarja-vendido-48h" : (p.listingOrigin === "PRE_LANCAMENTO" ? "tarja-prelancamento" : (p.isLaunch ? "tarja-lancamento" : "tarja-proprietario"))}">${p.isSold48h ? "VENDIDO" : (p.listingOrigin === "PRE_LANCAMENTO" ? "PRÉ-LANÇAMENTO" : (p.isLaunch ? "LANÇAMENTO" : "PROPRIETÁRIO"))}</span>
               <button class="fav-btn ${isFav ? "active" : ""}" data-fav-id="${escapeHtml(p.id)}" type="button" title="Salvar na Minha Lista" aria-label="Favoritar imóvel">${isFav ? "★" : "☆"}</button>
             </div>
             ${midias.length > 1 ? `
@@ -7549,16 +7599,16 @@
               </div>
               ${meta.badge ? `<span class="tier-label-pill">${meta.badge}</span>` : ""}
             </div>
-            <div style="font-size:0.74rem;color:var(--gold-300);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📍 ${escapeHtml(p.bairro)}</div>
+            <div style="font-size:0.74rem;color:var(--gold-300);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(p.bairro)}</span></div>
             <h3 class="card-title">${escapeHtml(p.titulo)}</h3>
             <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.35;">${escapeHtml(specLine || p.tipo)}</div>
             <div class="card-footer card-footer-stacked">
               <div class="card-footer-top">
                 <span class="card-code-txt">${escapeHtml(p.codigo)}</span>
-                <span class="card-views-txt">👁️ ${p.visualizacoes || 0}</span>
+                <span class="card-views-txt" style="display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${p.visualizacoes || 0}</span>
               </div>
               <div class="card-footer-rank">
-                <span class="card-rank-pips" title="Ranking ${meta.label}">${pipsHtml}<span class="rank-tier-micro rank-tier-public ${meta.tier}">${({diamante:"💎 ",esmeralda:"💚 ",platina:"💠 ",ouro:"🥇 ",prata:"🥈 ",bronze:"🥉 ",cobre:"🟠 "}[meta.tier]||"") + escapeHtml(String(meta.label || "").split("•")[0].trim())}</span></span>
+                <span class="card-rank-pips" title="Ranking ${meta.label}">${pipsHtml}<span class="rank-tier-micro rank-tier-public ${meta.tier}">${escapeHtml(String(meta.label || "").split("•")[0].trim())}</span></span>
               </div>
             </div>
           </div>
@@ -7710,13 +7760,13 @@
           <div class="hero-spotlight-body">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <span class="gold-text" style="font-weight:800;font-size:1.15rem;">${formatBRL(heroProp.valor)}</span>
-              <span class="tier-label-pill">✨ Destaque ${escapeHtml(heroMeta.label)}</span>
+              <span class="tier-label-pill">Destaque ${escapeHtml(String(heroMeta.label || "").split("•")[0].trim())}</span>
             </div>
             <span style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold-300);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📍 ${escapeHtml(heroProp.bairro)} • ${escapeHtml(heroProp.codigo)}</span>
             <h2 class="serif" style="margin:0;font-size:1.2rem;line-height:1.16;">${escapeHtml(heroProp.titulo)}</h2>
             <div class="card-specs">
               <span class="card-spec-item">${escapeHtml(tipoNorm)}</span>
-              ${heroProp.suites ? `<span class="card-spec-item">${heroProp.suites} ${Number(heroProp.suites) === 1 ? "suíte" : "suítes"}</span>` : (heroProp.quartos ? `<span class="card-spec-item">${heroProp.quartos} ${Number(heroProp.quartos) === 1 ? "quarto" : "quartos"}</span>` : "")}
+              ${(function(){ if (typeof window.reconcilePropertySpecs === "function") window.reconcilePropertySpecs(heroProp); var q=Number(heroProp.quartos||0), s=Number(heroProp.suites||0); if (q>0 && s>0 && q>s) return "<span class=\"card-spec-item\">" + q + " dorms (" + s + " " + (s===1?"suíte":"suítes") + ")</span>"; if (s>0) return "<span class=\"card-spec-item\">" + s + " " + (s===1?"suíte":"suítes") + "</span>"; if (q>0) return "<span class=\"card-spec-item\">" + q + " " + (q===1?"dorm":"dorms") + "</span>"; return ""; })()}
               ${heroProp.vagas ? `<span class="card-spec-item">${heroProp.vagas} ${Number(heroProp.vagas) === 1 ? "vaga" : "vagas"}</span>` : ""}
               ${(Number(heroProp.areaConstruida) > 0 || Number(heroProp.areaTerreno) > 0) ? `<span class="card-spec-item">${heroProp.areaConstruida || heroProp.areaTerreno} m²</span>` : ""}
             </div>
@@ -7777,7 +7827,7 @@
       function resetTimer() {
         if (state._spotlightTimer) clearInterval(state._spotlightTimer);
         state._spotlightTimer = setInterval(() => {
-          if (!document.body.classList.contains("modal-open") && document.getElementById("activeSpotlightCard")) {
+          if (!document.hidden && !window.__guildHoverPaused && !document.body.classList.contains("modal-open") && document.getElementById("activeSpotlightCard")) {
             goToSlide(state._spotlightIdx + 1);
           }
         }, 7000);
@@ -8555,7 +8605,16 @@
       const isFiltering = state.activeFilter !== "TODOS" || activeRefCount > 0 || state.searchQuery.trim() !== "" || state.sortBy !== "destaque";
       const useStreaming = !isFiltering && !state.forceGridMode && ativos.length > 0;
 
-      const availCount = state.filtered.filter(p => !p.isSold48h && !p.isReserved).length; const resCount = state.filtered.filter(p => p.isReserved).length; label.textContent = availCount + (availCount === 1 ? " imóvel disponível" : " imóveis disponíveis") + (resCount > 0 ? (" • " + resCount + (resCount === 1 ? " reservado" : " reservados")) : "");
+      const availList = state.filtered.filter(p => !p.isSold48h && !p.isReserved);
+      const ownersAvail = availList.filter(p => !p.isLaunch).length;
+      const launchAvail = availList.filter(p => Boolean(p.isLaunch)).length;
+      const resCount = state.filtered.filter(p => p.isReserved).length;
+      const countParts = [];
+      if (ownersAvail > 0) countParts.push(ownersAvail + (ownersAvail === 1 ? " imóvel selecionado" : " imóveis selecionados"));
+      if (launchAvail > 0) countParts.push(launchAvail + (launchAvail === 1 ? " unidade em lançamento" : " unidades em lançamentos"));
+      if (!countParts.length) countParts.push("0 imóveis encontrados");
+      if (resCount > 0) countParts.push(resCount + (resCount === 1 ? " reservado" : " reservados"));
+      label.textContent = countParts.join(" • ");
 
       if (toggleBtn) {
         toggleBtn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>${useStreaming ? "Ver Catálogo" : (grid.classList.contains("compact-grid") ? "Lista" : "Grade")}</span></span>`;
@@ -8604,64 +8663,106 @@
             ` : ""}
           </div>`;
 
-        // 2. Fileiras Streaming — Prioridade para Imóveis de Proprietários na 1ª tela
+        // 2. Fileiras Streaming — Deduplicação estrita (Item 4) + Ícones SVG dourados finos (Item 7)
+        // Prioridade: Destaque > Lançamentos > Em Alta > Recém-Adicionados > Inspirados > Categorias
+        // ("Vistos Recentemente" é histórico pessoal e fica fora da deduplicação)
         const ROW_LIMIT = 6;
-        const rows = [];
+        const SVG_ICO = {
+          spark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>',
+          flame: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+          target: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#d4af37"/></svg>',
+          clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
+          arch: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>',
+          rocket: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>'
+        };
+
+        const seenCodes = new Set();
+        const codeKey = (p) => String((p && (p.codigo || p.id)) || "").trim().toUpperCase();
+        const claimItems = (primaryPool, fallbackPool) => {
+          const picked = [];
+          const tryPush = (p) => {
+            if (!p || picked.length >= ROW_LIMIT) return;
+            const k = codeKey(p);
+            if (!k || seenCodes.has(k)) return;
+            seenCodes.add(k);
+            picked.push(p);
+          };
+          (primaryPool || []).forEach(tryPush);
+          if (picked.length < 4 && Array.isArray(fallbackPool)) {
+            fallbackPool.forEach(tryPush);
+          }
+          return picked;
+        };
+
+        // Prioridade 1: Destaque (Hero atual)
+        if (heroProp) seenCodes.add(codeKey(heroProp));
+
         const ownersActive = ativos.filter(p => !p.isLaunch);
         const launchesActive = ativos.filter(p => Boolean(p.isLaunch));
 
-        // Recém-Adicionados: prioriza proprietários + ordena por data mais recente (desempate: ordem inversa de inserção), máx. 2 lançamentos
-        const recentsPool = buildSmartRecentsList(ativos);
-        if (recentsPool.length) {
-          rows.push({ title: "✨ Recém-Adicionados", sub: "Novidades na vitrine", items: recentsPool.slice(0, ROW_LIMIT), total: recentsPool.length, filter: "PROPRIETARIO" });
-        }
+        // Prioridade 2: Lançamentos
+        const launchRowItems = launchesActive.length ? claimItems(launchesActive, null) : [];
 
-        // Em Alta na Guild: prioriza imóveis de proprietários mais visitados
+        // Prioridade 3: Em Alta na Guild
         const mostViewedPool = (ownersActive.length >= 2 ? ownersActive : ativos)
           .slice()
           .sort((a, b) => (b.visualizacoes || 0) - (a.visualizacoes || 0));
-        if (mostViewedPool.length > 1) {
-          rows.push({ title: "🔥 Em Alta na Guild", sub: "Mais visitados", items: mostViewedPool.slice(0, ROW_LIMIT), total: mostViewedPool.length, filter: "PROPRIETARIO", sort: "mais_vistos" });
-        }
+        const emAltaItems = mostViewedPool.length > 1 ? claimItems(mostViewedPool, ownersActive) : [];
 
+        // Prioridade 4: Recém-Adicionados
+        const recentsPool = buildSmartRecentsList(ativos);
+        const recentsItems = recentsPool.length ? claimItems(recentsPool, ownersActive) : [];
+
+        // Prioridade 5: Inspirados na Sua Busca
+        let recsPool = [];
+        let recsItems = [];
         if (hasTaste) {
-          const recsPool = (ownersActive.length ? ownersActive : ativos)
+          recsPool = (ownersActive.length ? ownersActive : ativos)
             .map(p => ({ p, s: scorePropertyForUser(p) }))
             .filter(x => x.s > 0)
             .sort((a, b) => b.s - a.s)
             .map(x => x.p);
-          if (recsPool.length) {
-            rows.push({ title: "🎯 Inspirados na Sua Busca", sub: "Curadoria pelo seu perfil", items: recsPool.slice(0, ROW_LIMIT), total: recsPool.length, filter: "PROPRIETARIO" });
-          }
+          if (recsPool.length) recsItems = claimItems(recsPool, ownersActive);
         }
 
-        const recentOpened = (state.recentViewedIds || []).map(id => ativos.find(p => p.id === id)).filter(Boolean);
-        if (recentOpened.length) {
-          rows.push({ title: "🕒 Vistos Recentemente", sub: "Continue de onde parou", items: recentOpened.slice(0, ROW_LIMIT), total: recentOpened.length, filter: "TODOS" });
-        }
-
-        // Segmentos de Proprietários (com normalização de acentos para evitar seções duplicadas)
+        // Prioridade 6: Categorias (Segmentos de Proprietários)
         const segMap = {};
         ownersActive.forEach(p => {
           const t = normalizeTipoLabel(p.tipo || "Outros");
           if (!segMap[t]) segMap[t] = [];
           segMap[t].push(p);
         });
+        const segRows = [];
         Object.keys(segMap).forEach(seg => {
           if (segMap[seg].length >= 1 && ativos.length > 3) {
-            rows.push({ title: "🏛️ " + seg, sub: segMap[seg].length + " opções", items: segMap[seg].slice(0, ROW_LIMIT), total: segMap[seg].length, filter: seg });
+            const segPicked = claimItems(segMap[seg], null);
+            if (segPicked.length) {
+              segRows.push({ icon: SVG_ICO.arch, title: seg, sub: segMap[seg].length + " opções", items: segPicked, total: segMap[seg].length, filter: seg });
+            }
           }
         });
 
-        // Fileira dedicada de Lançamentos posicionada mais abaixo na rolagem
-        if (launchesActive.length) {
-          rows.push({ title: "🚀 Lançamentos & Condomínios", sub: launchesActive.length + " unidades e lotes disponíveis", items: launchesActive.slice(0, ROW_LIMIT), total: launchesActive.length, filter: "LANCAMENTO" });
+        // Monta ordem visual das fileiras mantendo a vitrine familiar
+        const rows = [];
+        if (recentsItems.length) rows.push({ icon: SVG_ICO.spark, title: "Recém-Adicionados", sub: "Novidades na vitrine", items: recentsItems, total: recentsPool.length, filter: "PROPRIETARIO" });
+        if (emAltaItems.length) rows.push({ icon: SVG_ICO.flame, title: "Em Alta na Guild", sub: "Mais visitados", items: emAltaItems, total: mostViewedPool.length, filter: "PROPRIETARIO", sort: "mais_vistos" });
+        if (recsItems.length) rows.push({ icon: SVG_ICO.target, title: "Inspirados na Sua Busca", sub: "Curadoria pelo seu perfil", items: recsItems, total: recsPool.length, filter: "PROPRIETARIO" });
+
+        // Histórico pessoal do visitante (fora da deduplicação por regra)
+        const recentOpened = (state.recentViewedIds || []).map(id => ativos.find(p => p.id === id)).filter(Boolean);
+        if (recentOpened.length) {
+          rows.push({ icon: SVG_ICO.clock, title: "Vistos Recentemente", sub: "Continue de onde parou", items: recentOpened.slice(0, ROW_LIMIT), total: recentOpened.length, filter: "TODOS" });
+        }
+
+        segRows.forEach(sr => rows.push(sr));
+        if (launchRowItems.length) {
+          rows.push({ icon: SVG_ICO.rocket, title: "Lançamentos & Condomínios", sub: launchesActive.length + " unidades em lançamentos", items: launchRowItems, total: launchesActive.length, filter: "LANCAMENTO" });
         }
 
         htmlOut += rows.map(r => `
           <section class="streaming-section">
             <div class="streaming-header">
-              <h3 class="streaming-title">${escapeHtml(r.title)} <span style="font-size:0.74rem;font-weight:500;color:var(--text-muted);">${escapeHtml(r.sub)}</span></h3>
+              <h3 class="streaming-title" style="display:inline-flex;align-items:center;gap:7px;">${r.icon || ""}<span>${escapeHtml(r.title)}</span> <span style="font-size:0.74rem;font-weight:500;color:var(--text-muted);">${escapeHtml(r.sub)}</span></h3>
               <button type="button" class="pill" data-view-all="${escapeHtml(r.filter)}" data-view-sort="${escapeHtml(r.sort || "")}" style="font-size:0.72rem;padding:5px 10px;">Ver todos ›</button>
             </div>
             <div class="streaming-track">
@@ -17258,6 +17359,7 @@
           <div>${sigUrl?`<img src="${sigUrl}" style="max-height:70px;">`:''}<div class="line"><strong>${nome}</strong><br>Cliente / Parte</div></div>
           <div><div style="height:70px;"></div><div class="line"><strong>Guilherme Delfino</strong><br>GUILD IMOB • CRECI 272251-F | J-50143</div></div>
         </div>
+
 </body></html>`);
       win.document.close();
     };
@@ -18607,7 +18709,7 @@
       document.getElementById('v8MapaRegionModal').classList.add('open');
       renderMapaAndStatsV8();
     };
-    rankOrb.parentElement.appendChild(orb);
+    orb.style.display = 'none'; rankOrb.parentElement.appendChild(orb);
 
     document.querySelectorAll('#v8MapaFilterPills .v7-choice-pill').forEach(p => {
       p.onclick = () => {
@@ -21170,7 +21272,9 @@
   };
 
   const renderNews = () => {
-    const arr = (newsData && newsData.categorias && newsData.categorias[activeCat]) || [];
+    const rawArr = (newsData && newsData.categorias && newsData.categorias[activeCat]) || [];
+    const crimeRe = /balead|homic[ií]d|assassin|latroc[ií]n|tr[aá]fico|estupr|facada|tiroteio|cad[aá]ver|pres[ií]dio|pol[ií]cia prende|preso em flagrante|acidente fatal|atropelad|roubo a m[aã]o|sequestr|morto a tiros|morta a tiros|feminic[ií]d/i;
+    const arr = rawArr.filter(it => !crimeRe.test(String((it && it.title) || "")));
     if (!arr.length) {
       listEl.innerHTML = '<div style="font-size:0.76rem;color:#94a3b8;padding:14px 4px;">Nenhuma manchete recente nesta categoria no momento.</div>';
       return;
@@ -23723,12 +23827,20 @@
       <button class="modal-close" id="btnCloseToolsHub" type="button">✕ Fechar</button>
     </div>
     <div class="v951-tools-grid">
-      <button type="button" class="v951-tool-card" style="text-align:left;cursor:pointer;width:100%;border-color:rgba(248,113,113,0.45);" onclick="document.getElementById('v951ToolsDrawerModal').classList.remove('open');if(document.getElementById('v975BtnHomeCalor'))document.getElementById('v975BtnHomeCalor').click();">
-        <div class="v951-tool-ico">🔥</div>
+      <button type="button" class="v951-tool-card" style="text-align:left;cursor:pointer;width:100%;border-color:rgba(212,175,55,0.45);" onclick="document.getElementById('v951ToolsDrawerModal').classList.remove('open');if(document.getElementById('btnOrbRanking'))document.getElementById('btnOrbRanking').click();">
+        <div class="v951-tool-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+        <div><strong>Ranking da Vitrine</strong><span style="display:block;font-size:0.74rem;color:#94a3b8;margin-top:2px;">Filtre por categoria e classe (Diamante a Cobre)</span></div>
+      </button>
+      <button type="button" class="v951-tool-card" style="text-align:left;cursor:pointer;width:100%;border-color:rgba(212,175,55,0.45);" onclick="document.getElementById('v951ToolsDrawerModal').classList.remove('open');if(document.getElementById('btnOrbMapaM2'))document.getElementById('btnOrbMapaM2').click();">
+        <div class="v951-tool-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></div>
+        <div><strong>Mapa do m² por Região</strong><span style="display:block;font-size:0.74rem;color:#94a3b8;margin-top:2px;">Mapa interativo com preço médio por bairro</span></div>
+      </button>
+      <button type="button" class="v951-tool-card" style="text-align:left;cursor:pointer;width:100%;border-color:rgba(212,175,55,0.45);" onclick="document.getElementById('v951ToolsDrawerModal').classList.remove('open');if(document.getElementById('v975BtnHomeCalor'))document.getElementById('v975BtnHomeCalor').click();">
+        <div class="v951-tool-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
         <div><strong>Mapa de Calor</strong><span style="display:block;font-size:0.74rem;color:#94a3b8;margin-top:2px;">Valorização, m² e zonas quentes em Bauru</span></div>
       </button>
       <button type="button" class="v951-tool-card" style="text-align:left;cursor:pointer;width:100%;border-color:rgba(212,175,55,0.45);" onclick="document.getElementById('v951ToolsDrawerModal').classList.remove('open');if(document.getElementById('v975BtnHomeBolsa'))document.getElementById('v975BtnHomeBolsa').click();">
-        <div class="v951-tool-ico">📈</div>
+        <div class="v951-tool-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
         <div><strong>Bolsa Imobiliária</strong><span style="display:block;font-size:0.74rem;color:#94a3b8;margin-top:2px;">Comparativo de ativos e tendências</span></div>
       </button>
       <a class="v951-tool-card" href="/quanto-vale-meu-imovel-bauru.html">
@@ -26571,7 +26683,7 @@
       '<span class="quick-orb-label">Bolsa Imob</span>';
     btnBolsa.onclick = openBolsaImobiliariaModal;
 
-    orbsRow.appendChild(btnCalor);
+    btnCalor.style.display = "none"; btnBolsa.style.display = "none"; orbsRow.appendChild(btnCalor);
     orbsRow.appendChild(btnBolsa);
   };
 
@@ -26784,7 +26896,7 @@
       title: "Residencial Villa Dumont I (Z Incorporações)",
       pills: ["6 Últimos Lotes", "601 a 790 m²", "Mapa 3D + GPS UTM"],
       filterTerm: "Villa Dumont",
-      lpUrl: "",
+      lpUrl: "villa-dumont-bauru.html",
       m3dUrl: "villa-dumont-3d.html"
     },
     {
@@ -26879,7 +26991,7 @@
       pills: ["Praia Privativa", "Piscina 50m", "Buddha Spa"],
       filterTerm: "Guestier",
       lpUrl: "guestier-3-bauru.html",
-      m3dUrl: ""
+      m3dUrl: "https://guestier.guildimob.com/"
     },
     {
       key: "vittaazure",
@@ -27002,7 +27114,7 @@
       box.innerHTML =
         '<div class="v977-ls-card">' +
           '<div class="v977-ls-topbar">' +
-            '<strong class="serif gold-text" style="font-size:0.94rem;">🚀 Empreendimentos em Destaque</strong>' +
+            '<strong class="serif gold-text" style="font-size:0.94rem;display:inline-flex;align-items:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg><span>Empreendimentos em Destaque</span></strong>' +
             '<span style="font-size:0.7rem;color:#94a3b8;">' + (curSlide + 1) + '/' + slides.length + '</span>' +
           '</div>' +
           '<div class="v977-ls-photo-wrap">' +
@@ -27015,9 +27127,11 @@
               it.pills.map(p => `<span class="v977-ls-pill">${p}</span>`).join("") +
             '</div>' +
             '<div class="v977-ls-actions">' +
-              '<button type="button" class="btn-gold" id="v977LsUnits" style="padding:7px 13px;font-size:0.76rem;">🏠 Ver Unidades</button>' +
-              '<a class="btn-glass" href="' + it.lpUrl + '" style="padding:7px 12px;font-size:0.76rem;text-decoration:none;border-color:rgba(212,175,55,0.45);color:#fef3c7;">✨ Página Oficial</a>' +
-              (it.m3dUrl ? '<a class="btn-glass" href="' + it.m3dUrl + '" style="padding:7px 11px;font-size:0.76rem;text-decoration:none;border-color:rgba(52,211,153,0.5);color:#a7f3d0;">🎮 3D</a>' : '') +
+              '<button type="button" class="btn-gold" id="v977LsUnits" style="padding:7px 13px;font-size:0.76rem;" style="display:inline-flex;align-items:center;gap:5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>Ver Unidades</button>' +
+              (it.publicInPage
+                ? '<button type="button" class="btn-glass" id="v977LsPublicPage" style="padding:7px 12px;font-size:0.76rem;border-color:rgba(212,175,55,0.45);color:#fef3c7;">✨ Página Oficial</button>'
+                : '<a class="btn-glass" href="' + it.lpUrl + '" style="padding:7px 12px;font-size:0.76rem;text-decoration:none;border-color:rgba(212,175,55,0.45);color:#fef3c7;">Página Oficial</a>') +
+              (it.m3dUrl ? '<a class="btn-glass" href="' + it.m3dUrl + '" style="padding:7px 11px;font-size:0.76rem;text-decoration:none;border-color:rgba(52,211,153,0.5);color:#a7f3d0;">Mapa 3D</a>' : '') +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -27029,6 +27143,8 @@
           '<button type="button" class="v977-ls-nav" id="v977LsNext" aria-label="Próximo">›</button>' +
         '</div>';
 
+      const pubBtn = document.getElementById("v977LsPublicPage");
+      if (pubBtn) pubBtn.onclick = () => { if (typeof window.openPublicDevSalesModal === "function") window.openPublicDevSalesModal(it); };
       document.getElementById("v977LsPrev").onclick = () => { renderSlide(curSlide - 1); resetAuto(); };
       document.getElementById("v977LsNext").onclick = () => { renderSlide(curSlide + 1); resetAuto(); };
       document.getElementById("v977LsUnits").onclick = () => {
@@ -27049,9 +27165,19 @@
       clearInterval(autoTimer);
       autoTimer = setInterval(() => {
         if (!document.getElementById("v977LaunchSpotlight")) { clearInterval(autoTimer); return; }
+        if (document.hidden || window.__guildHoverPaused || document.body.classList.contains("modal-open")) return;
         renderSlide(curSlide + 1);
       }, 5500);
     };
+    if (!window.__v121VisBoundLs) {
+      window.__v121VisBoundLs = true;
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && document.getElementById("v977LaunchSpotlight")) {
+          renderSlide(curSlide);
+          resetAuto();
+        }
+      });
+    }
 
     if (!box.__v982TouchBound) {
       box.__v982TouchBound = true;
@@ -27115,7 +27241,7 @@
         '</span>' +
         '<span class="quick-orb-label">Avaliar</span>';
       orb.onclick = () => { window.location.href = "quanto-vale-meu-imovel-bauru.html"; };
-      orbsRow.appendChild(orb);
+      orb.style.display = "none"; orbsRow.appendChild(orb);
     }
   };
   document.addEventListener("DOMContentLoaded", polishTopBannerAndAvaliarOrb);
@@ -29392,5 +29518,328 @@
       else injectFullscreenBtn();
     })();
   </script>
+
+<style id="guild-v121-carousel-and-public-lp-css">
+  /* CORREÇÃO 2: Garante 1 único slide visível por vez, sem imagem dividida nem faixa branca */
+  .card-carousel, .hero-spotlight-img, .v977-ls-photo-wrap {
+    overflow: hidden !important;
+    background: #071224 !important;
+    position: relative !important;
+  }
+  .card-slides {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  .card-slide {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    background: #071224 !important;
+  }
+  .card-slide img, .hero-spotlight-img img, .v977-ls-photo-wrap img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    background: #071224 !important;
+  }
+  /* Modal Público de Vendas do Empreendimento (CORREÇÃO 1 — 100% público, zero login) */
+  #v121PublicDevModal {
+    position: fixed; inset: 0; z-index: 99980;
+    background: rgba(3, 8, 18, 0.84); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #v121PublicDevModal.open { display: flex; }
+  .v121-pub-sheet {
+    width: min(760px, 100%); max-height: 90vh; overflow-y: auto;
+    background: linear-gradient(180deg, #0d182e 0%, #070e1d 100%);
+    border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.68); color: #f8fafc;
+    scrollbar-width: thin; scrollbar-color: rgba(212,175,55,0.45) rgba(6,13,26,0.85);
+  }
+  .v121-pub-head {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; background: #0c162a; border-bottom: 1px solid rgba(212,175,55,0.25);
+  }
+  .v121-pub-hero { width: 100%; aspect-ratio: 16/9; max-height: 320px; overflow: hidden; background: #060d1a; }
+  .v121-pub-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .v121-pub-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .v121-pub-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .v121-pub-unit {
+    padding: 11px 12px; border-radius: 12px; cursor: pointer; text-align: left;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.28); color: #f8fafc;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .v121-pub-unit:hover { border-color: rgba(212,175,55,0.72); background: rgba(212,175,55,0.08); }
+</style>
+
+<div id="v121PublicDevModal" role="dialog" aria-modal="true" aria-label="Página Oficial Pública do Empreendimento">
+  <div class="v121-pub-sheet" id="v121PublicDevSheet"></div>
+</div>
+
+<script id="guild-v121-public-dev-and-carousel-guard" data-cfasync="false">
+(function() {
+  'use strict';
+
+  // CORREÇÃO 2: Ao voltar para a aba do navegador, alinha todos os carrosséis de cards no slide exato (nunca travado no meio)
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden) return;
+    document.querySelectorAll(".card-carousel[data-carousel-id]").forEach(function(car) {
+      const id = car.getAttribute("data-carousel-id");
+      const slides = car.querySelector(".card-slides");
+      const idx = (window.state && window.state.cardSlideIndex && window.state.cardSlideIndex[id]) || 0;
+      if (slides) {
+        slides.style.transition = "none";
+        slides.style.transform = "translate3d(-" + (idx * 100) + "%, 0, 0)";
+        void slides.offsetWidth;
+        slides.style.transition = "";
+      }
+    });
+  });
+
+  // CORREÇÃO 1: Página Pública de Vendas dentro do guildimob.com (zero tela de login, com fotos, descrição, unidades e WhatsApp + link 3D preservado)
+  const PUBLIC_DEV_META = {
+    guestier3: {
+      key: "guestier3",
+      title: "Guestier Residencial Boutique III",
+      kicker: "📍 Altos da Boa Vista • Piratininga / Bauru — 7 min da Getúlio Vargas",
+      desc: "Condomínio fechado de alto padrão com Praia Privativa, Piscina de 50m, Buddha Spa, Clube Guestier, quadras de tênis e beach tennis, portaria 24h e segurança perimetral. Lotes disponíveis com condições diretas com a incorporadora (tabela atualizada Dezembro/2026).",
+      pills: ["Praia Privativa", "Piscina 50m", "Buddha Spa", "Clube Guestier", "Portaria 24h"],
+      filterTerm: "Guestier",
+      m3dUrl: "https://guestier.guildimob.com/"
+    },
+    villadumont: {
+      key: "villadumont",
+      title: "Residencial Villa Dumont I (Z Incorporações)",
+      kicker: "📍 Bauru / SP • Condomínio Fechado Pronto para Construir",
+      desc: "Empreendimento fechado de alto padrão pronto para construir com 282.600 m², 90.000 m² de mata preservada, Ponte sobre o Vale, Portaria 24h com biometria, 32 câmeras, quadras de tênis e poliesportiva.",
+      pills: ["Pronto para Construir", "90.000 m² Mata Preservada", "Quadra de Tênis", "Portaria 24h"],
+      filterTerm: "Villa Dumont",
+      m3dUrl: "villa-dumont-3d.html"
+    }
+  };
+
+  window.openPublicDevSalesModal = function(itemOrKey) {
+    const key = typeof itemOrKey === "string" ? itemOrKey : (itemOrKey && itemOrKey.key) || "guestier3";
+    const meta = PUBLIC_DEV_META[key] || (typeof itemOrKey === "object" ? itemOrKey : PUBLIC_DEV_META.guestier3);
+    const modal = document.getElementById("v121PublicDevModal");
+    const sheet = document.getElementById("v121PublicDevSheet");
+    if (!modal || !sheet) return;
+
+    // Fotos públicas do empreendimento
+    let photos = [];
+    if (key === "guestier3" && typeof CONDO_LAZER_B64 !== "undefined" && Array.isArray(CONDO_LAZER_B64.guestier)) {
+      photos = CONDO_LAZER_B64.guestier.filter(Boolean);
+    } else if (key === "villadumont" && typeof __VD_IMG__ !== "undefined") {
+      photos = Object.values(__VD_IMG__).filter(Boolean);
+    }
+    const allProps = (window.state && Array.isArray(window.state.properties)) ? window.state.properties : [];
+    const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const needle = norm(meta.filterTerm || meta.title);
+    const units = allProps.filter(p => {
+      const hay = norm([p.titulo, p.condominio, p.bairro, p.codigo].join(" "));
+      if (key === "guestier3") return /guestier\s*(residencial\s*boutique\s*)?iii|^g3[-_]/i.test([p.titulo, p.condominio, p.codigo].join(" "));
+      return hay.includes(needle);
+    }).slice(0, 12);
+
+    if (!photos.length && units.length && units[0].midias && units[0].midias[0]) {
+      photos = [units[0].midias[0].full || units[0].midias[0].thumb];
+    }
+    const heroPhoto = photos[0] || "";
+    const waText = encodeURIComponent("Olá Guilherme! Vim pela página oficial do " + meta.title + " no guildimob.com e gostaria de ver a tabela e disponibilidade atualizada.");
+    const waUrl = "https://api.whatsapp.com/send?phone=5514988002390&text=" + waText;
+
+    const fmtBRL = (v) => (typeof formatBRL === "function" ? formatBRL(v) : ("R$ " + Number(v || 0).toLocaleString("pt-BR")));
+
+    sheet.innerHTML =
+      '<div class="v121-pub-head">' +
+        '<div><div style="font-size:0.7rem;color:#6ee7b7;font-weight:700;letter-spacing:0.05em;">PÁGINA OFICIAL PÚBLICA • GUILD IMOB</div>' +
+        '<h3 class="serif gold-text" style="margin:2px 0 0;font-size:1.25rem;">' + meta.title + '</h3></div>' +
+        '<button type="button" id="v121PubClose" class="btn-glass" style="padding:6px 12px;font-size:0.78rem;">✕ Fechar</button>' +
+      '</div>' +
+      (heroPhoto ? '<div class="v121-pub-hero"><img id="v121PubHeroImg" src="' + heroPhoto + '" alt="' + meta.title + '"></div>' : '') +
+      '<div class="v121-pub-body">' +
+        (photos.length > 1
+          ? '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">' +
+              photos.slice(0, 8).map((ph, idx) => '<img src="' + ph + '" data-pub-ph="' + idx + '" style="width:74px;height:52px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid rgba(212,175,55,0.4);flex:0 0 auto;">').join("") +
+            '</div>'
+          : '') +
+        '<div style="font-size:0.78rem;color:#93c5fd;font-weight:600;">' + (meta.kicker || '') + '</div>' +
+        '<p style="margin:0;font-size:0.9rem;line-height:1.55;color:#e2e8f0;">' + (meta.desc || '') + '</p>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          (meta.pills || []).map(pl => '<span style="font-size:0.74rem;padding:4px 10px;border-radius:999px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);color:#fef3c7;">✓ ' + pl + '</span>').join("") +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<a href="' + waUrl + '" target="_blank" rel="noopener" class="btn-gold" style="text-decoration:none;padding:10px 16px;font-size:0.84rem;">💬 Falar no WhatsApp (Tabela &amp; Visita)</a>' +
+          '<button type="button" id="v121PubFilterAll" class="btn-glass" style="padding:10px 14px;font-size:0.82rem;">🏠 Ver Todas as Unidades na Vitrine</button>' +
+          (meta.m3dUrl ? '<a href="' + meta.m3dUrl + '" target="_blank" rel="noopener" class="btn-glass" style="text-decoration:none;padding:10px 14px;font-size:0.82rem;border-color:rgba(52,211,153,0.5);color:#a7f3d0;">🎮 Abrir Mapa 3D</a>' : '') +
+        '</div>' +
+        (units.length
+          ? '<div><div style="font-size:0.78rem;font-weight:700;color:#f3e5ab;margin-bottom:8px;">📋 Unidades Disponíveis em Destaque (' + units.length + '):</div>' +
+              '<div class="v121-pub-units">' +
+                units.map(u => {
+                  const a = u.areaTerreno || u.areaConstruida || 0;
+                  return '<button type="button" class="v121-pub-unit" data-open-unit="' + u.id + '">' +
+                    '<div style="font-size:0.7rem;color:#94a3b8;">' + (u.codigo || '') + (a > 0 ? ' • ' + a + ' m²' : '') + '</div>' +
+                    '<div style="font-size:0.82rem;font-weight:700;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (u.titulo || '') + '</div>' +
+                    '<div style="font-size:0.88rem;font-weight:800;color:#f4d26a;">' + fmtBRL(u.valor) + '</div>' +
+                  '</button>';
+                }).join("") +
+              '</div></div>'
+          : '') +
+      '</div>';
+
+    modal.classList.add("open");
+    document.body.classList.add("modal-open");
+
+    const closeIt = () => {
+      modal.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    };
+    const closeBtn = document.getElementById("v121PubClose");
+    if (closeBtn) closeBtn.onclick = closeIt;
+    modal.onclick = (e) => { if (e.target === modal) closeIt(); };
+
+    sheet.querySelectorAll("[data-pub-ph]").forEach(img => {
+      img.onclick = () => {
+        const hero = document.getElementById("v121PubHeroImg");
+        if (hero) hero.src = img.src;
+      };
+    });
+    sheet.querySelectorAll("[data-open-unit]").forEach(btn => {
+      btn.onclick = () => {
+        const uid = btn.getAttribute("data-open-unit");
+        closeIt();
+        if (typeof openPropertyDetail === "function") openPropertyDetail(uid);
+      };
+    });
+    const fltBtn = document.getElementById("v121PubFilterAll");
+    if (fltBtn) fltBtn.onclick = () => {
+      closeIt();
+      const inp = document.getElementById("searchInput");
+      if (inp) {
+        inp.value = meta.filterTerm || meta.title;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+        window.scrollTo({ top: 320, behavior: "smooth" });
+      }
+    };
+  };
+
+  // Intercepta links #pagina-publica-guestier3 / #pagina-publica-villadumont em qualquer menu da home (ex: Gaveta Páginas)
+  document.addEventListener("click", function(e) {
+    const a = e.target && e.target.closest('a[href^="#pagina-publica-"]');
+    if (!a) return;
+    e.preventDefault();
+    const key = a.getAttribute("href").replace("#pagina-publica-", "");
+    const pgModal = document.getElementById("v956PaginasModal");
+    if (pgModal) pgModal.classList.remove("open");
+    window.openPublicDevSalesModal(key);
+  });
+})();
+</script>
+
+
+<style id="guild-v122-reteste-css">
+  /* ITEM 9: Linha de status discreta, sem elemento pulsante competindo com a busca */
+  .feed-meta {
+    margin-bottom: 10px !important;
+    padding: 2px 2px !important;
+    font-size: 0.72rem !important;
+    color: var(--text-muted) !important;
+    opacity: 0.85;
+  }
+  #statusDot {
+    animation: none !important;
+    width: 6px !important;
+    height: 6px !important;
+    opacity: 0.65 !important;
+  }
+  #resultsCountLabel {
+    font-size: 0.72rem !important;
+    font-weight: 500 !important;
+    color: var(--text-muted) !important;
+    letter-spacing: 0.01em;
+  }
+  /* ITEM 7: Pílulas translúcidas douradas limpas nos selos dos cards */
+  .tier-label-pill, .rank-tier-public {
+    background: rgba(212, 175, 55, 0.14) !important;
+    border: 1px solid rgba(212, 175, 55, 0.42) !important;
+    color: #f3e5ab !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em;
+  }
+  /* ITEM 2: Bloqueio absoluto de vazamento lateral nos mini-carrosséis dos cards */
+  .card-carousel {
+    overflow: hidden !important;
+    contain: layout paint !important;
+    background: #071224 !important;
+  }
+  .card-slides {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    height: 100% !important;
+    gap: 0 !important;
+  }
+  .card-slide {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    background: #071224 !important;
+  }
+</style>
+<script id="guild-v122-reteste-js" data-cfasync="false">
+(function() {
+  'use strict';
+
+  // ITEM 6: Botão ✕ Fechar na faixa promocional com persistência na sessão
+  const banner = document.getElementById("guildPromoBanner");
+  const closeBtn = document.getElementById("btnClosePromoBanner");
+  if (banner) {
+    try {
+      if (sessionStorage.getItem("guild_promo_banner_closed") === "1") {
+        banner.style.display = "none";
+      }
+    } catch (e) {}
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        banner.style.display = "none";
+        try { sessionStorage.setItem("guild_promo_banner_closed", "1"); } catch (err) {}
+      });
+    }
+  }
+
+  // ITEM 1 & ITEM 2: Pausa troca automática dos carrosséis enquanto o cursor estiver sobre o card (evita clique no link do slide errado)
+  window.__guildHoverPaused = false;
+  document.addEventListener("mouseover", function(e) {
+    if (e.target && e.target.closest("#v977LaunchSpotlight, #spotlightCarouselWrap")) {
+      window.__guildHoverPaused = true;
+    }
+  }, { passive: true });
+  document.addEventListener("mouseout", function(e) {
+    if (e.target && e.target.closest("#v977LaunchSpotlight, #spotlightCarouselWrap")) {
+      const rel = e.relatedTarget;
+      if (!rel || !rel.closest("#v977LaunchSpotlight, #spotlightCarouselWrap")) {
+        window.__guildHoverPaused = false;
+      }
+    }
+  }, { passive: true });
+})();
+</script>
+
 </body>
 </html>
